@@ -12,7 +12,7 @@ import { todayStr } from '../lib/dates';
 import { t } from '../lib/i18n';
 import { BankBadge } from './shared';
 
-const CATEGORY_ORDER = ['costco', 'grocery', 'amazon', 'dining', 'gas', 'utilities', 'travel', 'online', 'pharmacy', 'misc'];
+const CATEGORY_ORDER = ['costco', 'grocery', 'discount', 'amazon', 'dining', 'gas', 'utilities', 'travel', 'online', 'pharmacy', 'misc'];
 
 const CURRENCY_BY_BANK: Record<string, string> = {
   Chase: 'Chase UR',
