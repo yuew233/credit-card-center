@@ -8,13 +8,16 @@
 // - DoorDash 同卡多项福利合并为一张卡，两个按钮分别记账
 // - 忽略（眼睛）→ 收进底部「已忽略」区，可恢复
 // - 标记已用按钮用 Space 站配色（#0d4a87 底白字；已用态绿边框 + 灰绿底 + 绿字）
+// - 福利全部由持卡 + 产品目录派生（应用本体），本地只存使用记录和忽略项；
+//   福利本身在界面上不改：改福利要改应用本身。
 
 import { useMemo, useState } from 'react';
-import type { BenefitInstance } from '../types';
+import type { DerivedBenefit } from '../types';
 import type { Store } from '../lib/store';
+import { annualFeeForCard, derivedBenefits } from '../lib/derived';
 import { evaluateBenefit, type BenefitView } from '../lib/periods';
 import { daysBetween, fmtShort, todayStr } from '../lib/dates';
-import { BankBadge, IconEyeOff, IconPencil } from './shared';
+import { BankBadge, IconEyeOff } from './shared';
 import { t } from '../lib/i18n';
 
 /** 临期：本周期可用、非月度周期、截至日距今天 ≤ 45 天（月度福利每月都轮换，不标临期；与 Space 站同口径）。 */
@@ -30,17 +33,19 @@ type StatusFilter = 'unused' | 'used' | 'all';
 /** 本周期标记切换：未标记时记一笔全额（补足本期剩余额度），已标记时删掉本期的使用记录。 */
 function togglePeriodMark(view: BenefitView, store: Store) {
   const today = todayStr();
-  const uses = store.state.uses.filter((u) => u.benefitId === view.benefit.id);
+  const uses = store.state.uses.filter(
+    (u) => u.cardId === view.benefit.cardId && u.benefitName === view.benefit.name,
+  );
   const period = view.period;
   const periodUses = period ? uses.filter((u) => u.usedOn >= period.start && u.usedOn <= period.end) : uses;
   if (view.status === 'used') {
     periodUses.forEach((u) => store.deleteUse(u.id));
   } else if (view.remaining > 0) {
-    store.logUse(view.benefit.id, view.remaining, today);
+    store.logUse(view.benefit.cardId, view.benefit.name, view.remaining, today);
   }
 }
 
-function fmtAmount(b: BenefitInstance, n: number): string {
+function fmtAmount(b: DerivedBenefit, n: number): string {
   if (b.unit === '积分') return `${n.toLocaleString()} 积分`;
   return `$${n.toLocaleString()}`;
 }
@@ -55,10 +60,6 @@ function BenefitCard({
   store: Store;
 }) {
   const { benefit: b } = view;
-  const [editing, setEditing] = useState(false);
-  const [editName, setEditName] = useState(b.name);
-  const [editAmount, setEditAmount] = useState(String(b.amount));
-  const [editNote, setEditNote] = useState(b.note);
   const pct = b.amount > 0 ? Math.round(((b.amount - view.remaining) / b.amount) * 100) : 0;
   const expiring = isExpiringSoon(view, todayStr());
 
@@ -71,18 +72,8 @@ function BenefitCard({
           <span className="period-badge">{view.periodLabel}</span>
         </div>
         <div className="benefit-actions">
-          <button type="button" className="icon-btn" title={t('reimburse.ignore')} onClick={() => store.updateBenefit(b.id, { ignored: true })}>
+          <button type="button" className="icon-btn" title={t('reimburse.ignore')} onClick={() => store.setIgnored(b.cardId, b.name, true)}>
             <IconEyeOff size={18} />
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            title={t('common.edit')}
-            onClick={() => {
-              setEditing(!editing);
-            }}
-          >
-            <IconPencil size={18} />
           </button>
         </div>
       </div>
@@ -122,44 +113,6 @@ function BenefitCard({
           </button>
         </div>
       )}
-
-      {editing && (
-        <div className="edit-form">
-          <input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder={t('reimburse.editNamePh')} />
-          <input
-            type="number"
-            min="0"
-            value={editAmount}
-            onChange={(e) => setEditAmount(e.target.value)}
-            placeholder={t('reimburse.editAmountPh')}
-          />
-          <input value={editNote} onChange={(e) => setEditNote(e.target.value)} placeholder={t('reimburse.editNotePh')} />
-          <div className="edit-form-btns">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                store.updateBenefit(b.id, { name: editName.trim() || b.name, amount: Number(editAmount) || 0, note: editNote });
-                setEditing(false);
-              }}
-            >
-              {t('common.save')}
-            </button>
-            <button type="button" className="btn" onClick={() => setEditing(false)}>
-              {t('common.cancel')}
-            </button>
-            <button
-              type="button"
-              className="btn btn-danger"
-              onClick={() => {
-                if (window.confirm(t('reimburse.deleteConfirm', { name: b.name }))) store.deleteBenefit(b.id);
-              }}
-            >
-              {t('reimburse.deleteBenefit')}
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -189,11 +142,11 @@ function DoorDashCard({
         <div className="benefit-actions">
           {views.map((v) => (
             <button
-              key={v.benefit.id}
+              key={v.benefit.key}
               type="button"
               className="icon-btn"
               title={`${t('reimburse.ignore')} ${v.benefit.name}`}
-              onClick={() => store.updateBenefit(v.benefit.id, { ignored: true })}
+              onClick={() => store.setIgnored(v.benefit.cardId, v.benefit.name, true)}
             >
               <IconEyeOff size={18} />
             </button>
@@ -212,7 +165,7 @@ function DoorDashCard({
       <div className="doordash-btns">
         {views.map((v) => (
           <button
-            key={v.benefit.id}
+            key={v.benefit.key}
             type="button"
             className={`mark-btn doordash-btn ${v.status === 'used' ? 'is-used' : ''}`}
             disabled={v.status === 'not_started'}
@@ -233,8 +186,10 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
   const [showIgnored, setShowIgnored] = useState(false);
   const today = new Date();
 
+  // 福利由持卡 + 产品目录派生；本地只提供使用记录和忽略项
   const views = useMemo(() => {
-    return store.state.benefits.map((b) => {
+    const ignored = new Set(store.state.ignoredBenefits);
+    return derivedBenefits(store.state.cards, ignored).map((b) => {
       const card = store.cardsById.get(b.cardId);
       return {
         view: evaluateBenefit(b, card?.openedOn ?? null, store.state.uses, today),
@@ -294,7 +249,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
           cardId,
           cardName: card?.name ?? '',
           bank: card?.bank ?? '',
-          annualFee: card?.annualFee ?? null,
+          annualFee: card ? annualFeeForCard(card) : null,
           singles: [],
           doordash: [],
         };
@@ -369,7 +324,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
                 <DoorDashCard key={`dd-${cg.cardId}`} views={cg.doordash} bank={cg.bank} store={store} />
               )}
               {cg.singles.map(({ view }) => (
-                <BenefitCard key={view.benefit.id} view={view} bank={cg.bank} store={store} />
+                <BenefitCard key={view.benefit.key} view={view} bank={cg.bank} store={store} />
               ))}
             </div>
           ))}
@@ -384,13 +339,13 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
           {showIgnored && (
             <div className="benefit-list">
               {ignored.map(({ view, card }) => (
-                <div key={view.benefit.id} className="benefit-card ignored-card">
+                <div key={view.benefit.key} className="benefit-card ignored-card">
                   <div className="benefit-top">
                     <div className="benefit-title">
                       <BankBadge bank={card?.bank ?? ''} size="xs" />
                       <span className="benefit-name">{view.benefit.name}</span>
                     </div>
-                    <button type="button" className="btn" onClick={() => store.updateBenefit(view.benefit.id, { ignored: false })}>
+                    <button type="button" className="btn" onClick={() => store.setIgnored(view.benefit.cardId, view.benefit.name, false)}>
                       {t('reimburse.restore')}
                     </button>
                   </div>

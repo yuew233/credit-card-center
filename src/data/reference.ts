@@ -1,11 +1,12 @@
-// 通用参考数据：转分比例、转分奖励、积分估值、刷卡返现。
+// 通用参考数据：转分比例、转分奖励、积分估值、刷卡返现、产品返现率。
 // 来源：公开的银行/航司/酒店转分规则与 TPG 估值，2026-11-18 核实。
-// 这些是公开参考信息，不是任何个人的持卡数据；用户可在应用内编辑。
+// 这些是应用本体，不是用户的个人数据：本地只存“有哪一张卡”、使用记录和忽略项，
+// 其他一切（福利、年费、返现率、转分）都从这里来，随部署更新，不进备份、不靠导入。
 // 注意：奖励与季度轮换类别都有截止日期，过期后应用会自动隐藏/降级。
 // 同步：与线上「信用卡中心」应用 2026-11-20 的状态一致（72 条转分比例、12 条奖励、
 // 4 条积分估值、66 条刷卡返现，其中 23 条为市面上的卡）；转分审计的待定更新未包含。
 
-import type { CurrencyValue, EarnRate, TransferBonus, TransferRate } from '../types';
+import type { CurrencyValue, EarnRate, ProductEarnRate, TransferBonus, TransferRate } from '../types';
 
 export const TRANSFER_RATES: TransferRate[] = [
   {
@@ -1739,4 +1740,61 @@ export const EARN_RATES: EarnRate[] = [
     "feeText": "无年费；2% 需把奖励兑入 Fidelity 账户。",
     "sourceNote": "公开资料：发卡行官网费率页（2026-11-18 核实）"
   }
+];
+
+// 产品返现率（应用本体）：一张目录产品在某个类别下的返现。
+// 刷哪张的“我的卡”行由它派生——本地不存返现率，打开时按持卡算出来。
+// 来源：2026-11-28 用户备份里的 46 条自己的卡的返现行，按 productId 落表
+// （‘Freedom Flex / Freedom 原版’、‘Freedom Unlimited / Ink Unlimited’这类合行已拆成每产品一行）。
+export const PRODUCT_EARN_RATES: ProductEarnRate[] = [
+  { productId: "citi-costco", category: "costco", rateText: "2%", reason: "Visa 信用卡；店内返现第二高，仅次于 Robinhood Gold Card 3%。", note: "需 Costco 会员；返现以 Costco 年度奖励证书形式发放。", rank: 2, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "capital-one-venture-x", category: "costco", rateText: "2x", reason: "全类别 2x，同样是 Visa，店内可用。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "robinhood-gold-card", category: "costco", rateText: "3%", reason: "Visa，全类别 3%，店内最优。", note: "需 Robinhood Gold 会员；3% 足值需把积分兑入券商账户，兑账单抵扣约打七折。", rank: 1, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "chase-freedom-flex", category: "grocery", rateText: "5%", reason: "含超市，是本季超市最高返现。", note: "有效期至 2026-12-31，激活截止 2026-12-14；季度上限 $1,500（该卡当季各类别合计）。 不含 Walmart 和 Target。", rank: 1, quarterly: true, validUntil: "2026-12-31", pending: false, verifiedOn: "2026-11-18" },
+  { productId: "chase-freedom", category: "grocery", rateText: "5%", reason: "含超市，是本季超市最高返现。", note: "有效期至 2026-12-31，激活截止 2026-12-14；季度上限 $1,500（该卡当季各类别合计）。 不含 Walmart 和 Target。", rank: 1, quarterly: true, validUntil: "2026-12-31", pending: false, verifiedOn: "2026-11-18" },
+  { productId: "amex-blue-cash-everyday", category: "grocery", rateText: "3%", reason: "非 Q4、或 Q4 季度额度用完时的首选。", note: "美国超市 3%，每年上限 $6,000。", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "chase-marriott-boundless", category: "grocery", rateText: "3x", reason: "超市 3x Marriott 积分。", note: "", rank: 4, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "citi-mileup", category: "grocery", rateText: "2x", reason: "超市 2x AA 里程。", note: "", rank: 5, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "citi-strata-noaf", category: "grocery", rateText: "2x", reason: "超市费率待确认，确认前不要按这条决策。", note: "待确认：Strata 无年费版的超市/加油 2x 口径尚未核实。", rank: 6, quarterly: false, validUntil: null, pending: true, verifiedOn: "2026-11-18" },
+  { productId: "chase-amazon", category: "amazon", rateText: "5%", reason: "Amazon 消费最高返现（Prime Visa 版本）。", note: "待确认：若是 Prime Visa 为 5%，若是普通 Amazon Visa 则为 3%——版本尚未确认，确认后改这里。", rank: 1, quarterly: false, validUntil: null, pending: true, verifiedOn: "2026-11-18" },
+  { productId: "capital-one-venture-x", category: "amazon", rateText: "2x", reason: "全类别 2x 兜底。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "chase-freedom-flex", category: "dining", rateText: "5%", reason: "含餐饮，本季最高。", note: "有效期至 2026-12-31，激活截止 2026-12-14；季度上限 $1,500（该卡当季各类别合计）。 与超市共用同一个季度上限。", rank: 1, quarterly: true, validUntil: "2026-12-31", pending: false, verifiedOn: "2026-11-18" },
+  { productId: "chase-freedom", category: "dining", rateText: "5%", reason: "含餐饮，本季最高。", note: "有效期至 2026-12-31，激活截止 2026-12-14；季度上限 $1,500（该卡当季各类别合计）。 与超市共用同一个季度上限。", rank: 1, quarterly: true, validUntil: "2026-12-31", pending: false, verifiedOn: "2026-11-18" },
+  { productId: "discover-base", category: "dining", rateText: "5%", reason: "含餐饮，同样 5%。", note: "有效期至 2026-12-31；季度上限 $1,500。你这张 Discover 的具体版本待确认，按 it 口径列示。", rank: 2, quarterly: true, validUntil: "2026-12-31", pending: false, verifiedOn: "2026-11-18" },
+  { productId: "chase-sapphire-reserve", category: "dining", rateText: "3x", reason: "非 Q4、或 Q4 额度用完时的首选：餐饮 3x，UR 积分转航司/酒店价值高。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "amex-hilton-noaf", category: "dining", rateText: "5x", reason: "餐饮 5x Hilton 积分（点数价值低，倍数高但不等于回报最高）。", note: "", rank: 5, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "amex-marriott-brilliant", category: "dining", rateText: "3x", reason: "餐饮 3x Marriott 积分。", note: "", rank: 6, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "chase-marriott-boundless", category: "dining", rateText: "3x", reason: "餐饮 3x Marriott 积分。", note: "", rank: 7, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "citi-costco", category: "gas", rateText: "4%", reason: "Costco 加油站首选，全自有卡里加油返现最高。", note: "此口径为 Costco 加油站；其他加油站看下面几条。", rank: 1, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "amex-blue-cash-everyday", category: "gas", rateText: "3%", reason: "其他加油站 3%（与 Gold Card 并列，BCE 有 $6,000 上限）。", note: "每年上限 $6,000。", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "chase-marriott-boundless", category: "gas", rateText: "3x", reason: "加油 3x Marriott 积分。", note: "", rank: 4, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "citi-mileup", category: "gas", rateText: "2x", reason: "加油 2x AA 里程。", note: "", rank: 5, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "citi-strata-noaf", category: "gas", rateText: "2x", reason: "加油费率待确认，确认前不要按这条决策。", note: "待确认：Strata 无年费版的超市/加油 2x 口径尚未核实。", rank: 6, quarterly: false, validUntil: null, pending: true, verifiedOn: "2026-11-18" },
+  { productId: "chase-sapphire-reserve", category: "travel", rateText: "10x / 5x", reason: "走 Chase Travel 订酒店/租车 10x、机票 5x，门户订旅行时最优。", note: "直接向航司/酒店订（不走门户）为 3x，见次选。", rank: 1, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "capital-one-venture-x", category: "travel", rateText: "10x / 5x", reason: "走 Capital One Travel 订酒店/租车 10x、机票 5x。", note: "直接订（不走门户）为 2x 全类别。", rank: 2, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "chase-sapphire-reserve", category: "travel", rateText: "3x", reason: "直接订旅行（航司/酒店官网）首选 3x。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "capital-one-venture-x", category: "travel", rateText: "2x", reason: "直接订旅行的兜底：全类别 2x。", note: "", rank: 4, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "bofa-atmos-business", category: "travel", rateText: "", reason: "费率待确认，不编造；确认后再排位。", note: "待确认：BofA Atmos Business 的旅行/日常费率尚未核实。", rank: 5, quarterly: false, validUntil: null, pending: true, verifiedOn: "2026-11-18" },
+  { productId: "capital-one-venture-x", category: "misc", rateText: "2x", reason: "没有类别加成的消费，全类别 2x 兜底；现金口径下 Gold 3% 更高。", note: "", rank: 2, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "chase-freedom-unlimited", category: "misc", rateText: "1.5x", reason: "无类别加成时 1.5x UR 兜底。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "chase-ink-unlimited", category: "misc", rateText: "1.5x", reason: "无类别加成时 1.5x UR 兜底。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "barclays-view", category: "misc", rateText: "3x", reason: "自选类别费率待确认：若自选类别正好覆盖这笔消费，3x 可能更高。", note: "待确认：Barclays View 的 3x 自选类别尚未确认，确认后把这条挪到对应类别。", rank: 4, quarterly: false, validUntil: null, pending: true, verifiedOn: "2026-11-18" },
+  { productId: "amex-blue-cash-everyday", category: "online", rateText: "3%", reason: "美国线上零售 3%。", note: "每年上限 $6,000。", rank: 2, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "capital-one-venture-x", category: "online", rateText: "2x", reason: "不在 BCE 线上零售口径内的网购，用全类别 2x 兜底。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "chase-freedom-flex", category: "pharmacy", rateText: "3x", reason: "药店是 Freedom Flex 的常驻 3x 类别，不占季度轮换额度。", note: "", rank: 1, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "capital-one-venture-x", category: "pharmacy", rateText: "2x", reason: "全类别 2x 兜底。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "discover-base", category: "utilities", rateText: "5%", reason: "含水电，本季最高。", note: "有效期至 2026-12-31；季度上限 $1,500。你这张 Discover 的具体版本待确认，按 it 口径列示。", rank: 1, quarterly: true, validUntil: "2026-12-31", pending: false, verifiedOn: "2026-11-18" },
+  { productId: "capital-one-venture-x", category: "utilities", rateText: "2x", reason: "非 Q4 时的水电兜底之一：全类别 2x；现金口径下 Gold 3% 更高。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "robinhood-gold-card", category: "misc", rateText: "3%", reason: "全类别 3%，现金口径下其他消费最优（按转分价值 Venture X 2x 约 3.7% 更高）。", note: "需 Robinhood Gold 会员；3% 足值需把积分兑入券商账户，兑账单抵扣约打七折。礼卡、税费不返分。", rank: 1, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "robinhood-gold-card", category: "utilities", rateText: "3%", reason: "非 Q4 时现金口径最优；按转分价值 Venture X 2x 约 3.7% 更高。", note: "需 Robinhood Gold 会员；3% 足值需把积分兑入券商账户，兑账单抵扣约打七折。Q4 期间 Discover 5% 优先。", rank: 2, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "robinhood-gold-card", category: "amazon", rateText: "3%", reason: "与 Amazon 卡实际 3% 打平；若 Prime 5% 修好则 Gold 退居第二。", note: "需 Robinhood Gold 会员；3% 足值需把积分兑入券商账户，兑账单抵扣约打七折。", rank: 2, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "robinhood-gold-card", category: "grocery", rateText: "3%", reason: "非 Q4 时与 BCE 3% 并列，BCE 每年 $6,000 上限，超了 Gold 更优。", note: "需 Robinhood Gold 会员；3% 足值需把积分兑入券商账户，兑账单抵扣约打七折。Q4 期间 Freedom 5% 优先。", rank: 2, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "robinhood-gold-card", category: "gas", rateText: "3%", reason: "全加油站 3%；Costco 加油站 Citi 4% 更高，其他加油站与 BCE 3% 并列且无上限。", note: "需 Robinhood Gold 会员；3% 足值需把积分兑入券商账户，兑账单抵扣约打七折。", rank: 2, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "robinhood-gold-card", category: "dining", rateText: "3%", reason: "按现金价值与 CSR 3x 打平；转分兑高价值时 CSR 更优。", note: "需 Robinhood Gold 会员；3% 足值需把积分兑入券商账户，兑账单抵扣约打七折。", rank: 4, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "robinhood-gold-card", category: "pharmacy", rateText: "3%", reason: "按现金价值与 Flex 3x 打平；转分兑高价值时 Flex 更优。", note: "需 Robinhood Gold 会员；3% 足值需把积分兑入券商账户，兑账单抵扣约打七折。", rank: 2, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "robinhood-gold-card", category: "online", rateText: "3%", reason: "与 BCE 3% 并列，BCE 每年 $6,000 上限，超了 Gold 更优。", note: "需 Robinhood Gold 会员；3% 足值需把积分兑入券商账户，兑账单抵扣约打七折。", rank: 1, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-18" },
+  { productId: "robinhood-gold-card", category: "discount", rateText: "3%", reason: "全类别 3%，折扣店最优（现金口径）。", note: "需 Robinhood Gold 会员；3% 足值需把积分兑入券商账户，兑账单抵扣约打七折。礼卡、税费不返分。Walmart/Target 大卖场一般为 MCC 5310（部分为 5311），不算超市；Walmart Neighborhood Market 例外，常按 5411 超市计。", rank: 1, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-28" },
+  { productId: "capital-one-venture-x", category: "discount", rateText: "2x", reason: "全类别 2x 里程兜底；按转分价值约 3.7% 高于 Gold 3% 现金。", note: "", rank: 2, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-28" },
+  { productId: "chase-freedom-unlimited", category: "discount", rateText: "1.5x", reason: "无类别加成时 1.5x UR 兜底。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-28" },
+  { productId: "chase-ink-unlimited", category: "discount", rateText: "1.5x", reason: "无类别加成时 1.5x UR 兜底。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-28" },
 ];

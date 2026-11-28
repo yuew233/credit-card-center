@@ -57,8 +57,8 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   },
   'msg.sampleFailed': { zh: '示例模板加载失败。', en: 'Failed to load the sample template.' },
   'msg.imported': {
-    zh: '已导入：{cards} 张卡（新增 {ca} / 更新 {cu}）、{benefits} 项福利、{earn} 条刷卡返现、{rates} 条转分比例、{bonuses} 条奖励。',
-    en: 'Imported: {cards} cards (added {ca} / updated {cu}), {benefits} benefits, {earn} earn rates, {rates} transfer rates, {bonuses} bonuses.',
+    zh: '已导入：{cards} 张卡（新增 {ca} / 更新 {cu}）、{uses} 条使用记录、{ignored} 项已忽略福利。福利、年费、返现率、转分都来自应用本身，不在备份里。',
+    en: 'Imported: {cards} cards (added {ca} / updated {cu}), {uses} usage records, {ignored} ignored benefits. Benefits, fees, earn rates and transfer rates come from the app itself, not the backup.',
   },
   'msg.importFailed': { zh: '导入失败：{err}', en: 'Import failed: {err}' },
   'welcome.title': { zh: '先把你的卡导进来', en: 'Import your cards first' },
@@ -79,7 +79,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
     zh: '参考数据（转分比例、奖励、估值、刷卡返现）为公开信息，2026-11-18 核实；银行条款会变，请以发卡行官网为准。转分不可逆。',
     en: 'Reference data (transfer ratios, bonuses, valuations, earn rates) is public information, verified 2026-11-18; bank terms change — check the issuer’s site. Transfers are irreversible.',
   },
-  'app.version': { zh: '版本 v1.2.5', en: 'Version v1.2.5' },
+  'app.version': { zh: '版本 v1.3.0', en: 'Version v1.3.0' },
 
   // ---- 通用 ----
   'common.unknownDate': { zh: '待确认', en: 'To confirm' },

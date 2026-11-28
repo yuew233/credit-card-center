@@ -9,6 +9,7 @@ import type { HeldCard } from '../types';
 import type { Store } from '../lib/store';
 import { evaluateCard, fiveTwentyFour, fiveTwentyFourDetail, type Eligibility } from '../lib/churn';
 import { CATALOG } from '../data/catalog';
+import { annualFeeForCard, productForCard } from '../lib/derived';
 import { addMonths, fmtShort, heldDuration } from '../lib/dates';
 import { BankBadge, Chip, Field, sortBanks } from './shared';
 import { t, useLang } from '../lib/i18n';
@@ -87,7 +88,12 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
             </div>
             <div>
               <dt>{t('holdings.annualFee')}</dt>
-              <dd>{card.annualFee === null ? t('holdings.annualFeeUnknown') : `$${card.annualFee}`}</dd>
+              <dd>
+                {(() => {
+                  const fee = annualFeeForCard(card);
+                  return fee === null ? t('holdings.annualFeeUnknown') : `$${fee}`;
+                })()}
+              </dd>
             </div>
           </dl>
           {card.note ? <div className="benefit-note">{card.note}</div> : null}
@@ -123,9 +129,12 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
                   <option value="no">{t('common.no')}</option>
                 </select>
               </Field>
-              <Field label={t('holdings.annualFee')}>
-                <input type="number" min="0" value={annualFee} onChange={(e) => setAnnualFee(e.target.value)} placeholder={t('common.unknown')} />
-              </Field>
+              {/* 年费来自产品目录，只对自定义卡（不在目录里）才允许手动填 */}
+              {!productForCard(card) ? (
+                <Field label={t('holdings.annualFee')}>
+                  <input type="number" min="0" value={annualFee} onChange={(e) => setAnnualFee(e.target.value)} placeholder={t('common.unknown')} />
+                </Field>
+              ) : null}
               <Field label={t('common.note')}>
                 <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('common.note')} />
               </Field>
@@ -139,7 +148,8 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
                       closedOn: closedOn || null,
                       lastBonusOn: lastBonusOn || null,
                       bonusReceived: bonusReceived === '' ? null : bonusReceived === 'yes',
-                      annualFee: annualFee === '' ? null : Number(annualFee),
+                      // 自定义卡才存年费；目录卡的年费以产品目录为准，不写本地
+                      ...(productForCard(card) ? {} : { annualFee: annualFee === '' ? null : Number(annualFee) }),
                       note,
                       status: closedOn ? 'closed' : 'open',
                     });
@@ -367,7 +377,6 @@ export function HoldingsTab({ store }: { store: Store }) {
                 bank: product.bank,
                 name: product.name,
                 kind: product.kind,
-                annualFee: product.annualFee,
                 status: 'open',
                 openedOn: newOpenedOn || null,
                 lastBonusOn: newLastBonusOn || null,

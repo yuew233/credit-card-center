@@ -1,22 +1,15 @@
 // 状态管理：全部存在浏览器 localStorage，不联网、不上传。
-// 和打卡器一样：首次打开时为空（只装入可编辑的通用参考数据）；数据只靠用户导入备份或手动添加，
+// 和打卡器一样：首次打开时为空；数据只靠用户导入备份或手动添加，
 // 只存在这台浏览器里；清空或删除后本地就没了，不会从别处再冒出来。
+// 本地只存三样：卡单、使用记录、已忽略的福利。
+// 福利、年费、返现率、转分都是应用本体（产品目录 / 参考表），打开时派生，
+// 不进备份、不靠导入——见 lib/derived.ts。
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type {
-  AppState,
-  BenefitInstance,
-  BenefitTemplate,
-  CardProduct,
-  EarnRate,
-  HeldCard,
-  TransferBonus,
-  TransferRate,
-  CurrencyValue,
-} from '../types';
+import type { AppState, BenefitTemplate, CardProduct, HeldCard } from '../types';
 import { CATALOG, PRODUCT_MAP } from '../data/catalog';
-import { CURRENCY_VALUES, EARN_RATES, TRANSFER_BONUSES, TRANSFER_RATES } from '../data/reference';
 import { uid } from './dates';
+import { benefitKey } from './derived';
 import { buildExportFile, mergeImport, parseImportFile, resolveProductId, type ImportSummary, type NormalizedCard } from './io';
 
 const STORAGE_KEY = 'credit-card-center-v1';
@@ -38,12 +31,8 @@ export interface ImportCardInput {
 export function emptyState(): AppState {
   return {
     cards: [],
-    benefits: [],
     uses: [],
-    earnRates: [...EARN_RATES],
-    transferBonuses: [...TRANSFER_BONUSES],
-    transferRates: [...TRANSFER_RATES],
-    currencyValues: [...CURRENCY_VALUES],
+    ignoredBenefits: [],
   };
 }
 
@@ -64,46 +53,76 @@ export function migrateProductIds(state: AppState): boolean {
   return changed;
 }
 
+/**
+ * 把本地存的旧格式状态转成新格式（纯函数，方便单测）：
+ * - 旧 benefits 数组丢弃（福利改由目录派生）；旧 earnRates / transferRates / 转分奖励 /
+ *   积分估值丢弃（改由应用本体提供）。
+ * - 旧使用记录按旧福利 id 翻译成（卡 + 福利名）；翻不出来的丢弃。
+ * - 旧福利的 ignored 变成 ignoredBenefits 键。
+ * - 目录卡的年费清零（以产品目录为准）；自定义卡保留。
+ */
+export function migrateStoredState(parsed: unknown): AppState {
+  const state = emptyState();
+  if (typeof parsed !== 'object' || parsed === null) return state;
+  const p = parsed as Record<string, unknown>;
+  if (!Array.isArray(p.cards)) return state;
+  state.cards = p.cards as HeldCard[];
+  migrateProductIds(state);
+  for (const card of state.cards) {
+    if (card.productId) card.annualFee = null;
+  }
+  // 旧福利：id ->（卡 + 福利名），只用来翻译使用记录和忽略项
+  const benefitInfo = new Map<string, { cardId: string; name: string; ignored: boolean }>();
+  if (Array.isArray(p.benefits)) {
+    for (const b of p.benefits as { id?: unknown; cardId?: unknown; name?: unknown; ignored?: unknown }[]) {
+      if (typeof b.id === 'string' && typeof b.cardId === 'string' && typeof b.name === 'string') {
+        benefitInfo.set(b.id, { cardId: b.cardId, name: b.name, ignored: b.ignored === true });
+      }
+    }
+  }
+  const ignored = new Set<string>(Array.isArray(p.ignoredBenefits) ? (p.ignoredBenefits as string[]) : []);
+  for (const info of benefitInfo.values()) {
+    if (info.ignored) ignored.add(benefitKey(info.cardId, info.name));
+  }
+  state.ignoredBenefits = [...ignored];
+  if (Array.isArray(p.uses)) {
+    for (const u of p.uses as { id?: unknown; cardId?: unknown; benefitId?: unknown; benefitName?: unknown; amount?: unknown; usedOn?: unknown; note?: unknown }[]) {
+      if (typeof u.usedOn !== 'string' || typeof u.amount !== 'number') continue;
+      let cardId: string | undefined;
+      let benefitName: string | undefined;
+      if (typeof u.benefitName === 'string' && typeof u.cardId === 'string') {
+        cardId = u.cardId;
+        benefitName = u.benefitName;
+      } else if (typeof u.benefitId === 'string') {
+        const info = benefitInfo.get(u.benefitId);
+        if (info) {
+          cardId = info.cardId;
+          benefitName = info.name;
+        }
+      }
+      if (!cardId || !benefitName) continue;
+      state.uses.push({
+        id: typeof u.id === 'string' ? u.id : uid(),
+        cardId,
+        benefitName,
+        amount: u.amount,
+        usedOn: u.usedOn,
+        note: typeof u.note === 'string' ? u.note : '',
+      });
+    }
+  }
+  return state;
+}
+
 function loadState(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     // 还没存过数据：返回空状态，不装入任何卡片数据（和打卡器一样）。
     if (!raw) return emptyState();
-    const parsed = JSON.parse(raw) as Partial<AppState>;
-    const base = emptyState();
-    // 刷哪张的市场行是应用本体：每次打开都用代码里最新的，本地存的旧市场行丢弃；
-    // 自己的卡的行（mine）保留。分类显示名也不用存的行，以 lib/categories.ts 为准。
-    const storedMine = (Array.isArray(parsed.earnRates) ? parsed.earnRates : []).filter(
-      (r) => r.source === 'mine',
-    );
-    const seenMine = new Set<string>();
-    const mineRows = storedMine.filter((r) => {
-      const k = `${r.category}\x00${r.cardName}`;
-      if (seenMine.has(k)) return false;
-      seenMine.add(k);
-      return true;
-    });
-    const state: AppState = {
-      cards: Array.isArray(parsed.cards) ? parsed.cards : [],
-      benefits: Array.isArray(parsed.benefits) ? parsed.benefits : [],
-      uses: Array.isArray(parsed.uses) ? parsed.uses : [],
-      earnRates: [...base.earnRates, ...mineRows],
-      transferBonuses: Array.isArray(parsed.transferBonuses) ? parsed.transferBonuses : base.transferBonuses,
-      transferRates: Array.isArray(parsed.transferRates) && parsed.transferRates.length ? parsed.transferRates : base.transferRates,
-      currencyValues: Array.isArray(parsed.currencyValues) && parsed.currencyValues.length ? parsed.currencyValues : base.currencyValues,
-    };
-    // 迁移：老版本存下的卡可能 productId 为空（当时名字匹配不上），现在匹配规则修好了，
-    // 打开时自动补一次；已有 productId 的卡不动。改动由 useStore 的 effect 写回 localStorage。
-    migrateProductIds(state);
-    return state;
+    return migrateStoredState(JSON.parse(raw));
   } catch {
     return emptyState();
   }
-}
-
-export function benefitInstancesForCard(cardId: string, product: CardProduct | undefined, custom: BenefitTemplate[]): BenefitInstance[] {
-  const templates = product ? product.benefits : custom;
-  return templates.map((t) => ({ ...t, id: uid(), cardId, ignored: false }));
 }
 
 export function useStore() {
@@ -121,9 +140,9 @@ export function useStore() {
     setState((prev) => fn(structuredClone(prev)));
   }, []);
 
-  /** 添加一张卡（从目录选产品，或自定义）；按产品模板自动生成福利。 */
+  /** 添加一张卡（从目录选产品，或自定义）。福利、年费、返现率都由应用本体派生，不存在本地。 */
   const addCard = useCallback(
-    (input: ImportCardInput, customBenefits: BenefitTemplate[] = []): string => {
+    (input: ImportCardInput, _customBenefits: BenefitTemplate[] = []): string => {
       const id = uid();
       let product: CardProduct | undefined;
       if (input.productId) product = PRODUCT_MAP.get(input.productId);
@@ -137,7 +156,8 @@ export function useStore() {
         bank: input.bank ?? product?.bank ?? '',
         name: input.name,
         kind: input.kind ?? product?.kind ?? 'personal',
-        annualFee: input.annualFee ?? product?.annualFee ?? null,
+        // 目录卡年费以产品目录为准，本地只留自定义卡的年费
+        annualFee: product ? null : (input.annualFee ?? null),
         status: input.status ?? 'open',
         openedOn: input.openedOn ?? null,
         closedOn: input.closedOn ?? null,
@@ -145,10 +165,8 @@ export function useStore() {
         bonusReceived: input.bonusReceived ?? null,
         note: input.note ?? '',
       };
-      const benefits = benefitInstancesForCard(id, product, customBenefits);
       update((s) => {
         s.cards.push(card);
-        s.benefits.push(...benefits);
         return s;
       });
       return id;
@@ -171,41 +189,23 @@ export function useStore() {
     (id: string) => {
       update((s) => {
         s.cards = s.cards.filter((c) => c.id !== id);
-        const benefitIds = new Set(s.benefits.filter((b) => b.cardId === id).map((b) => b.id));
-        s.benefits = s.benefits.filter((b) => b.cardId !== id);
-        s.uses = s.uses.filter((u) => !benefitIds.has(u.benefitId));
+        s.uses = s.uses.filter((u) => u.cardId !== id);
+        s.ignoredBenefits = s.ignoredBenefits.filter((k) => !k.startsWith(`${id}::`));
         return s;
       });
     },
     [update],
   );
 
-  const addBenefit = useCallback(
-    (cardId: string, template: BenefitTemplate) => {
+  /** 忽略 / 恢复一项福利（福利本身来自目录，这里只记“用户不想看它”）。 */
+  const setIgnored = useCallback(
+    (cardId: string, benefitName: string, ignored: boolean) => {
       update((s) => {
-        s.benefits.push({ ...template, id: uid(), cardId, ignored: false });
-        return s;
-      });
-    },
-    [update],
-  );
-
-  const updateBenefit = useCallback(
-    (id: string, patch: Partial<BenefitInstance>) => {
-      update((s) => {
-        const b = s.benefits.find((x) => x.id === id);
-        if (b) Object.assign(b, patch);
-        return s;
-      });
-    },
-    [update],
-  );
-
-  const deleteBenefit = useCallback(
-    (id: string) => {
-      update((s) => {
-        s.benefits = s.benefits.filter((b) => b.id !== id);
-        s.uses = s.uses.filter((u) => u.benefitId !== id);
+        const key = benefitKey(cardId, benefitName);
+        const set = new Set(s.ignoredBenefits);
+        if (ignored) set.add(key);
+        else set.delete(key);
+        s.ignoredBenefits = [...set];
         return s;
       });
     },
@@ -213,9 +213,9 @@ export function useStore() {
   );
 
   const logUse = useCallback(
-    (benefitId: string, amount: number, usedOn: string, note = '') => {
+    (cardId: string, benefitName: string, amount: number, usedOn: string, note = '') => {
       update((s) => {
-        s.uses.push({ id: uid(), benefitId, amount, usedOn, note });
+        s.uses.push({ id: uid(), cardId, benefitName, amount, usedOn, note });
         return s;
       });
     },
@@ -246,34 +246,6 @@ export function useStore() {
     },
     [state],
   );
-
-  const setEarnRates = useCallback(
-    (rates: EarnRate[]) => update((s) => ({ ...s, earnRates: rates })),
-    [update],
-  );
-  const setTransferBonuses = useCallback(
-    (rows: TransferBonus[]) => update((s) => ({ ...s, transferBonuses: rows })),
-    [update],
-  );
-  const setTransferRates = useCallback(
-    (rows: TransferRate[]) => update((s) => ({ ...s, transferRates: rows })),
-    [update],
-  );
-  const setCurrencyValues = useCallback(
-    (rows: CurrencyValue[]) => update((s) => ({ ...s, currencyValues: rows })),
-    [update],
-  );
-
-  const resetReferenceData = useCallback(() => {
-    update((s) => ({
-      ...s,
-      // 市场行用代码里最新的；自己的卡的行保留，不会被重置掉
-      earnRates: [...EARN_RATES, ...s.earnRates.filter((r) => r.source === 'mine')],
-      transferBonuses: [...TRANSFER_BONUSES],
-      transferRates: [...TRANSFER_RATES],
-      currencyValues: [...CURRENCY_VALUES],
-    }));
-  }, [update]);
 
   const clearAll = useCallback(() => {
     const empty = emptyState();
@@ -306,17 +278,10 @@ export function useStore() {
     addCard,
     updateCard,
     deleteCard,
-    addBenefit,
-    updateBenefit,
-    deleteBenefit,
+    setIgnored,
     logUse,
     deleteUse,
     importData,
-    setEarnRates,
-    setTransferBonuses,
-    setTransferRates,
-    setCurrencyValues,
-    resetReferenceData,
     clearAll,
     exportJson,
   };

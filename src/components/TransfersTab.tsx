@@ -6,10 +6,12 @@
 // - 每组只展开 ★ 路线和有奖励的前 3 条，其余收进「展开其余 N 条」（两组视图都一样）
 // - 货币典型价值一行小字汇总；换算器默认收起
 // - 转分不可逆，页面顶部有提示
+// - 转分比例、奖励、积分估值全部是应用本体（参考表），本地不存，界面上也不改：
+//   改比例要改应用本身。
 
 import { useMemo, useState } from 'react';
 import type { TransferBonus, TransferRate } from '../types';
-import type { Store } from '../lib/store';
+import { CURRENCY_VALUES, TRANSFER_BONUSES, TRANSFER_RATES } from '../data/reference';
 import { daysBetween, todayStr } from '../lib/dates';
 import { t } from '../lib/i18n';
 import { Chip } from './shared';
@@ -32,21 +34,13 @@ function usdText(r: TransferRate): string {
 function RateRow({
   rate,
   bonusPct,
-  store,
   mode,
 }: {
   rate: TransferRate;
   bonusPct: number | null;
-  store: Store;
   mode: GroupMode;
 }) {
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [ratioFrom, setRatioFrom] = useState(String(rate.ratioFrom));
-  const [ratioTo, setRatioTo] = useState(String(rate.ratioTo));
-  const [star, setStar] = useState(rate.star);
-  const [note, setNote] = useState(rate.note);
-  const [starReason, setStarReason] = useState(rate.starReason);
 
   const effectiveTo = bonusPct !== null ? (rate.ratioTo * (100 + bonusPct)) / 100 : rate.ratioTo;
 
@@ -79,53 +73,6 @@ function RateRow({
             <span>{t('transfers.verified', { date: rate.verifiedOn })}</span>
           </div>
           {rate.note ? <div className="benefit-note">{rate.note}</div> : null}
-          <div className="hold-btns">
-            <button type="button" className="btn" onClick={() => setEditing(!editing)}>
-              {editing ? t('transfers.cancelEdit') : t('transfers.edit')}
-            </button>
-          </div>
-          {editing && (
-            <div className="edit-form">
-              <label className="field">
-                <span className="field-label">{t('transfers.editRatio')}</span>
-                <span className="ratio-edit">
-                  <input type="number" step="any" min="0" value={ratioFrom} onChange={(e) => setRatioFrom(e.target.value)} />
-                  :
-                  <input type="number" step="any" min="0" value={ratioTo} onChange={(e) => setRatioTo(e.target.value)} />
-                </span>
-              </label>
-              <label className="field">
-                <span className="field-label">{t('transfers.editStar')}</span>
-                <input type="checkbox" checked={star} onChange={(e) => setStar(e.target.checked)} />
-              </label>
-              <label className="field">
-                <span className="field-label">{t('transfers.editStarReason')}</span>
-                <input value={starReason} onChange={(e) => setStarReason(e.target.value)} />
-              </label>
-              <label className="field">
-                <span className="field-label">{t('common.note')}</span>
-                <input value={note} onChange={(e) => setNote(e.target.value)} />
-              </label>
-              <div className="edit-form-btns">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => {
-                    store.setTransferRates(
-                      store.state.transferRates.map((r) =>
-                        r.currency === rate.currency && r.partner === rate.partner
-                          ? { ...r, ratioFrom: Number(ratioFrom) || 1, ratioTo: Number(ratioTo) || 1, star, starReason, note }
-                          : r,
-                      ),
-                    );
-                    setEditing(false);
-                  }}
-                >
-                  {t('common.save')}
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       )}
     </div>
@@ -137,14 +84,12 @@ function RateGroup({
   kind,
   rates,
   bonusFor,
-  store,
   mode,
 }: {
   label: string;
   kind: string;
   rates: TransferRate[];
   bonusFor: (currency: string, partner: string) => TransferBonus | null;
-  store: Store;
   mode: GroupMode;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -173,7 +118,6 @@ function RateGroup({
             key={`${r.currency}-${r.partner}`}
             rate={r}
             bonusPct={bonusFor(r.currency, r.partner)?.bonusPct ?? null}
-            store={store}
             mode={mode}
           />
         ))}
@@ -187,16 +131,16 @@ function RateGroup({
   );
 }
 
-export function TransfersTab({ store }: { store: Store }) {
+export function TransfersTab() {
   const [mode, setMode] = useState<GroupMode>('partner');
   const [showEnded, setShowEnded] = useState(false);
   const [showCalc, setShowCalc] = useState(false);
-  const [calcCurrency, setCalcCurrency] = useState(store.state.transferRates[0]?.currency ?? 'Chase UR');
+  const [calcCurrency, setCalcCurrency] = useState(TRANSFER_RATES[0]?.currency ?? 'Chase UR');
   const [calcPartner, setCalcPartner] = useState('');
   const [calcAmount, setCalcAmount] = useState('10000');
   const today = todayStr();
 
-  const bonuses = store.state.transferBonuses;
+  const bonuses = TRANSFER_BONUSES;
   const activeBonuses = bonuses.filter((b) => b.endsOn >= today);
   const endedBonuses = bonuses.filter((b) => b.endsOn < today);
   const sortedActiveBonuses = useMemo(
@@ -217,18 +161,18 @@ export function TransfersTab({ store }: { store: Store }) {
 
   const grouped = useMemo(() => {
     const map = new Map<string, { label: string; kind: string; rates: TransferRate[] }>();
-    store.state.transferRates.forEach((r) => {
+    TRANSFER_RATES.forEach((r) => {
       const key = mode === 'partner' ? r.partner : r.currency;
       const entry = map.get(key) ?? { label: key, kind: mode === 'partner' ? r.kind : '', rates: [] };
       entry.rates.push(r);
       map.set(key, entry);
     });
     return [...map.values()].sort((a, b) => a.label.localeCompare(b.label));
-  }, [store.state.transferRates, mode]);
+  }, [mode]);
 
   const calcPartners = useMemo(
-    () => store.state.transferRates.filter((r) => r.currency === calcCurrency),
-    [store.state.transferRates, calcCurrency],
+    () => TRANSFER_RATES.filter((r) => r.currency === calcCurrency),
+    [calcCurrency],
   );
   const calcRate = calcPartners.find((r) => r.partner === calcPartner) ?? calcPartners[0];
   const calcBonus = calcRate ? bonusFor(calcRate.currency, calcRate.partner)?.bonusPct ?? null : null;
@@ -243,13 +187,13 @@ export function TransfersTab({ store }: { store: Store }) {
         : '—';
 
   const currencies = useMemo(
-    () => [...new Set(store.state.transferRates.map((r) => r.currency))],
-    [store.state.transferRates],
+    () => [...new Set(TRANSFER_RATES.map((r) => r.currency))],
+    [],
   );
 
   const valuesVerified = useMemo(
-    () => store.state.currencyValues.map((v) => v.verifiedOn).sort().at(-1) ?? '',
-    [store.state.currencyValues],
+    () => CURRENCY_VALUES.map((v) => v.verifiedOn).sort().at(-1) ?? '',
+    [],
   );
 
   return (
@@ -257,7 +201,7 @@ export function TransfersTab({ store }: { store: Store }) {
       <div className="transfer-warn">{t('transfers.warn')}</div>
 
       <div className="value-line">
-        {t('transfers.valueLine')} {store.state.currencyValues.map((v) => `${v.currency} ${v.valueCents}¢`).join(' · ')}
+        {t('transfers.valueLine')} {CURRENCY_VALUES.map((v) => `${v.currency} ${v.valueCents}¢`).join(' · ')}
         {valuesVerified ? <span className="tab-sub"> · {t('transfers.verifiedOn', { date: valuesVerified })}</span> : null}
       </div>
 
@@ -311,13 +255,13 @@ export function TransfersTab({ store }: { store: Store }) {
           </Chip>
         </div>
         <div className="tab-sub">
-          {t('transfers.count', { n: store.state.transferRates.length })}
+          {t('transfers.count', { n: TRANSFER_RATES.length })}
         </div>
       </div>
 
       <div className="partner-groups">
         {grouped.map((g) => (
-          <RateGroup key={g.label} label={g.label} kind={g.kind} rates={g.rates} bonusFor={bonusFor} store={store} mode={mode} />
+          <RateGroup key={g.label} label={g.label} kind={g.kind} rates={g.rates} bonusFor={bonusFor} mode={mode} />
         ))}
       </div>
 

@@ -5,7 +5,7 @@
 // - 每次入住：没有固定周期，按当月判断是否已用
 // - 免房晚（fnFromYear2）：开卡满 12 个月才开始，未开始前不计入总额
 
-import type { BenefitInstance, BenefitUse } from '../types';
+import type { BenefitUse, DerivedBenefit } from '../types';
 import { addMonths, fmtDate, parseDate, todayStr } from './dates';
 import { t } from './i18n';
 
@@ -17,7 +17,7 @@ export interface Period {
 export type BenefitStatus = 'available' | 'used' | 'not_started' | 'expired';
 
 export interface BenefitView {
-  benefit: BenefitInstance;
+  benefit: DerivedBenefit;
   period: Period | null;
   periodLabel: string;
   periodEnd: string | null;
@@ -27,7 +27,7 @@ export interface BenefitView {
   startsOn: string | null; // FN 未开始时的开始日
 }
 
-export function cycleLabel(b: BenefitInstance): string {
+export function cycleLabel(b: DerivedBenefit): string {
   switch (b.cycle) {
     case 'annual':
       return b.cycleAnchor === 'anniversary' ? t('period.anniversary') : t('period.calendarYear');
@@ -47,7 +47,7 @@ export function cycleLabel(b: BenefitInstance): string {
 }
 
 /** 当前周期（包含今天）。返回 null 表示没有固定周期。 */
-export function currentPeriod(b: BenefitInstance, openedOn: string | null, today: Date): Period | null {
+export function currentPeriod(b: DerivedBenefit, openedOn: string | null, today: Date): Period | null {
   const y = today.getFullYear();
   const m = today.getMonth(); // 0-based
   const t = todayStr(today);
@@ -86,14 +86,14 @@ export function currentPeriod(b: BenefitInstance, openedOn: string | null, today
 }
 
 /** 周期结束日（用于“截至”显示）；没有固定周期时返回 null。 */
-export function periodEndLabel(b: BenefitInstance, openedOn: string | null, today: Date): string | null {
+export function periodEndLabel(b: DerivedBenefit, openedOn: string | null, today: Date): string | null {
   if (b.cycle === 'one_time') return b.expiresOn ?? null;
   const p = currentPeriod(b, openedOn, today);
   return p ? p.end : null;
 }
 
 export function evaluateBenefit(
-  b: BenefitInstance,
+  b: DerivedBenefit,
   openedOn: string | null,
   uses: BenefitUse[],
   today: Date,
@@ -161,7 +161,7 @@ export function evaluateBenefit(
     };
   }
 
-  const myUses = uses.filter((u) => u.benefitId === b.id);
+  const myUses = uses.filter((u) => u.cardId === b.cardId && u.benefitName === b.name);
   let used = 0;
   if (b.cycle === 'one_time') {
     used = myUses.reduce((s, u) => s + u.amount, 0);

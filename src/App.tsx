@@ -51,10 +51,8 @@ export default function App() {
           cards: summary.cardsAdded + summary.cardsUpdated,
           ca: summary.cardsAdded,
           cu: summary.cardsUpdated,
-          benefits: summary.benefitsAdded + summary.benefitsUpdated,
-          earn: summary.earnAdded + summary.earnUpdated,
-          rates: summary.transferRatesAdded + summary.transferRatesUpdated,
-          bonuses: summary.bonusesAdded + summary.bonusesUpdated,
+          uses: summary.usesAdded,
+          ignored: summary.ignoredAdded,
         }),
       );
     } catch (e) {
@@ -113,7 +111,7 @@ export default function App() {
         <main className="tab-body">
           {tab === 'reimburse' && <ReimbursementsTab store={store} onGoToHoldings={() => setTab('holdings')} />}
           {tab === 'holdings' && <HoldingsTab store={store} />}
-          {tab === 'transfers' && <TransfersTab store={store} />}
+          {tab === 'transfers' && <TransfersTab />}
           {tab === 'earn' && <EarnTab store={store} />}
           {tab === 'settings' && (
             <SettingsTab

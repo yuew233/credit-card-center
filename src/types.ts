@@ -52,6 +52,7 @@ export interface HeldCard {
   bank: string;
   name: string;
   kind: 'personal' | 'business';
+  // 仅自定义卡（不在目录里）使用：目录卡的年费以产品目录为准，不存在本地
   annualFee: number | null;
   status: 'open' | 'closed';
   openedOn: string | null;
@@ -61,28 +62,46 @@ export interface HeldCard {
   note: string;
 }
 
-export interface BenefitInstance extends BenefitTemplate {
-  id: string;
+/**
+ * 派生福利：不是存下来的数据，是打开时由“持卡 + 产品目录”算出来的。
+ * 福利、年费、返现率都是应用本体（目录 / 参考表），本地只存“有哪张卡”、
+ * 使用记录和“忽略哪项福利”。
+ */
+export interface DerivedBenefit extends BenefitTemplate {
   cardId: string;
+  /** 唯一键：`${cardId}::${name}`，使用记录和忽略列表都按它认 */
+  key: string;
   ignored: boolean;
 }
 
 export interface BenefitUse {
   id: string;
-  benefitId: string;
+  cardId: string;
+  benefitName: string;
   amount: number;
   usedOn: string; // YYYY-MM-DD
   note: string;
 }
 
+/** 本地状态只含三样：卡单、使用记录、已忽略的福利。其他一切（福利、年费、返现率、转分）都来自应用本体。 */
 export interface AppState {
   cards: HeldCard[];
-  benefits: BenefitInstance[];
   uses: BenefitUse[];
-  earnRates: EarnRate[];
-  transferBonuses: TransferBonus[];
-  transferRates: TransferRate[];
-  currencyValues: CurrencyValue[];
+  ignoredBenefits: string[]; // DerivedBenefit.key 的集合
+}
+
+/** 应用本体里的产品返现率：一张产品卡在某个类别下的返现。刷哪张的“我的卡”行由此派生。 */
+export interface ProductEarnRate {
+  productId: string;
+  category: string;
+  rateText: string;
+  reason: string;
+  note: string;
+  rank: number; // 1 = 该类别下这张卡是首选；2+ = 次选；0 = 可考虑
+  quarterly: boolean; // 季度轮换类别
+  validUntil: string | null;
+  pending: boolean; // 待确认
+  verifiedOn: string;
 }
 
 export interface EarnRate {
