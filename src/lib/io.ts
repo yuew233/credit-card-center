@@ -22,6 +22,7 @@ import type {
   TransferRate,
 } from '../types';
 import { PRODUCT_MAP } from '../data/catalog';
+import { categoryLabel } from './categories';
 import { uid } from './dates';
 
 export interface ExportFile {
@@ -45,7 +46,8 @@ export function buildExportFile(state: AppState): ExportFile {
     cards: state.cards,
     benefits: state.benefits,
     uses: state.uses,
-    earnRates: state.earnRates,
+    // 备份只含自己的卡的返现行；市场行和分类是应用本体，不进备份
+    earnRates: state.earnRates.filter((r) => r.source === 'mine'),
     transferRates: state.transferRates,
     transferBonuses: state.transferBonuses,
     currencyValues: state.currencyValues,
@@ -567,8 +569,12 @@ export function mergeImport(prev: AppState, parsed: ParsedImport): { state: AppS
   }
 
   // ---- 刷卡返现：按（类别 + 卡名 + 来源）匹配 ----
+  // 市场行是应用本体，不从备份导入（代码里最新的为准）；只合入自己的卡的行，
+  // 显示名以应用本体为准，文件里的旧标注不采用。
   const earnByKey = new Map(state.earnRates.map((r) => [`${r.category}\x00${r.cardName}\x00${r.source}`, r]));
-  for (const r of parsed.earnRates) {
+  for (const raw of parsed.earnRates) {
+    if (raw.source !== 'mine') continue;
+    const r = { ...raw, categoryLabel: categoryLabel(raw.category, raw.categoryLabel) };
     const key = `${r.category}\x00${r.cardName}\x00${r.source}`;
     const existing = earnByKey.get(key);
     if (existing) {

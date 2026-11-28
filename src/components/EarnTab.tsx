@@ -10,9 +10,8 @@ import type { CurrencyValue, EarnRate } from '../types';
 import type { Store } from '../lib/store';
 import { todayStr } from '../lib/dates';
 import { t } from '../lib/i18n';
+import { CATEGORY_ORDER, categoryLabel } from '../lib/categories';
 import { BankBadge } from './shared';
-
-const CATEGORY_ORDER = ['costco', 'grocery', 'discount', 'amazon', 'dining', 'gas', 'utilities', 'travel', 'online', 'pharmacy', 'misc'];
 
 const CURRENCY_BY_BANK: Record<string, string> = {
   Chase: 'Chase UR',
@@ -87,17 +86,19 @@ function RateRow({
           <span className="earn-rate">{rate.rateText || t('earn.unverifiedRate')}</span>
           {rate.pending ? <span className="pending-badge">{t('earn.pendingBadge')}</span> : null}
           {expired ? <span className="pending-badge expired-badge">{t('earn.expired')}</span> : null}
-          <button
-            type="button"
-            className="icon-btn"
-            title={t('common.edit')}
-            onClick={(e) => {
-              e.stopPropagation();
-              setEditing(!editing);
-            }}
-          >
-            ✎
-          </button>
+          {rate.source === 'mine' ? (
+            <button
+              type="button"
+              className="icon-btn"
+              title={t('common.edit')}
+              onClick={(e) => {
+                e.stopPropagation();
+                setEditing(!editing);
+              }}
+            >
+              ✎
+            </button>
+          ) : null}
         </span>
       </div>
       {gapText ? <div className="earn-gap">{gapText}</div> : null}
@@ -344,7 +345,8 @@ export function EarnTab({ store }: { store: Store }) {
   const categories = useMemo(() => {
     const map = new Map<string, { label: string; mine: EarnRate[]; market: EarnRate[] }>();
     store.state.earnRates.forEach((r) => {
-      const entry = map.get(r.category) ?? { label: r.categoryLabel, mine: [], market: [] };
+      // 分类显示名以应用本体为准，不用行里存的旧标注
+      const entry = map.get(r.category) ?? { label: categoryLabel(r.category, r.categoryLabel), mine: [], market: [] };
       if (r.source === 'market') entry.market.push(r);
       else entry.mine.push(r);
       map.set(r.category, entry);
@@ -368,7 +370,7 @@ export function EarnTab({ store }: { store: Store }) {
     );
     if (active.length === 0) return null;
     const latest = active.map((r) => r.validUntil as string).sort().at(-1) ?? '';
-    const cats = [...new Set(active.map((r) => r.categoryLabel))];
+    const cats = [...new Set(active.map((r) => categoryLabel(r.category, r.categoryLabel)))];
     return { cats, until: latest };
   }, [store.state.earnRates, today]);
 

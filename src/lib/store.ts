@@ -71,11 +71,23 @@ function loadState(): AppState {
     if (!raw) return emptyState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const base = emptyState();
+    // 刷哪张的市场行是应用本体：每次打开都用代码里最新的，本地存的旧市场行丢弃；
+    // 自己的卡的行（mine）保留。分类显示名也不用存的行，以 lib/categories.ts 为准。
+    const storedMine = (Array.isArray(parsed.earnRates) ? parsed.earnRates : []).filter(
+      (r) => r.source === 'mine',
+    );
+    const seenMine = new Set<string>();
+    const mineRows = storedMine.filter((r) => {
+      const k = `${r.category}\x00${r.cardName}`;
+      if (seenMine.has(k)) return false;
+      seenMine.add(k);
+      return true;
+    });
     const state: AppState = {
       cards: Array.isArray(parsed.cards) ? parsed.cards : [],
       benefits: Array.isArray(parsed.benefits) ? parsed.benefits : [],
       uses: Array.isArray(parsed.uses) ? parsed.uses : [],
-      earnRates: Array.isArray(parsed.earnRates) && parsed.earnRates.length ? parsed.earnRates : base.earnRates,
+      earnRates: [...base.earnRates, ...mineRows],
       transferBonuses: Array.isArray(parsed.transferBonuses) ? parsed.transferBonuses : base.transferBonuses,
       transferRates: Array.isArray(parsed.transferRates) && parsed.transferRates.length ? parsed.transferRates : base.transferRates,
       currencyValues: Array.isArray(parsed.currencyValues) && parsed.currencyValues.length ? parsed.currencyValues : base.currencyValues,
@@ -255,7 +267,8 @@ export function useStore() {
   const resetReferenceData = useCallback(() => {
     update((s) => ({
       ...s,
-      earnRates: [...EARN_RATES],
+      // 市场行用代码里最新的；自己的卡的行保留，不会被重置掉
+      earnRates: [...EARN_RATES, ...s.earnRates.filter((r) => r.source === 'mine')],
       transferBonuses: [...TRANSFER_BONUSES],
       transferRates: [...TRANSFER_RATES],
       currencyValues: [...CURRENCY_VALUES],
