@@ -1,4 +1,4 @@
-/* 信用卡中心 v1.5.0 — iOS 设计语言（SF 字阶 / 分组列表 / 毛玻璃底栏 / 分段控件）
+/* 信用卡中心 v1.5.1 — iOS 设计语言（SF 字阶 / 分组列表 / 毛玻璃底栏 / 分段控件）
    + 打卡 PWA 同款温度：奶油纸面、深藏青、芥末黄点缀。说明文字仍收进 tooltip。 */
 * { box-sizing: border-box; }
 :root {
@@ -41,6 +41,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
+  overflow-x: clip; /* 顶栏 100vw 出血不引发横向滚动 */
   color: var(--text);
   font-family: var(--font);
   font-size: 15px;
@@ -56,8 +57,23 @@ input, select { font-family: inherit; font-size: 16px; color: var(--text); }
 a { color: var(--navy); }
 
 /* ---- 页面骨架：iOS 大标题 ---- */
-.app { max-width: 860px; margin: 0 auto; padding: 28px 16px calc(104px + env(safe-area-inset-bottom)); }
-.app-header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end; margin-bottom: 16px; padding: 0 4px; }
+.app { max-width: 860px; margin: 0 auto; padding: 0 16px calc(104px + env(safe-area-inset-bottom)); }
+/* ---- 顶部栏：sticky 悬浮毛玻璃（与打卡 PWA topbar 同款），内容从其下滚过 ---- */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  /* 全幅出血：突破 .app 的 860px 容器，毛玻璃铺满屏宽，内容仍对齐容器 */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-bottom: 16px;
+  padding: calc(14px + env(safe-area-inset-top)) max(20px, calc(50vw - 410px)) 10px;
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end;
+  background: rgba(246, 241, 228, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 0.5px solid var(--hairline);
+}
 .app-header h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.12; color: var(--text); }
 .app-sub { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
 .data-btns { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -117,19 +133,18 @@ a { color: var(--navy); }
 /* ---- 底部 tab 栏：毛玻璃 + 选中浮起白 pill（与打卡一致） ---- */
 .bottom-nav {
   position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: calc(10px + env(safe-area-inset-bottom));
-  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
   display: flex;
-  gap: 2px;
-  background: rgba(250, 246, 236, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 28px;
-  padding: 6px;
-  box-shadow: 0 14px 40px rgba(29, 43, 74, 0.16), 0 2px 10px rgba(29, 43, 74, 0.08);
-  backdrop-filter: blur(20px) saturate(1.6);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  gap: 4px;
+  /* 贴底全幅（与打卡 PWA tabbar 同款）：背景延至屏底，safe-area 含在栏内，页面不从栏下露出 */
+  padding: 8px max(12px, calc(50vw - 418px)) calc(8px + env(safe-area-inset-bottom));
+  background: rgba(246, 241, 228, 0.78);
+  border-top: 0.5px solid var(--hairline);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
 }
 .bottom-nav-item {
   flex: 1;
