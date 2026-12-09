@@ -11,13 +11,13 @@
 // - 福利全部由持卡 + 产品目录派生（应用本体），本地只存使用记录和忽略项；
 //   福利本身在界面上不改：改福利要改应用本身。
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DerivedBenefit } from '../types';
 import type { Store } from '../lib/store';
 import { annualFeeForCard, derivedBenefits } from '../lib/derived';
 import { evaluateBenefit, type BenefitView } from '../lib/periods';
 import { daysBetween, fmtShort, todayStr } from '../lib/dates';
-import { BankBadge, IconEyeOff, InfoTip } from './shared';
+import { BankBadge, IconEyeOff, InfoTip, prefersReducedMotion, useCountUp } from './shared';
 import { t } from '../lib/i18n';
 
 /** 临期：本周期可用、非月度周期、截至日距今天 ≤ 45 天（月度福利每月都轮换，不标临期；与 Space 站同口径）。 */
@@ -54,17 +54,37 @@ function BenefitCard({
   view,
   bank,
   store,
+  index = 0,
 }: {
   view: BenefitView;
   bank: string;
   store: Store;
+  index?: number;
 }) {
   const { benefit: b } = view;
   const pct = b.amount > 0 ? Math.round(((b.amount - view.remaining) / b.amount) * 100) : 0;
   const expiring = isExpiringSoon(view, todayStr());
+  // v1.4.1 动效：标记已用先飞出再落账；取消标记轻轻滑回。动画只是呈现，记账逻辑不变。
+  const [anim, setAnim] = useState<'' | 'fly-out' | 'returning'>('');
+  const timer = useRef<number | null>(null);
+  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+
+  const onMark = () => {
+    if (anim) return; // 防连点重复标记
+    if (prefersReducedMotion()) {
+      togglePeriodMark(view, store);
+      return;
+    }
+    const marking = view.status !== 'used';
+    setAnim(marking ? 'fly-out' : 'returning');
+    timer.current = window.setTimeout(() => togglePeriodMark(view, store), marking ? 450 : 260);
+  };
 
   return (
-    <div className={`benefit-card ${view.status === 'used' ? 'is-used' : ''}`}>
+    <div
+      className={`benefit-card card-enter ${view.status === 'used' ? 'is-used' : ''} ${anim}`}
+      style={{ animationDelay: `${Math.min(index, 10) * 50}ms` }}
+    >
       <div className="benefit-top">
         <div className="benefit-title">
           <BankBadge bank={bank} size="xs" />
@@ -107,7 +127,8 @@ function BenefitCard({
           <button
             type="button"
             className={`mark-btn ${view.status === 'used' ? 'is-used' : ''}`}
-            onClick={() => togglePeriodMark(view, store)}
+            disabled={!!anim}
+            onClick={onMark}
           >
             {view.status === 'used' ? t('reimburse.markedUsed') : t('reimburse.markUsed')}
           </button>
@@ -121,18 +142,35 @@ function DoorDashCard({
   views,
   bank,
   store,
+  index = 0,
 }: {
   views: BenefitView[];
   bank: string;
   store: Store;
+  index?: number;
 }) {
+  const [popping, setPopping] = useState<string | null>(null);
+  const timer = useRef<number | null>(null);
+  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+  const onMark = (v: BenefitView) => {
+    if (popping) return;
+    if (prefersReducedMotion()) {
+      togglePeriodMark(v, store);
+      return;
+    }
+    setPopping(v.benefit.key);
+    timer.current = window.setTimeout(() => {
+      togglePeriodMark(v, store);
+      setPopping(null);
+    }, 280);
+  };
   const total = views.reduce((s, v) => s + v.benefit.amount, 0);
   const remaining = views.reduce((s, v) => s + v.remaining, 0);
   const used = total - remaining;
   const pct = total > 0 ? Math.round((used / total) * 100) : 0;
   const periodEnd = views[0]?.periodEnd ?? null;
   return (
-    <div className="benefit-card">
+    <div className="benefit-card card-enter" style={{ animationDelay: `${Math.min(index, 10) * 50}ms` }}>
       <div className="benefit-top">
         <div className="benefit-title">
           <BankBadge bank={bank} size="xs" />
@@ -167,9 +205,9 @@ function DoorDashCard({
           <button
             key={v.benefit.key}
             type="button"
-            className={`mark-btn doordash-btn ${v.status === 'used' ? 'is-used' : ''}`}
-            disabled={v.status === 'not_started'}
-            onClick={() => togglePeriodMark(v, store)}
+            className={`mark-btn doordash-btn ${v.status === 'used' ? 'is-used' : ''} ${popping === v.benefit.key ? 'btn-pop' : ''}`}
+            disabled={v.status === 'not_started' || !!popping}
+            onClick={() => onMark(v)}
           >
             {v.benefit.subLabel ?? v.benefit.name} ${v.remaining.toLocaleString()}
             {v.status === 'used' ? t('reimburse.doordashUsed') : ''}
@@ -214,6 +252,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
   );
   const unusedTotal = summaryBase.reduce((s, { view }) => s + view.remaining, 0);
   // 临近到期 / 重置：45 天内到期或重置且还有余额（月度、每次入住不算）
+  const animatedTotal = useCountUp(unusedTotal);
   const expiringCount = summaryBase.filter(({ view }) => {
     if (!view.periodEnd || view.benefit.cycle === 'monthly') return false;
     const d = daysBetween(todayS, view.periodEnd);
@@ -271,7 +310,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
             {t('reimburse.summaryUnusedTitle')}
             <InfoTip text={t('reimburse.summaryUnusedSub')} label={t('common.info')} />
           </div>
-          <div className="hero-value">${unusedTotal.toLocaleString()}</div>
+          <div className="hero-value">${animatedTotal.toLocaleString()}</div>
         </div>
         <div className="hero-side">
           <div className="hero-label">
@@ -322,16 +361,16 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
         <div className="empty">{t('reimburse.noBenefits')}</div>
       ) : (
         <div className="benefit-list">
-          {cardGroups.map((cg) => (
+          {cardGroups.map((cg, gi) => (
             <div key={cg.cardId} className="card-group">
               <div className="card-group-head">
                 <BankBadge bank={cg.bank} size="xs" /> {cg.cardName}
               </div>
               {cg.doordash.length > 0 && (
-                <DoorDashCard key={`dd-${cg.cardId}`} views={cg.doordash} bank={cg.bank} store={store} />
+                <DoorDashCard key={`dd-${cg.cardId}`} views={cg.doordash} bank={cg.bank} store={store} index={gi} />
               )}
-              {cg.singles.map(({ view }) => (
-                <BenefitCard key={view.benefit.key} view={view} bank={cg.bank} store={store} />
+              {cg.singles.map(({ view }, si) => (
+                <BenefitCard key={view.benefit.key} view={view} bank={cg.bank} store={store} index={gi + si} />
               ))}
             </div>
           ))}

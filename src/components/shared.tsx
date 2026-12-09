@@ -1,6 +1,6 @@
 // 共享小组件：银行徽章（官方 logo，本地打包；没有 logo 的银行回退为纯色文字徽章）、筛选 chips、表单行、说明 tooltip。
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import chaseLogo from '../assets/banks/chase.svg';
@@ -191,18 +191,73 @@ export function IconGear({ size }: { size?: number }) {
   );
 }
 
+/** 是否偏好减少动效（v1.4.1 动画尊重系统设置）。 */
+export function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** 数字滚动（v1.4.1）：值变化时从旧值滚到新值，reduced-motion 时直接显示。 */
+export function useCountUp(value: number, duration = 550): number {
+  const [display, setDisplay] = useState(value);
+  const prevRef = useRef(value);
+  useEffect(() => {
+    const from = prevRef.current;
+    prevRef.current = value;
+    if (from === value || prefersReducedMotion()) {
+      setDisplay(value);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - k, 3);
+      setDisplay(Math.round(from + (value - from) * eased));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, duration]);
+  return display;
+}
+
+// tooltip 单例（v1.4.1）：全 app 同一时间只开一个，打开新的自动关掉旧的。
+let openTipId: string | null = null;
+const tipListeners = new Set<() => void>();
+function setOpenTip(id: string | null) {
+  openTipId = id;
+  tipListeners.forEach((fn) => fn());
+}
+
 /**
  * 说明 tooltip（v1.4.0）：即时性描述文字不再常驻页面，收进 ⓘ 点按弹层。
  * 弹层用 fixed 定位（按按钮位置计算），避免被卡片 overflow 裁剪；
  * 点按别处 / 滚动 / 再次点按关闭。手机点按触发，不依赖 hover。
+ * v1.4.1：单例——同时只开一个。
  */
 export function InfoTip({ text, label = '说明' }: { text: React.ReactNode; label?: string }) {
+  const id = useId();
   const [pos, setPos] = useState<{ top: number; left: number; width: number; above: boolean } | null>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
 
+  // 别的 tooltip 打开时关掉自己
+  useEffect(() => {
+    const onChange = () => {
+      if (openTipId !== id) setPos(null);
+    };
+    tipListeners.add(onChange);
+    return () => {
+      tipListeners.delete(onChange);
+      if (openTipId === id) openTipId = null;
+    };
+  }, [id]);
+
   useEffect(() => {
     if (!pos) return;
-    const close = () => setPos(null);
+    const close = () => {
+      setPos(null);
+      if (openTipId === id) setOpenTip(null);
+    };
     document.addEventListener('click', close);
     window.addEventListener('scroll', close, true);
     window.addEventListener('resize', close);
@@ -211,12 +266,13 @@ export function InfoTip({ text, label = '说明' }: { text: React.ReactNode; lab
       window.removeEventListener('scroll', close, true);
       window.removeEventListener('resize', close);
     };
-  }, [pos]);
+  }, [pos, id]);
 
   const toggle = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (pos) {
       setPos(null);
+      setOpenTip(null);
       return;
     }
     const rect = btnRef.current?.getBoundingClientRect();
@@ -225,6 +281,7 @@ export function InfoTip({ text, label = '说明' }: { text: React.ReactNode; lab
     const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
     const above = rect.bottom > window.innerHeight * 0.62;
     setPos({ top: above ? rect.top - 6 : rect.bottom + 6, left, width, above });
+    setOpenTip(id);
   };
 
   return (
@@ -247,13 +304,13 @@ export function InfoTip({ text, label = '说明' }: { text: React.ReactNode; lab
         ? createPortal(
             <div
               className="info-pop"
-          role="tooltip"
-          style={{
-            top: pos.top,
-            left: pos.left,
-            width: pos.width,
-            transform: pos.above ? 'translateY(-100%)' : undefined,
-          }}
+              role="tooltip"
+              style={{
+                top: pos.top,
+                left: pos.left,
+                width: pos.width,
+                transform: pos.above ? 'translateY(-100%)' : undefined,
+              }}
               onClick={(e) => e.stopPropagation()}
             >
               {text}

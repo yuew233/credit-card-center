@@ -108,7 +108,7 @@ export default function App() {
           </div>
         )}
 
-        <main className="tab-body">
+        <main className="tab-body tab-enter" key={tab}>
           {tab === 'reimburse' && <ReimbursementsTab store={store} onGoToHoldings={() => setTab('holdings')} />}
           {tab === 'holdings' && <HoldingsTab store={store} />}
           {tab === 'transfers' && <TransfersTab />}
