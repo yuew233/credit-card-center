@@ -79,7 +79,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
     zh: '参考数据（转分比例、奖励、估值、刷卡返现）为公开信息，2026-11-18 核实；银行条款会变，请以发卡行官网为准。转分不可逆。',
     en: 'Reference data (transfer ratios, bonuses, valuations, earn rates) is public information, verified 2026-11-18; bank terms change — check the issuer’s site. Transfers are irreversible.',
   },
-  'app.version': { zh: '版本 v1.3.0', en: 'Version v1.3.0' },
+  'app.version': { zh: '版本 v1.4.0', en: 'Version v1.4.0' },
 
   // ---- 通用 ----
   'common.unknownDate': { zh: '待确认', en: 'To confirm' },
@@ -93,6 +93,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'common.yes': { zh: '是', en: 'Yes' },
   'common.no': { zh: '否', en: 'No' },
   'common.note': { zh: '备注', en: 'Note' },
+  'common.info': { zh: '说明', en: 'Details' },
   'common.unknown': { zh: '未知', en: 'Unknown' },
 
   // ---- 报销 ----
@@ -249,6 +250,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'churn.custom': { zh: '自定义卡，没有对应产品的规则。', en: 'Custom card; no catalog rule applies.' },
 
   // ---- 转分 ----
+  'transfers.warnShort': { zh: '转分不可逆', en: 'Transfers are irreversible' },
   'transfers.warn': { zh: '⚠️ 转分不可逆，转出前请确认目标账户与姓名一致。', en: '⚠️ Transfers are irreversible — confirm the destination account and name match before transferring.' },
   'transfers.valueLine': { zh: '积分典型价值（TPG 2026 年 11 月估值，非保证价）：', en: 'Typical point values (TPG Nov 2026 estimates, not guaranteed):' },
   'transfers.verifiedOn': { zh: '核实于 {date}', en: 'Verified {date}' },

@@ -11,7 +11,7 @@ import { evaluateCard, fiveTwentyFour, fiveTwentyFourDetail, type Eligibility } 
 import { CATALOG } from '../data/catalog';
 import { annualFeeForCard, productForCard } from '../lib/derived';
 import { addMonths, fmtShort, heldDuration } from '../lib/dates';
-import { BankBadge, Chip, Field, sortBanks } from './shared';
+import { BankBadge, Chip, Field, InfoTip, sortBanks } from './shared';
 import { t, useLang } from '../lib/i18n';
 
 function statusText(status: Eligibility['status']): string {
@@ -59,8 +59,8 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
             ) : null}
           </div>
           <div className="hold-rule">
-            <span className="hold-rule-label">{t('holdings.rule')}：</span>
-            {eligibility.note}
+            <span className="hold-rule-label">{t('holdings.rule')}</span>
+            <InfoTip text={eligibility.note} label={t('common.info')} />
           </div>
           {eligibility.conflict ? <div className="hold-conflict">⚠ {eligibility.conflict}</div> : null}
           <dl className="hold-dl">
@@ -96,7 +96,12 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
               </dd>
             </div>
           </dl>
-          {card.note ? <div className="benefit-note">{card.note}</div> : null}
+          {card.note ? (
+            <div className="hold-rule">
+              <span className="hold-rule-label">{t('common.note')}</span>
+              <InfoTip text={card.note} label={t('common.info')} />
+            </div>
+          ) : null}
           <div className="hold-btns">
             <button type="button" className="btn" onClick={() => setEditing(!editing)}>
               {editing ? t('common.cancel') : t('common.edit')}
@@ -180,7 +185,38 @@ function FiveTwentyFourSection({ cards, today }: { cards: HeldCard[]; today: Dat
   const p3cYear = brilliant?.openedOn ? addMonths(addMonths(brilliant.openedOn, 3), 24).slice(0, 4) : '';
   return (
     <section className="f524-section">
-      <h2 className="f524-title">{t('holdings.f524Title')}</h2>
+      <h2 className="f524-title">
+        {t('holdings.f524Title')}
+        <InfoTip
+          label={t('common.info')}
+          text={
+            <>
+              {unknownCount > 0 ? <p>{t('holdings.f524UnknownNote', { n: unknownCount })}</p> : null}
+              <p>{t('holdings.rulesP1')}</p>
+              <p>{t('holdings.rulesP2')}</p>
+              <p>
+                {t('holdings.rulesP3a')}
+                <a
+                  href="https://www.uscreditcardguide.com/marriott-bonvoy-lianmingkakaikajianglixianzhizhengcehuizongjishenqingcelue/?mobile="
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t('holdings.rulesP3Link')}
+                </a>
+                {t('holdings.rulesP3b')}
+                {brilliant?.openedOn ? (
+                  <>
+                    {' '}
+                    {t('holdings.rulesP3c', { date: fmtShort(brilliant.openedOn), year: p3cYear })}
+                  </>
+                ) : null}
+              </p>
+              <p>{t('holdings.rulesP4')}</p>
+              <p>{t('holdings.rulesP5')}</p>
+            </>
+          }
+        />
+      </h2>
       <div className="f524-list-title">{t('holdings.f524ListTitle', { n: detail.length })}</div>
       <ul className="f524-list">
         {detail.map(({ card, dropOutOn }) => (
@@ -193,30 +229,6 @@ function FiveTwentyFourSection({ cards, today }: { cards: HeldCard[]; today: Dat
           </li>
         ))}
       </ul>
-      {unknownCount > 0 ? <div className="f524-unknown">{t('holdings.f524UnknownNote', { n: unknownCount })}</div> : null}
-      <div className="f524-rules">
-        <p>{t('holdings.rulesP1')}</p>
-        <p>{t('holdings.rulesP2')}</p>
-        <p>
-          {t('holdings.rulesP3a')}
-          <a
-            href="https://www.uscreditcardguide.com/marriott-bonvoy-lianmingkakaikajianglixianzhizhengcehuizongjishenqingcelue/?mobile="
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t('holdings.rulesP3Link')}
-          </a>
-          {t('holdings.rulesP3b')}
-          {brilliant?.openedOn ? (
-            <>
-              {' '}
-              {t('holdings.rulesP3c', { date: fmtShort(brilliant.openedOn), year: p3cYear })}
-            </>
-          ) : null}
-        </p>
-        <p>{t('holdings.rulesP4')}</p>
-        <p>{t('holdings.rulesP5')}</p>
-      </div>
     </section>
   );
 }
@@ -388,7 +400,10 @@ export function HoldingsTab({ store }: { store: Store }) {
           >
             {t('common.add')}
           </button>
-          <div className="add-card-hint">{t('holdings.addHint')}</div>
+          <div className="foot-info">
+            {t('common.info')}
+            <InfoTip text={t('holdings.addHint')} label={t('common.info')} />
+          </div>
             </div>
           </div>
         </div>
@@ -424,7 +439,10 @@ export function HoldingsTab({ store }: { store: Store }) {
         })
       )}
       <FiveTwentyFourSection cards={store.state.cards} today={today} />
-      <div className="tab-foot-note">{t('holdings.footNote')}</div>
+      <div className="foot-info">
+        {t('common.info')}
+        <InfoTip text={t('holdings.footNote')} label={t('common.info')} />
+      </div>
     </div>
   );
 }

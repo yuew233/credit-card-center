@@ -15,7 +15,7 @@ import { CURRENCY_VALUES } from '../data/reference';
 import { todayStr } from '../lib/dates';
 import { t } from '../lib/i18n';
 import { CATEGORY_ORDER, categoryLabel } from '../lib/categories';
-import { BankBadge } from './shared';
+import { BankBadge, InfoTip } from './shared';
 
 const CURRENCY_BY_BANK: Record<string, string> = {
   Chase: 'Chase UR',
@@ -81,13 +81,22 @@ function RateRow({
           {rate.quarterly ? <span className="q4-tag">Q4</span> : null}
           {badge}
           <span className="earn-rate">{rate.rateText || t('earn.unverifiedRate')}</span>
+          {rate.reason || rate.note ? (
+            <InfoTip
+              label={t('common.info')}
+              text={
+                <>
+                  {rate.reason ? <p>{rate.reason}</p> : null}
+                  {rate.note ? <p>{rate.note}</p> : null}
+                </>
+              }
+            />
+          ) : null}
           {rate.pending ? <span className="pending-badge">{t('earn.pendingBadge')}</span> : null}
           {expired ? <span className="pending-badge expired-badge">{t('earn.expired')}</span> : null}
         </span>
       </div>
       {gapText ? <div className="earn-gap">{gapText}</div> : null}
-      {rate.reason ? <div className="earn-reason">{rate.reason}</div> : null}
-      {rate.note ? <div className="benefit-note">{rate.note}</div> : null}
       {marketDetail && detailOpen ? <div className="market-detail">{marketDetail}</div> : null}
     </div>
   );
@@ -276,7 +285,10 @@ export function EarnTab({ store }: { store: Store }) {
             {t('earn.showMine')}
           </button>
         </div>
-        <div className="tab-sub">{t('earn.legend')}</div>
+        <span className="tab-head-info">
+          {t('common.info')}
+          <InfoTip text={t('earn.legend')} label={t('common.info')} />
+        </span>
       </div>
 
       <div className="earn-cats">
@@ -291,7 +303,10 @@ export function EarnTab({ store }: { store: Store }) {
           />
         ))}
       </div>
-      <div className="tab-foot-note">{t('earn.footNote')}</div>
+      <div className="foot-info">
+        {t('common.info')}
+        <InfoTip text={t('earn.footNote')} label={t('common.info')} />
+      </div>
     </div>
   );
 }

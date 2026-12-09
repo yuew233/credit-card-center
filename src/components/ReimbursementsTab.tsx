@@ -17,7 +17,7 @@ import type { Store } from '../lib/store';
 import { annualFeeForCard, derivedBenefits } from '../lib/derived';
 import { evaluateBenefit, type BenefitView } from '../lib/periods';
 import { daysBetween, fmtShort, todayStr } from '../lib/dates';
-import { BankBadge, IconEyeOff } from './shared';
+import { BankBadge, IconEyeOff, InfoTip } from './shared';
 import { t } from '../lib/i18n';
 
 /** 临期：本周期可用、非月度周期、截至日距今天 ≤ 45 天（月度福利每月都轮换，不标临期；与 Space 站同口径）。 */
@@ -70,6 +70,7 @@ function BenefitCard({
           <BankBadge bank={bank} size="xs" />
           <span className="benefit-name">{b.name}</span>
           <span className="period-badge">{view.periodLabel}</span>
+          {b.note ? <InfoTip text={b.note} label={t('common.info')} /> : null}
         </div>
         <div className="benefit-actions">
           <button type="button" className="icon-btn" title={t('reimburse.ignore')} onClick={() => store.setIgnored(b.cardId, b.name, true)}>
@@ -100,7 +101,6 @@ function BenefitCard({
         </>
       )}
 
-      {b.note ? <div className="benefit-note">{b.note}</div> : null}
 
       {view.status !== 'not_started' && (
         <div className="benefit-ops">
@@ -138,6 +138,7 @@ function DoorDashCard({
           <BankBadge bank={bank} size="xs" />
           <span className="benefit-name">DoorDash</span>
           <span className="period-badge">{t('period.monthly')}</span>
+          <InfoTip text={t('reimburse.doordashNote')} label={t('common.info')} />
         </div>
         <div className="benefit-actions">
           {views.map((v) => (
@@ -161,7 +162,6 @@ function DoorDashCard({
         <div className="progress-fill" style={{ width: `${pct}%` }} />
         <span className="progress-dot" style={{ left: `${pct}%` }} />
       </div>
-      <div className="benefit-note">{t('reimburse.doordashNote')}</div>
       <div className="doordash-btns">
         {views.map((v) => (
           <button
@@ -265,25 +265,31 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
 
   return (
     <div>
-      <div className="reimburse-summary">
-        <div className="summary-card">
-          <div className="summary-title">{t('reimburse.summaryUnusedTitle')}</div>
-          <div className="summary-value">${unusedTotal.toLocaleString()}</div>
-          <div className="summary-sub">{t('reimburse.summaryUnusedSub')}</div>
+      <div className="hero-summary">
+        <div>
+          <div className="hero-label">
+            {t('reimburse.summaryUnusedTitle')}
+            <InfoTip text={t('reimburse.summaryUnusedSub')} label={t('common.info')} />
+          </div>
+          <div className="hero-value">${unusedTotal.toLocaleString()}</div>
         </div>
-        <div className="summary-card">
-          <div className="summary-title">{t('reimburse.summaryExpiringTitle')}</div>
-          <div className="summary-value">
+        <div className="hero-side">
+          <div className="hero-label">
+            {t('reimburse.summaryExpiringTitle')}
+            <InfoTip
+              text={expiringCount > 0 ? t('reimburse.summaryExpiringSub') : t('reimburse.summaryExpiringNone')}
+              label={t('common.info')}
+            />
+          </div>
+          <div className="hero-side-value">
             {expiringCount}
             <span className="summary-unit">{t('reimburse.summaryExpiringUnit')}</span>
-          </div>
-          <div className="summary-sub">
-            {expiringCount > 0 ? t('reimburse.summaryExpiringSub') : t('reimburse.summaryExpiringNone')}
           </div>
         </div>
       </div>
 
       <div className="tab-head">
+        <span className="tab-head-info">
         <div className="seg">
           {(['unused', 'used', 'all'] as StatusFilter[]).map((f) => (
             <button key={f} type="button" className={statusFilter === f ? 'active' : ''} onClick={() => setStatusFilter(f)}>
@@ -291,6 +297,8 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
             </button>
           ))}
         </div>
+        <InfoTip text={t('reimburse.howto')} label={t('common.info')} />
+        </span>
         <div className="tab-filters">
           <select value={bankFilter} onChange={(e) => setBankFilter(e.target.value)} aria-label={t('common.allBanks')}>
             <option value="">{t('common.allBanks')}</option>
@@ -302,7 +310,6 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
           </select>
         </div>
       </div>
-      <div className="tab-sub reimburse-howto">{t('reimburse.howto')}</div>
 
       {store.state.cards.length === 0 ? (
         <div className="empty">

@@ -14,7 +14,7 @@ import type { TransferBonus, TransferRate } from '../types';
 import { CURRENCY_VALUES, TRANSFER_BONUSES, TRANSFER_RATES } from '../data/reference';
 import { daysBetween, todayStr } from '../lib/dates';
 import { t } from '../lib/i18n';
-import { Chip } from './shared';
+import { Chip, InfoTip } from './shared';
 
 type GroupMode = 'partner' | 'bank';
 
@@ -63,7 +63,11 @@ function RateRow({
       </button>
       {open && (
         <div className="rate-detail">
-          {rate.star && rate.starReason ? <div className="rate-star-reason">★ {rate.starReason}</div> : null}
+          {rate.star && rate.starReason ? (
+            <div className="rate-star-reason">
+              ★<InfoTip text={rate.starReason} label={t('common.info')} />
+            </div>
+          ) : null}
           <div className="rate-detail-grid">
             <span>{t('transfers.ratio', { ratio: ratioText(rate) })}</span>
             {bonusPct !== null ? <span>{t('transfers.ratioAfter', { ratio: `${rate.ratioFrom}:${effectiveTo}` })}</span> : null}
@@ -72,7 +76,12 @@ function RateRow({
             {rate.arrival ? <span>{t('transfers.arrival', { text: rate.arrival })}</span> : null}
             <span>{t('transfers.verified', { date: rate.verifiedOn })}</span>
           </div>
-          {rate.note ? <div className="benefit-note">{rate.note}</div> : null}
+          {rate.note ? (
+            <div className="foot-info">
+              {t('common.info')}
+              <InfoTip text={rate.note} label={t('common.info')} />
+            </div>
+          ) : null}
         </div>
       )}
     </div>
@@ -198,7 +207,10 @@ export function TransfersTab() {
 
   return (
     <div>
-      <div className="transfer-warn">{t('transfers.warn')}</div>
+      <div className="transfer-warn">
+        ⚠️ {t('transfers.warnShort')}
+        <InfoTip text={t('transfers.warn')} label={t('common.info')} />
+      </div>
 
       <div className="value-line">
         {t('transfers.valueLine')} {CURRENCY_VALUES.map((v) => `${v.currency} ${v.valueCents}¢`).join(' · ')}
@@ -221,7 +233,7 @@ export function TransfersTab() {
                 <span className="bonus-badge">+{b.bonusPct}%</span>
                 {endingSoon ? <span className="expiring-tag">{t('transfers.expiringSoon')}</span> : null}
                 <span className="tab-sub">{t('transfers.until', { date: b.endsOn })}</span>
-                {b.note ? <span className="tab-sub">{b.note}</span> : null}
+                {b.note ? <InfoTip text={b.note} label={t('common.info')} /> : null}
               </div>
             );
           })
