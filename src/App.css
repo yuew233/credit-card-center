@@ -130,7 +130,7 @@ a { color: var(--navy); }
 .welcome code { background: var(--field-bg); padding: 1px 6px; border-radius: 6px; font-size: 12px; }
 .welcome-note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
 
-/* ---- 底部 tab 栏：毛玻璃 + 选中浮起白 pill（与打卡一致） ---- */
+/* ---- 底部 tab 栏：贴底全幅毛玻璃 + 选中浮起白 pill（与打卡 tabbar 一致，v1.5.1） ---- */
 .bottom-nav {
   position: fixed;
   left: 0;
