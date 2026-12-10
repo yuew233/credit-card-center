@@ -1,0 +1,1 @@
+{"background_color":"#f4ecdb","description":"信用卡中心 — 福利 / 开卡 / 转分 / 刷卡跟踪，数据只存在本机浏览器","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"./icon.svg","type":"image/svg+xml"}],"lang":"zh-CN","name":"卡包","scope":"./","short_name":"卡包","start_url":"./","theme_color":"#f4ecdb"}
