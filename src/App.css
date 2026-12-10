@@ -916,3 +916,21 @@ body::after {
   .header-circle { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fffdf6; }
   .header-avatar { background: var(--navy); }
 }
+
+/* ---- v1.6.6 滚动边缘渐进模糊（iOS scroll edge effect）---- */
+.scroll-edge { position: fixed; left: 0; right: 0; z-index: 20; pointer-events: none; }
+.scroll-edge-top {
+  top: 0; height: calc(124px + env(safe-area-inset-top));
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  background: linear-gradient(to bottom, rgba(244,236,219,0.88), rgba(244,236,219,0.45) 55%, rgba(244,236,219,0));
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+.scroll-edge-bottom {
+  bottom: 0; height: calc(136px + env(safe-area-inset-bottom));
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  background: linear-gradient(to top, rgba(244,236,219,0.88), rgba(244,236,219,0.45) 55%, rgba(244,236,219,0));
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent);
+  mask-image: linear-gradient(to top, #000 55%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) { .scroll-edge { display: none; } }

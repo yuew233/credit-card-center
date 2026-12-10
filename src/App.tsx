@@ -70,6 +70,8 @@ export default function App() {
   return (
     <LangContext.Provider value={ctx}>
       <div className="app">
+        <div className="scroll-edge scroll-edge-top" aria-hidden="true" />
+        <div className="scroll-edge scroll-edge-bottom" aria-hidden="true" />
         <input
           ref={fileRef}
           type="file"
