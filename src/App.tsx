@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from './lib/store';
 import { ReimbursementsTab } from './components/ReimbursementsTab';
 import { HoldingsTab } from './components/HoldingsTab';
@@ -32,6 +32,8 @@ export default function App() {
     setLangState(l);
   };
   const ctx = { lang, setLang, t };
+
+  useEffect(() => { window.scrollTo(0, 0); }, [tab]);
 
   const loadSample = () => {
     try {
