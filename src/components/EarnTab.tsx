@@ -112,15 +112,22 @@ function CategorySection({
   market,
   showMarket,
   currencyValues,
+  open,
+  squeezed,
+  solo,
+  onToggle,
 }: {
   label: string;
   mine: EarnRate[];
   market: EarnRate[];
   showMarket: boolean;
   currencyValues: CurrencyValue[];
+  open: boolean;
+  squeezed: boolean;
+  solo: boolean;
+  onToggle: () => void;
 }) {
   const today = todayStr();
-  const [open, setOpen] = useState(false);
   const [mineOpen, setMineOpen] = useState(false);
   const [marketOpen, setMarketOpen] = useState(false);
 
@@ -155,8 +162,8 @@ function CategorySection({
   }
 
   return (
-    <div className={`earn-cat half-card ${open ? 'open' : ''}`}>
-      <button type="button" className="half-card-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <div className={`earn-cat half-card ${open ? 'open' : ''} ${squeezed ? 'squeezed' : ''} ${solo ? 'solo' : ''}`}>
+      <button type="button" className="half-card-head" aria-expanded={open} onClick={onToggle}>
         <span className="earn-cat-name">{label}</span>
         <span className={`expand-arrow half-card-chevron ${open ? 'up' : ''}`}>▾</span>
         {primary ? (
@@ -236,6 +243,7 @@ function CategorySection({
 
 export function EarnTab({ store }: { store: Store }) {
   const [showMarket, setShowMarket] = useState(false);
+  const [openKey, setOpenKey] = useState<string | null>(null);
   const today = todayStr();
 
   // 我的卡行由持卡派生（产品返现表），市场行直接取应用本体；本地不存返现率
@@ -294,9 +302,13 @@ export function EarnTab({ store }: { store: Store }) {
       </div>
 
       <div className="earn-cats">
-        {categories.map(({ key, label, mine, market }) => (
+        {categories.map(({ key, label, mine, market }, i) => (
           <CategorySection
             key={key}
+            open={openKey === key}
+            squeezed={openKey !== null && openKey !== key && Math.floor(i / 2) === Math.floor(categories.findIndex((c) => c.key === openKey) / 2)}
+            solo={i === categories.length - 1 && categories.length % 2 === 1}
+            onToggle={() => setOpenKey(openKey === key ? null : key)}
             label={label}
             mine={mine}
             market={market}

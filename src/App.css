@@ -953,17 +953,33 @@ body::after {
   .expand-anim.open .expand-anim-inner::after { animation: none; display: none; }
 }
 
-/* ---- v1.6.8 半宽卡片：default 50% 两列，点击展开 100% ---- */
-.earn-cats, .partner-groups { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
-.half-card { flex: 0 0 calc(50% - 6px); min-width: 0; padding: 14px;
-  transition: flex-basis 0.45s cubic-bezier(0.32,0.72,0.24,1), padding 0.45s cubic-bezier(0.32,0.72,0.24,1); }
-.half-card.open { flex-basis: 100%; padding: 18px; }
-.half-card-head { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
+/* ---- v1.7.0 半宽卡片手风琴：同行等高，展开 85% / 同行另一张挤到 15% ---- */
+.earn-cats, .partner-groups { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+.half-card { flex: 0 0 calc(50% - 6px); min-width: 0; padding: 14px; overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: flex-basis 0.55s cubic-bezier(0.32,0.72,0.24,1), padding 0.55s cubic-bezier(0.32,0.72,0.24,1); }
+.half-card.open { flex-basis: calc(85% - 6px); padding: 18px; }
+.half-card.open.solo { flex-basis: 100%; }
+.half-card.squeezed { flex-basis: calc(15% - 6px); padding: 14px 6px; }
+.half-card-head { width: 100%; flex: 1; display: grid; grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto; align-items: start; gap: 4px 6px;
   background: none; border: none; padding: 2px 0; min-height: 44px; cursor: pointer;
   font: inherit; color: var(--text); text-align: left; }
 .half-card-head:active { opacity: 0.65; }
-.half-card-chevron { margin-left: auto; color: var(--muted); font-size: 12px; flex-shrink: 0; }
-.half-card-summary { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+.half-card-chevron { grid-column: 2; grid-row: 1; color: var(--muted); font-size: 12px;
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.32,0.72,0.24,1); }
+.half-card-summary { grid-column: 1 / -1; grid-row: 3; align-self: end; display: flex;
+  align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap;
+  transition: opacity 0.25s ease; }
 .half-card-summary-name { flex: 1; min-width: 0; font-size: 10.5px; color: var(--muted);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 挤压态：只露竖排标题，摘要/箭头淡出不溢出 */
+.half-card.squeezed .half-card-head { grid-template-columns: 1fr; grid-template-rows: 1fr;
+  justify-items: center; align-items: center; }
+.half-card.squeezed .earn-cat-name,
+.half-card.squeezed .partner-group-name { writing-mode: vertical-rl; letter-spacing: 0.12em;
+  font-size: 12px; max-height: 100%; overflow: hidden; white-space: nowrap;
+  text-overflow: ellipsis; color: var(--muted); }
+.half-card.squeezed .half-card-chevron,
+.half-card.squeezed .half-card-summary { display: none; }
 @media (prefers-reduced-motion: reduce) { .half-card { transition: none; } }

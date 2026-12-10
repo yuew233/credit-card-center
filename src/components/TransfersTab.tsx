@@ -91,14 +91,21 @@ function RateGroup({
   rates,
   bonusFor,
   mode,
+  open,
+  squeezed,
+  solo,
+  onToggle,
 }: {
   label: string;
   kind: string;
   rates: TransferRate[];
   bonusFor: (currency: string, partner: string) => TransferBonus | null;
   mode: GroupMode;
+  open: boolean;
+  squeezed: boolean;
+  solo: boolean;
+  onToggle: () => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
   // 只展开 ★ 路线 + 有奖励的前 3 条（按奖励 % 降序、截止日期升序），其余收起
@@ -116,8 +123,8 @@ function RateGroup({
   const hasStar = rates.some((r) => r.star);
 
   return (
-    <div className={`partner-group half-card ${open ? 'open' : ''}`}>
-      <button type="button" className="half-card-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <div className={`partner-group half-card ${open ? 'open' : ''} ${squeezed ? 'squeezed' : ''} ${solo ? 'solo' : ''}`}>
+      <button type="button" className="half-card-head" aria-expanded={open} onClick={onToggle}>
         <span className="partner-group-name">{label}</span>
         <span className={`expand-arrow half-card-chevron ${open ? 'up' : ''}`}>▾</span>
         <span className="half-card-summary">
@@ -161,6 +168,7 @@ function RateGroup({
 
 export function TransfersTab() {
   const [mode, setMode] = useState<GroupMode>('partner');
+  const [openLabel, setOpenLabel] = useState<string | null>(null);
   const [showEnded, setShowEnded] = useState(false);
   const [showCalc, setShowCalc] = useState(false);
   const [calcCurrency, setCalcCurrency] = useState(TRANSFER_RATES[0]?.currency ?? 'Chase UR');
@@ -291,8 +299,19 @@ export function TransfersTab() {
       </div>
 
       <div className="partner-groups">
-        {grouped.map((g) => (
-          <RateGroup key={g.label} label={g.label} kind={g.kind} rates={g.rates} bonusFor={bonusFor} mode={mode} />
+        {grouped.map((g, i) => (
+          <RateGroup
+            key={g.label}
+            label={g.label}
+            kind={g.kind}
+            rates={g.rates}
+            bonusFor={bonusFor}
+            mode={mode}
+            open={openLabel === g.label}
+            squeezed={openLabel !== null && openLabel !== g.label && Math.floor(i / 2) === Math.floor(grouped.findIndex((x) => x.label === openLabel) / 2)}
+            solo={i === grouped.length - 1 && grouped.length % 2 === 1}
+            onToggle={() => setOpenLabel(openLabel === g.label ? null : g.label)}
+          />
         ))}
       </div>
 
