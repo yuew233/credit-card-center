@@ -321,3 +321,12 @@ export function InfoTip({ text, label = '说明' }: { text: React.ReactNode; lab
     </>
   );
 }
+
+/** 统一展开动画：高度过渡+渐入+高光扫过（CSS .expand-anim），reduced-motion 关闭。 */
+export function Expand({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`expand-anim ${open ? 'open' : ''}`} aria-hidden={!open}>
+      <div className="expand-anim-inner">{children}</div>
+    </div>
+  );
+}

@@ -11,7 +11,7 @@ import { evaluateCard, fiveTwentyFour, fiveTwentyFourDetail, type Eligibility } 
 import { CATALOG } from '../data/catalog';
 import { annualFeeForCard, productForCard } from '../lib/derived';
 import { addMonths, fmtShort, heldDuration } from '../lib/dates';
-import { BankBadge, Chip, Field, InfoTip, sortBanks } from './shared';
+import { BankBadge, Chip, Expand, Field, InfoTip, sortBanks } from './shared';
 import { t, useLang } from '../lib/i18n';
 
 function statusText(status: Eligibility['status']): string {
@@ -41,9 +41,9 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
         <span className="hold-name">{card.name}</span>
         <span className="hold-duration">{heldDuration(card.openedOn, card.closedOn, undefined, lang)}</span>
         <span className={`elig-pill elig-${eligibility.status}`}>{statusText(eligibility.status)}</span>
-        <span className="hold-chevron">{open ? '▴' : '▾'}</span>
+        <span className={`hold-chevron expand-arrow ${open ? 'up' : ''}`}>▾</span>
       </button>
-      {open && (
+      <Expand open={open}>
         <div className="hold-detail">
           <div className="hold-status-line">
             {card.status === 'closed' ? t('holdings.closed') : t('holdings.open')}
@@ -163,7 +163,7 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
             </div>
           )}
         </div>
-      )}
+      </Expand>
     </div>
   );
 }

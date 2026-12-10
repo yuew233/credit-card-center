@@ -15,7 +15,7 @@ import { CURRENCY_VALUES } from '../data/reference';
 import { todayStr } from '../lib/dates';
 import { t } from '../lib/i18n';
 import { CATEGORY_ORDER, categoryLabel } from '../lib/categories';
-import { BankBadge, InfoTip } from './shared';
+import { BankBadge, Expand, InfoTip } from './shared';
 
 const CURRENCY_BY_BANK: Record<string, string> = {
   Chase: 'Chase UR',
@@ -41,14 +41,6 @@ export function effectivePct(rate: EarnRate, values: CurrencyValue[]): number | 
 function rankLabel(rank: number): string {
   if (rank === 0) return t('earn.rankConsider');
   return t('earn.rankSecond');
-}
-
-function Expand({ open, children }: { open: boolean; children: React.ReactNode }) {
-  return (
-    <div className={`expand-anim ${open ? 'open' : ''}`} aria-hidden={!open}>
-      <div className="expand-anim-inner">{children}</div>
-    </div>
-  );
 }
 
 function RateRow({

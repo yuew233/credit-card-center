@@ -14,7 +14,7 @@ import type { TransferBonus, TransferRate } from '../types';
 import { CURRENCY_VALUES, TRANSFER_BONUSES, TRANSFER_RATES } from '../data/reference';
 import { daysBetween, todayStr } from '../lib/dates';
 import { t } from '../lib/i18n';
-import { Chip, InfoTip } from './shared';
+import { Chip, Expand, InfoTip } from './shared';
 
 type GroupMode = 'partner' | 'bank';
 
@@ -59,9 +59,9 @@ function RateRow({
         </span>
         {rate.star ? <span className="rate-star" title={t('transfers.starTitle')}>★</span> : null}
         <span className="rate-usd">{usdText(rate)}</span>
-        <span className="hold-chevron">{open ? '▴' : '▾'}</span>
+        <span className={`hold-chevron expand-arrow ${open ? 'up' : ''}`}>▾</span>
       </button>
-      {open && (
+      <Expand open={open}>
         <div className="rate-detail">
           {rate.star && rate.starReason ? (
             <div className="rate-star-reason">
@@ -80,7 +80,7 @@ function RateRow({
             </div>
           ) : null}
         </div>
-      )}
+      </Expand>
     </div>
   );
 }
@@ -109,7 +109,7 @@ function RateGroup({
   const shownSet = new Set<TransferRate>([...rates.filter((r) => r.star), ...bonusRows.map((x) => x.rate)]);
   const shown = rates.filter((r) => shownSet.has(r));
   const hidden = rates.filter((r) => !shownSet.has(r));
-  const visible = expanded ? rates : shown;
+
 
   return (
     <div className="partner-group">
@@ -119,7 +119,7 @@ function RateGroup({
         <span className="tab-sub">{t('transfers.sources', { n: rates.length })}</span>
       </div>
       <div className="rate-list">
-        {visible.map((r) => (
+        {shown.map((r) => (
           <RateRow
             key={`${r.currency}-${r.partner}`}
             rate={r}
@@ -127,10 +127,21 @@ function RateGroup({
             mode={mode}
           />
         ))}
+        <Expand open={expanded}>
+          {hidden.map((r) => (
+            <RateRow
+              key={`${r.currency}-${r.partner}`}
+              rate={r}
+              bonusPct={bonusFor(r.currency, r.partner)?.bonusPct ?? null}
+              mode={mode}
+            />
+          ))}
+        </Expand>
       </div>
       {hidden.length > 0 ? (
         <button type="button" className="expand-toggle" onClick={() => setExpanded(!expanded)}>
-          {expanded ? t('transfers.hideRest') : t('transfers.showRest', { n: hidden.length })} {expanded ? '▴' : '▾'}
+          {expanded ? t('transfers.hideRest') : t('transfers.showRest', { n: hidden.length })}{' '}
+          <span className={`expand-arrow ${expanded ? 'up' : ''}`}>▾</span>
         </button>
       ) : null}
     </div>
