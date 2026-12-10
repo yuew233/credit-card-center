@@ -120,6 +120,7 @@ function CategorySection({
   currencyValues: CurrencyValue[];
 }) {
   const today = todayStr();
+  const [open, setOpen] = useState(false);
   const [mineOpen, setMineOpen] = useState(false);
   const [marketOpen, setMarketOpen] = useState(false);
 
@@ -154,11 +155,20 @@ function CategorySection({
   }
 
   return (
-    <div className="earn-cat">
-      <div className="earn-cat-head">
+    <div className={`earn-cat half-card ${open ? 'open' : ''}`}>
+      <button type="button" className="half-card-head" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="earn-cat-name">{label}</span>
-      </div>
+        <span className={`expand-arrow half-card-chevron ${open ? 'up' : ''}`}>▾</span>
+        {primary ? (
+          <span className="half-card-summary">
+            <BankBadge bank={primary.bank} size="xs" />
+            <span className="half-card-summary-name">{primary.cardName}</span>
+            <span className="earn-rate">{primary.rateText || t('earn.unverifiedRate')}</span>
+          </span>
+        ) : null}
+      </button>
 
+      <Expand open={open}>
       <div className="earn-rows">
         {primary ? (
           <RateRow rate={primary} badge={<span className="my-best-badge">{t('earn.myBest')}</span>} highlight="mine" />
@@ -219,6 +229,7 @@ function CategorySection({
           ) : null}
         </div>
       ) : null}
+      </Expand>
     </div>
   );
 }

@@ -98,6 +98,7 @@ function RateGroup({
   bonusFor: (currency: string, partner: string) => TransferBonus | null;
   mode: GroupMode;
 }) {
+  const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
   // 只展开 ★ 路线 + 有奖励的前 3 条（按奖励 % 降序、截止日期升序），其余收起
@@ -111,13 +112,22 @@ function RateGroup({
   const hidden = rates.filter((r) => !shownSet.has(r));
 
 
+  const maxBonus = Math.max(0, ...rates.map((r) => bonusFor(r.currency, r.partner)?.bonusPct ?? 0));
+  const hasStar = rates.some((r) => r.star);
+
   return (
-    <div className="partner-group">
-      <div className="partner-group-head">
+    <div className={`partner-group half-card ${open ? 'open' : ''}`}>
+      <button type="button" className="half-card-head" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="partner-group-name">{label}</span>
-        {kind ? <span className="period-badge">{kind === 'airline' ? t('transfers.airline') : t('transfers.hotel')}</span> : null}
-        <span className="tab-sub">{t('transfers.sources', { n: rates.length })}</span>
-      </div>
+        <span className={`expand-arrow half-card-chevron ${open ? 'up' : ''}`}>▾</span>
+        <span className="half-card-summary">
+          {kind ? <span className="period-badge">{kind === 'airline' ? t('transfers.airline') : t('transfers.hotel')}</span> : null}
+          {hasStar ? <span className="rate-star">★</span> : null}
+          {maxBonus > 0 ? <span className="bonus-badge">+{maxBonus}%</span> : null}
+          <span className="tab-sub">{t('transfers.sources', { n: rates.length })}</span>
+        </span>
+      </button>
+      <Expand open={open}>
       <div className="rate-list">
         {shown.map((r) => (
           <RateRow
@@ -144,6 +154,7 @@ function RateGroup({
           <span className={`expand-arrow ${expanded ? 'up' : ''}`}>▾</span>
         </button>
       ) : null}
+      </Expand>
     </div>
   );
 }
