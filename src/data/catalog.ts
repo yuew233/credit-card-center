@@ -12,7 +12,7 @@ const GE_48 = {
   cycle: 'multi_year' as const,
   cycleAnchor: 'anniversary' as const,
   cycleMonths: 48,
-  note: '报销 Global Entry 或 TSA PreCheck 申请费。',
+  note: 'Global Entry / TSA PreCheck',
 };
 
 const GE_48_TSA = {
@@ -29,18 +29,18 @@ export const CATALOG: CardProduct[] = [
     kind: 'personal',
     benefits: [
       { name: '旅行报销', amount: 300, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'anniversary', note: '按持卡周年重置。' },
-      { name: 'The Edit 酒店报销（第 1 笔）', amount: 250, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'calendar', note: '每年两笔（自然年），两笔可同年任意时间用；每笔须是独立的 2+ 晚预付住宿，Chase Travel 预订 The Edit 酒店。' },
-      { name: 'The Edit 酒店报销（第 2 笔）', amount: 250, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'calendar', note: '每年两笔（自然年），两笔可同年任意时间用；每笔须是独立的 2+ 晚预付住宿，Chase Travel 预订 The Edit 酒店。' },
-      { name: 'Select 酒店报销（一次性）', amount: 250, unit: '', kind: 'cash', cycle: 'one_time', cycleAnchor: 'calendar', expiresOn: '2026-12-31', note: '一次性额度，2026-12-31 到期；预付 2+ 晚，限 IHG / Montage / Pendry / Omni / Virgin / Minor / Pan Pacific。' },
-      { name: 'StubHub 报销（上半年）', amount: 150, unit: '', kind: 'cash', cycle: 'semiannual', cycleAnchor: 'calendar', half: 1, note: '自然年上半年（1–6 月）。' },
-      { name: 'StubHub 报销（下半年）', amount: 150, unit: '', kind: 'cash', cycle: 'semiannual', cycleAnchor: 'calendar', half: 2, note: '自然年下半年（7–12 月）。' },
-      { name: '餐饮报销（上半年）', amount: 150, unit: '', kind: 'cash', cycle: 'semiannual', cycleAnchor: 'calendar', half: 1, note: '自然年上半年（1–6 月），Exclusive Tables 餐厅。' },
-      { name: '餐饮报销（下半年）', amount: 150, unit: '', kind: 'cash', cycle: 'semiannual', cycleAnchor: 'calendar', half: 2, note: '自然年下半年（7–12 月），Exclusive Tables 餐厅。' },
+      { name: 'The Edit 酒店报销（第 1 笔）', amount: 250, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'calendar', note: '每年 2 笔 · 各 2+ 晚预付 · Chase Travel The Edit' },
+      { name: 'The Edit 酒店报销（第 2 笔）', amount: 250, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'calendar', note: '每年 2 笔 · 各 2+ 晚预付 · Chase Travel The Edit' },
+      { name: 'Select 酒店报销（一次性）', amount: 250, unit: '', kind: 'cash', cycle: 'one_time', cycleAnchor: 'calendar', expiresOn: '2026-12-31', note: '2026-12-31 到期 · 预付 2+ 晚 · 限指定品牌' },
+      { name: 'StubHub 报销（上半年）', amount: 150, unit: '', kind: 'cash', cycle: 'semiannual', cycleAnchor: 'calendar', half: 1, note: '上半年' },
+      { name: 'StubHub 报销（下半年）', amount: 150, unit: '', kind: 'cash', cycle: 'semiannual', cycleAnchor: 'calendar', half: 2, note: '下半年' },
+      { name: '餐饮报销（上半年）', amount: 150, unit: '', kind: 'cash', cycle: 'semiannual', cycleAnchor: 'calendar', half: 1, note: '上半年 · Exclusive Tables' },
+      { name: '餐饮报销（下半年）', amount: 150, unit: '', kind: 'cash', cycle: 'semiannual', cycleAnchor: 'calendar', half: 2, note: '下半年 · Exclusive Tables' },
       { ...GE_48 },
-      { name: 'DoorDash 餐饮', amount: 15, unit: '', kind: 'cash', cycle: 'monthly', cycleAnchor: 'calendar', group: 'doordash', subLabel: '餐饮', note: '每月（自然月）吃饭类额度；自提订单有最低消费门槛。' },
-      { name: 'DoorDash 超市', amount: 20, unit: '', kind: 'cash', cycle: 'monthly', cycleAnchor: 'calendar', group: 'doordash', subLabel: '超市', note: '每月（自然月）超市/零售类额度；自提订单有最低消费门槛。' },
+      { name: 'DoorDash 餐饮', amount: 15, unit: '', kind: 'cash', cycle: 'monthly', cycleAnchor: 'calendar', group: 'doordash', subLabel: '餐饮', note: '每月 · 自提有最低消费' },
+      { name: 'DoorDash 超市', amount: 20, unit: '', kind: 'cash', cycle: 'monthly', cycleAnchor: 'calendar', group: 'doordash', subLabel: '超市', note: '每月 · 自提有最低消费' },
     ],
-    churn: { type: 'sapphire_family', months: 48, note: '蓝宝石家族 48 个月：距最近一次 Sapphire 开卡奖励满 48 个月，且家族内只能同时持有一张。' },
+    churn: { type: 'sapphire_family', months: 48, note: 'Sapphire 48 个月 · 只能持一' },
   },
   {
     id: 'chase-sapphire-preferred',
@@ -49,9 +49,9 @@ export const CATALOG: CardProduct[] = [
     annualFee: 95,
     kind: 'personal',
     benefits: [
-      { name: '酒店报销', amount: 50, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'anniversary', note: '每年通过 Chase Travel 订酒店抵扣 $50。' },
+      { name: '酒店报销', amount: 50, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'anniversary', note: 'Chase Travel 酒店 $50/年' },
     ],
-    churn: { type: 'sapphire_family', months: 48, note: '蓝宝石家族 48 个月：距最近一次 Sapphire 开卡奖励满 48 个月，且家族内只能同时持有一张。' },
+    churn: { type: 'sapphire_family', months: 48, note: 'Sapphire 48 个月 · 只能持一' },
   },
   {
     id: 'chase-freedom',
@@ -60,7 +60,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 0,
     kind: 'personal',
     benefits: [],
-    churn: { type: 'none', note: '无间隔规则，只看 5/24。' },
+    churn: { type: 'none', note: '只看 5/24' },
   },
   {
     id: 'chase-freedom-flex',
@@ -69,7 +69,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 0,
     kind: 'personal',
     benefits: [],
-    churn: { type: 'none', note: '无间隔规则，只看 5/24。' },
+    churn: { type: 'none', note: '只看 5/24' },
   },
   {
     id: 'chase-freedom-unlimited',
@@ -78,7 +78,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 0,
     kind: 'personal',
     benefits: [],
-    churn: { type: 'none', note: '无间隔规则，只看 5/24。' },
+    churn: { type: 'none', note: '只看 5/24' },
   },
   {
     id: 'chase-amazon',
@@ -87,7 +87,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 0,
     kind: 'personal',
     benefits: [],
-    churn: { type: 'none', note: '无间隔规则，只看 5/24。版本待确认：Prime Visa 5%，普通 Amazon Visa 3%。' },
+    churn: { type: 'none', note: '只看 5/24 · Prime 5% / 普通 3% 待确认' },
   },
   {
     id: 'chase-united-noaf',
@@ -96,7 +96,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 0,
     kind: 'personal',
     benefits: [],
-    churn: { type: 'months_since_bonus', months: 24, note: '同卡 24 个月：距上次拿该卡奖励满 24 个月。' },
+    churn: { type: 'months_since_bonus', months: 24, note: '同卡 24 个月' },
   },
   {
     id: 'chase-marriott-boundless',
@@ -105,9 +105,9 @@ export const CATALOG: CardProduct[] = [
     annualFee: 95,
     kind: 'personal',
     benefits: [
-      { name: '35k FN', amount: 35000, unit: '积分', kind: 'perk', cycle: 'annual', cycleAnchor: 'anniversary', fnFromYear2: true, note: '开卡第二年起、每年续费周年发放。福利跟踪，不计入美元报销总额。' },
+      { name: '35k FN', amount: 35000, unit: '积分', kind: 'perk', cycle: 'annual', cycleAnchor: 'anniversary', fnFromYear2: true, note: '第二年起 · 周年发放' },
     ],
-    churn: { type: 'marriott_cross', months: 24, note: '与 AmEx Brilliant 交叉限制：拿过其中一张的奖励后 24 个月内拿不到另一张的奖励（另有 90 天内新开卡限制）；同时持有两张没有问题。' },
+    churn: { type: 'marriott_cross', months: 24, note: '与 Brilliant 交叉 24 个月（+90 天）· 可同时持有' },
   },
   {
     id: 'chase-marriott-bountiful',
@@ -116,9 +116,9 @@ export const CATALOG: CardProduct[] = [
     annualFee: 250,
     kind: 'personal',
     benefits: [
-      { name: '50k FN', amount: 50000, unit: '积分', kind: 'perk', cycle: 'annual', cycleAnchor: 'anniversary', fnFromYear2: true, note: '开卡第二年起、每年续费周年发放。福利跟踪，不计入美元报销总额。' },
+      { name: '50k FN', amount: 50000, unit: '积分', kind: 'perk', cycle: 'annual', cycleAnchor: 'anniversary', fnFromYear2: true, note: '第二年起 · 周年发放' },
     ],
-    churn: { type: 'none', note: '与 Boundless 之间没有交叉限制，只看 5/24。' },
+    churn: { type: 'none', note: '与 Boundless 不互限 · 只看 5/24' },
   },
   {
     id: 'chase-ink-preferred',
@@ -127,7 +127,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 95,
     kind: 'business',
     benefits: [],
-    churn: { type: 'ever_had', note: '曾经持有过这张卡就可能拿不到新奖励（条款写的是 ever had）；Chase 会在申请前提示资格，硬查询前可先看提示。' },
+    churn: { type: 'ever_had', note: '曾持有可能无奖励 · 申请前有提示' },
   },
   {
     id: 'chase-ink-unlimited',
@@ -136,7 +136,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 0,
     kind: 'business',
     benefits: [],
-    churn: { type: 'ink_family', note: 'Ink Cash 与 Ink Unlimited 是同一个奖励家族：两个只能拿一次奖励。' },
+    churn: { type: 'ink_family', note: 'Ink Cash/Unlimited 同家族 · 一次奖励' },
   },
   {
     id: 'chase-ink-cash',
@@ -145,7 +145,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 0,
     kind: 'business',
     benefits: [],
-    churn: { type: 'ink_family', note: 'Ink Cash 与 Ink Unlimited 是同一个奖励家族：两个只能拿一次奖励。' },
+    churn: { type: 'ink_family', note: 'Ink Cash/Unlimited 同家族 · 一次奖励' },
   },
   {
     id: 'capital-one-venture-x',
@@ -154,7 +154,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 395,
     kind: 'personal',
     benefits: [
-      { name: '旅行报销', amount: 300, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'anniversary', note: '仅限 Capital One Travel 预订，可分多笔使用；按持卡周年重置，不是自然年。' },
+      { name: '旅行报销', amount: 300, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'anniversary', note: '限 CapOne Travel · 可分笔 · 周年重置' },
       { ...GE_48_TSA },
     ],
     churn: { type: 'lifetime', note: '每张卡一生一次奖励。' },
@@ -195,11 +195,11 @@ export const CATALOG: CardProduct[] = [
     benefits: [
       { name: '85k FN', amount: 85000, unit: '积分', kind: 'perk', cycle: 'annual', cycleAnchor: 'anniversary', fnFromYear2: true, note: '开卡第二年起、每年续费周年发放，有效期 12 个月。' },
       { name: '餐饮报销', amount: 25, unit: '', kind: 'cash', cycle: 'monthly', cycleAnchor: 'calendar', note: '全球餐厅都算；月末清零不结转。' },
-      { name: '房费报销', amount: 100, unit: '', kind: 'cash', cycle: 'per_stay', cycleAnchor: 'calendar', note: '仅 Ritz-Carlton / St. Regis：2 晚以上特殊房价预订，每次入住一次，酒店结账时抵扣（不是账单 credit）。' },
+      { name: '房费报销', amount: 100, unit: '', kind: 'cash', cycle: 'per_stay', cycleAnchor: 'calendar', note: 'Ritz/St. Regis · 2+ 晚 · 结账抵扣' },
       { name: 'CLEAR Plus', amount: 189, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'calendar', note: 'CLEAR Plus 会员费报销。' },
       { ...GE_48_TSA },
     ],
-    churn: { type: 'marriott_cross', months: 24, note: '与 Chase Boundless 交叉限制：拿过其中一张的奖励后 24 个月内拿不到另一张的奖励；同时持有两张没有问题。AmEx 本卡也是一生一次。' },
+    churn: { type: 'marriott_cross', months: 24, note: '与 Boundless 交叉 24 个月 · 可同时持有 · 本卡一生一次' },
   },
   {
     id: 'amex-gold',
@@ -244,7 +244,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 95,
     kind: 'personal',
     benefits: [],
-    churn: { type: 'months_since_bonus', months: 48, note: 'ThankYou 卡 48 个月：距上次拿奖励满 48 个月。' },
+    churn: { type: 'months_since_bonus', months: 48, note: 'ThankYou 48 个月' },
   },
   {
     id: 'citi-aadvantage-business',
@@ -253,7 +253,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 95,
     kind: 'business',
     benefits: [],
-    churn: { type: 'months_since_bonus', months: 48, note: 'Citi AA 商业卡 48 个月：距上次拿奖励满 48 个月。' },
+    churn: { type: 'months_since_bonus', months: 48, note: 'Citi AA 商业 48 个月' },
   },
   {
     id: 'citi-aadvantage-personal',
@@ -262,7 +262,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 99,
     kind: 'personal',
     benefits: [],
-    churn: { type: 'months_since_bonus', months: 48, note: 'Citi AA 个人卡 48 个月：距上次拿奖励满 48 个月。' },
+    churn: { type: 'months_since_bonus', months: 48, note: 'Citi AA 个人 48 个月' },
   },
   {
     id: 'barclays-view',
@@ -280,7 +280,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: 99,
     kind: 'personal',
     benefits: [],
-    churn: { type: 'months_since_bonus', months: 24, note: '同卡 24 个月：距上次拿奖励满 24 个月。' },
+    churn: { type: 'months_since_bonus', months: 24, note: '同卡 24 个月' },
   },
   {
     id: 'discover-base',
@@ -307,7 +307,7 @@ export const CATALOG: CardProduct[] = [
     annualFee: null,
     kind: 'personal',
     benefits: [],
-    churn: { type: 'none', note: '无间隔规则，只看 5/24。需保持 Robinhood Gold 会员（$50/年），否则卡会被关闭；3% 返现返到券商账户才是足值。' },
+    churn: { type: 'none', note: '只看 5/24 · 需 Gold $50/年 · 3% 返券商足值' },
   },
 
   // 以下来自美国信用卡指南卡片列表（uscreditcardguide.com/credit-cards/，2026-11-21）：

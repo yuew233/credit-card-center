@@ -46,7 +46,6 @@ export function SettingsTab({
           </button>
         </div>
         <div className="foot-info">
-          {t('common.info')}
           <InfoTip text={t('settings.localNote')} label={t('common.info')} />
         </div>
       </div>

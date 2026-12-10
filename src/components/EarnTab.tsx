@@ -272,9 +272,7 @@ export function EarnTab({ store }: { store: Store }) {
     <div>
       {banner ? (
         <div className="q-banner">{t('earn.banner', { cats: banner.cats.join('、'), until: banner.until })}</div>
-      ) : (
-        <div className="q-banner q-banner-off">{t('earn.noBanner')}</div>
-      )}
+      ) : null}
 
       <div className="earn-view-toggle">
         <div className="chip-row">
@@ -286,7 +284,6 @@ export function EarnTab({ store }: { store: Store }) {
           </button>
         </div>
         <span className="tab-head-info">
-          {t('common.info')}
           <InfoTip text={t('earn.legend')} label={t('common.info')} />
         </span>
       </div>
@@ -304,7 +301,6 @@ export function EarnTab({ store }: { store: Store }) {
         ))}
       </div>
       <div className="foot-info">
-        {t('common.info')}
         <InfoTip text={t('earn.footNote')} label={t('common.info')} />
       </div>
     </div>

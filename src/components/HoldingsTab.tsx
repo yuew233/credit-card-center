@@ -48,8 +48,6 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
           <div className="hold-status-line">
             {card.status === 'closed' ? t('holdings.closed') : t('holdings.open')}
             {card.kind === 'business' ? ` · ${t('holdings.business')}` : ` · ${t('holdings.personal')}`}
-            {' · '}
-            {statusText(eligibility.status)}
             {eligibility.nextEligibleOn ? (
               <span>
                 {' '}
@@ -59,8 +57,7 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
             ) : null}
           </div>
           <div className="hold-rule">
-            <span className="hold-rule-label">{t('holdings.rule')}</span>
-            <InfoTip text={eligibility.note} label={t('common.info')} />
+            <InfoTip text={eligibility.note} label={t('holdings.rule')} />
           </div>
           {eligibility.conflict ? <div className="hold-conflict">⚠ {eligibility.conflict}</div> : null}
           <dl className="hold-dl">
@@ -98,8 +95,7 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
           </dl>
           {card.note ? (
             <div className="hold-rule">
-              <span className="hold-rule-label">{t('common.note')}</span>
-              <InfoTip text={card.note} label={t('common.info')} />
+              <InfoTip text={card.note} label={t('common.note')} />
             </div>
           ) : null}
           <div className="hold-btns">
@@ -401,7 +397,6 @@ export function HoldingsTab({ store }: { store: Store }) {
             {t('common.add')}
           </button>
           <div className="foot-info">
-            {t('common.info')}
             <InfoTip text={t('holdings.addHint')} label={t('common.info')} />
           </div>
             </div>
@@ -440,7 +435,6 @@ export function HoldingsTab({ store }: { store: Store }) {
       )}
       <FiveTwentyFourSection cards={store.state.cards} today={today} />
       <div className="foot-info">
-        {t('common.info')}
         <InfoTip text={t('holdings.footNote')} label={t('common.info')} />
       </div>
     </div>

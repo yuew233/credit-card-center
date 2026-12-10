@@ -112,7 +112,6 @@ function BenefitCard({
                 {' '}· {t('reimburse.until', { date: fmtShort(view.periodEnd) })}
               </span>
             ) : null}
-            {b.unit === '积分' ? <span className="benefit-until"> · {t('reimburse.notCounted')}</span> : null}
           </div>
           <div className="progress">
             <div className="progress-fill" style={{ width: `${pct}%` }} />
@@ -308,17 +307,12 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
         <div>
           <div className="hero-label">
             {t('reimburse.summaryUnusedTitle')}
-            <InfoTip text={t('reimburse.summaryUnusedSub')} label={t('common.info')} />
           </div>
           <div className="hero-value">${animatedTotal.toLocaleString()}</div>
         </div>
         <div className="hero-side">
           <div className="hero-label">
             {t('reimburse.summaryExpiringTitle')}
-            <InfoTip
-              text={expiringCount > 0 ? t('reimburse.summaryExpiringSub') : t('reimburse.summaryExpiringNone')}
-              label={t('common.info')}
-            />
           </div>
           <div className="hero-side-value">
             {expiringCount}

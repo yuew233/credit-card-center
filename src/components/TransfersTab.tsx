@@ -69,16 +69,13 @@ function RateRow({
             </div>
           ) : null}
           <div className="rate-detail-grid">
-            <span>{t('transfers.ratio', { ratio: ratioText(rate) })}</span>
             {bonusPct !== null ? <span>{t('transfers.ratioAfter', { ratio: `${rate.ratioFrom}:${effectiveTo}` })}</span> : null}
-            <span>{t('transfers.usdValue', { value: usdText(rate) })}</span>
             {rate.minTransfer ? <span>{t('transfers.minTransfer', { n: rate.minTransfer.toLocaleString() })}</span> : null}
             {rate.arrival ? <span>{t('transfers.arrival', { text: rate.arrival })}</span> : null}
             <span>{t('transfers.verified', { date: rate.verifiedOn })}</span>
           </div>
           {rate.note ? (
             <div className="foot-info">
-              {t('common.info')}
               <InfoTip text={rate.note} label={t('common.info')} />
             </div>
           ) : null}
