@@ -1,12 +1,13 @@
-/* 信用卡中心 v1.5.3 — iOS 设计语言（SF 字阶 / 分组列表 / 毛玻璃底栏 / 分段控件）
-   + 打卡 PWA 同款温度：奶油纸面、深藏青、芥末黄点缀。说明文字仍收进 tooltip。 */
+/* 信用卡中心 v1.6.0 — 浅色玻璃拟态（finesse-ui: h5+product, apple-mode=app/spatial）
+   奶油暖中性底 + 低饱和光晕；毛玻璃只做容器，主操作实色藏青，芥末黄只点 hero 一处。
+   字号沿用 v1.5.3 小字号；数据/逻辑零改动。说明文字仍收进 tooltip。 */
 * { box-sizing: border-box; }
 :root {
   color-scheme: light;
-  --page-bg: #f6f1e4;
-  --card: #fffef9;
-  --border: #e7dfcd;
-  --hairline: rgba(29, 43, 74, 0.09);
+  --page-bg: #f4ecdb;
+  --card: rgba(255, 253, 246, 0.66);
+  --border: rgba(255, 255, 255, 0.65);
+  --hairline: rgba(29, 43, 74, 0.08);
   --separator: rgba(29, 43, 74, 0.08);
   --text: #1d2b4a;
   --muted: #66758c;
@@ -25,15 +26,15 @@
   --red: #d84a4a;
   --amber: #b7791f;
   --radius: 24px;
-  --shadow: 0 10px 32px rgba(29, 43, 74, 0.08), 0 2px 8px rgba(29, 43, 74, 0.05);
-  --shadow-sm: 0 4px 16px rgba(29, 43, 74, 0.06), 0 1px 4px rgba(29, 43, 74, 0.04);
+  --shadow: 0 18px 44px rgba(96, 74, 40, 0.13), 0 3px 10px rgba(96, 74, 40, 0.07), inset 0 1px 0 rgba(255,255,255,0.75);
+  --shadow-sm: 0 10px 28px rgba(96, 74, 40, 0.10), 0 2px 6px rgba(96, 74, 40, 0.05), inset 0 1px 0 rgba(255,255,255,0.7);
   --accent: #1d2b4a;
   --accent-soft: #e9edf5;
   --gold: #8a6100;
   --gold-soft: #fdf3d7;
   --gold-border: rgba(217, 169, 44, 0.45);
-  --seg-track: rgba(118, 118, 128, 0.14);
-  --field-bg: rgba(118, 118, 128, 0.10);
+  --seg-track: rgba(118, 104, 78, 0.14);
+  --field-bg: rgba(255, 253, 246, 0.55);
   --spring: cubic-bezier(0.32, 0.72, 0, 1);
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI",
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -48,8 +49,13 @@ body {
   line-height: 1.45;
   letter-spacing: -0.01em;
   background-color: var(--page-bg);
-  /* 极淡等高线纹理（与打卡 PWA 同款） */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%231d2b4a' stroke-opacity='0.05' stroke-width='1.2'%3E%3Cpath d='M-20 70 C60 30 120 110 200 80 S330 40 390 80'/%3E%3Cpath d='M-20 110 C60 70 120 150 200 120 S330 80 390 120'/%3E%3Cpath d='M-20 150 C60 110 120 190 200 160 S330 120 390 160'/%3E%3Cpath d='M-20 230 C70 190 140 270 220 240 S340 200 390 240'/%3E%3Cpath d='M-20 270 C70 230 140 310 220 280 S340 240 390 280'/%3E%3Cpath d='M-20 310 C70 270 140 350 220 320 S340 280 390 320'/%3E%3C/g%3E%3C/svg%3E");
+  /* 低饱和光晕：桃 / 薄荷 / 薰衣草 / 奶油金，固定不动，玻璃卡片在其上透出层次 */
+  background-image:
+    radial-gradient(560px 420px at 12% -6%, rgba(248, 199, 160, 0.55), transparent 68%),
+    radial-gradient(520px 440px at 96% 4%, rgba(183, 205, 240, 0.50), transparent 68%),
+    radial-gradient(620px 520px at 88% 88%, rgba(196, 230, 205, 0.48), transparent 70%),
+    radial-gradient(520px 460px at 4% 96%, rgba(246, 221, 160, 0.45), transparent 70%),
+    linear-gradient(168deg, #f7efdd 0%, #f4ecdb 46%, #eef0e2 100%);
   background-attachment: fixed;
 }
 button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
@@ -725,4 +731,98 @@ a { color: var(--navy); }
   .btn-pop, .tab-enter, .info-pop, .modal { animation: none !important; }
   .mark-btn, .progress-fill, .btn, .chip, .bottom-nav-item,
   .seg button, .lang-toggle button { transition: none !important; }
+}
+
+/* ---- v1.6.0 浅色玻璃层：容器玻璃化 / 悬浮胶囊底栏 / 分色收敛 ---- */
+/* 玻璃卡片：半透明 + 背景模糊 + 白色细边 + 顶部高光（shadow 内含 inset） */
+.welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-card,
+.f524-section, .bonus-list, .partner-group, .calc-section, .earn-cat,
+.settings-section, .empty, .overview-item, .transfer-warn, .q-banner-off {
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  border-color: rgba(255, 255, 255, 0.62);
+}
+.btn, .chip, .tab-filters select {
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+.btn-primary, .chip.active, .mark-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* 顶栏：更透的玻璃 + 高光底边 */
+.app-header {
+  background: rgba(247, 239, 221, 0.55);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 12px 32px rgba(96, 74, 40, 0.08);
+}
+/* 概览砖：粉彩改半透明玻璃，芥末砖换薰衣草（黄只留 hero） */
+.overview-item:nth-child(1) { background: rgba(201, 232, 211, 0.55); }
+.overview-item:nth-child(2) { background: rgba(205, 212, 246, 0.55); }
+.overview-item:nth-child(3) { background: rgba(250, 222, 196, 0.58); }
+.overview-item:nth-child(4) { background: rgba(226, 216, 246, 0.55); }
+/* 分色收敛：标签类不再用芥末黄，统一藏青软底 / 语义色 */
+.q4-tag { background: var(--navy); color: #fff; }
+.rate-star { color: var(--navy); }
+.expiring-tag, .pending-badge { background: var(--peach); color: var(--amber); }
+/* 弹窗 / tooltip：浅玻璃 */
+.modal { background: rgba(255, 253, 246, 0.78); border: 1px solid rgba(255,255,255,0.65); }
+.info-pop { background: rgba(255, 253, 246, 0.82); border-color: rgba(255,255,255,0.65); }
+/* 悬浮胶囊底栏：离底悬浮、玻璃胶囊、选中展宽显示文字、相邻同步让位 */
+.bottom-nav {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: min(560px, calc(100vw - 28px));
+  padding: 6px;
+  gap: 2px;
+  border-radius: 999px;
+  background: rgba(255, 253, 246, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 22px 48px rgba(96, 74, 40, 0.20), 0 4px 14px rgba(96, 74, 40, 0.10), inset 0 1px 0 rgba(255,255,255,0.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  backdrop-filter: blur(24px) saturate(1.7);
+}
+.bottom-nav-item {
+  flex: 1 1 0;
+  flex-direction: row;
+  gap: 0;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  transition: flex-grow 0.45s var(--spring), background 0.3s ease, color 0.2s ease,
+    box-shadow 0.3s ease, transform 0.15s var(--spring);
+}
+.bottom-nav-item span {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.45s var(--spring), opacity 0.25s ease, margin 0.45s var(--spring);
+}
+.bottom-nav-item.active {
+  flex-grow: 1.9;
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(29, 43, 74, 0.30), inset 0 1px 0 rgba(255,255,255,0.22);
+}
+.bottom-nav-item.active span { max-width: 72px; opacity: 1; margin-left: 6px; }
+/* 无模糊支持 / 减少透明度：退回实色面，保证可读 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --card: #fffdf6; }
+  .bottom-nav, .app-header { background: rgba(247, 239, 221, 0.97); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --card: #fffdf6; }
+  .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-card,
+  .f524-section, .bonus-list, .partner-group, .calc-section, .earn-cat,
+  .settings-section, .empty, .overview-item, .btn, .chip, .bottom-nav,
+  .app-header, .modal, .info-pop {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .bottom-nav, .app-header, .modal, .info-pop { background: #f7efdd; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-item, .bottom-nav-item span { transition: none !important; }
 }
