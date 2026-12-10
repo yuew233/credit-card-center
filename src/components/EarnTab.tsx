@@ -43,6 +43,14 @@ function rankLabel(rank: number): string {
   return t('earn.rankSecond');
 }
 
+function Expand({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`expand-anim ${open ? 'open' : ''}`} aria-hidden={!open}>
+      <div className="expand-anim-inner">{children}</div>
+    </div>
+  );
+}
+
 function RateRow({
   rate,
   badge,
@@ -97,7 +105,7 @@ function RateRow({
         </span>
       </div>
       {gapText ? <div className="earn-gap">{gapText}</div> : null}
-      {marketDetail && detailOpen ? <div className="market-detail">{marketDetail}</div> : null}
+      {marketDetail ? (<Expand open={detailOpen}><div className="market-detail">{marketDetail}</div></Expand>) : null}
     </div>
   );
 }
@@ -163,16 +171,13 @@ function CategorySection({
         {primary ? (
           <RateRow rate={primary} badge={<span className="my-best-badge">{t('earn.myBest')}</span>} highlight="mine" />
         ) : null}
-        {restMine.length > 0 && !mineOpen ? (
-          <button type="button" className="expand-toggle" onClick={() => setMineOpen(true)}>
-            {t('earn.expandMine', { n: restMine.length })} ▾
-          </button>
-        ) : null}
-        {mineOpen &&
-          restMine.map((r) => <RateRow key={`${r.category}-${r.cardName}-${r.rank}`} rate={r} />)}
-        {mineOpen && restMine.length > 0 ? (
-          <button type="button" className="expand-toggle" onClick={() => setMineOpen(false)}>
-            {t('earn.collapseMine')} ▴
+        <Expand open={mineOpen}>
+          {restMine.map((r) => <RateRow key={`${r.category}-${r.cardName}-${r.rank}`} rate={r} />)}
+        </Expand>
+        {restMine.length > 0 ? (
+          <button type="button" className="expand-toggle" aria-expanded={mineOpen} onClick={() => setMineOpen(!mineOpen)}>
+            {mineOpen ? t('earn.collapseMine') : t('earn.expandMine', { n: restMine.length })}{' '}
+            <span className={`expand-arrow ${mineOpen ? 'up' : ''}`}>▾</span>
           </button>
         ) : null}
       </div>
@@ -196,13 +201,8 @@ function CategorySection({
               }
             />
           ) : null}
-          {restMarket.length > 0 && !marketOpen ? (
-            <button type="button" className="expand-toggle" onClick={() => setMarketOpen(true)}>
-              {t('earn.expandMarket', { n: restMarket.length })} ▾
-            </button>
-          ) : null}
-          {marketOpen &&
-            restMarket.map((r) => (
+          <Expand open={marketOpen}>
+            {restMarket.map((r) => (
               <RateRow
                 key={`m-${r.category}-${r.cardName}-${r.marketRank}`}
                 rate={r}
@@ -218,9 +218,11 @@ function CategorySection({
                 }
               />
             ))}
-          {marketOpen && restMarket.length > 0 ? (
-            <button type="button" className="expand-toggle" onClick={() => setMarketOpen(false)}>
-              {t('earn.collapseMarket')} ▴
+          </Expand>
+          {restMarket.length > 0 ? (
+            <button type="button" className="expand-toggle" aria-expanded={marketOpen} onClick={() => setMarketOpen(!marketOpen)}>
+              {marketOpen ? t('earn.collapseMarket') : t('earn.expandMarket', { n: restMarket.length })}{' '}
+              <span className={`expand-arrow ${marketOpen ? 'up' : ''}`}>▾</span>
             </button>
           ) : null}
         </div>
