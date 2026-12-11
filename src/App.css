@@ -1437,3 +1437,50 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 @media (prefers-reduced-motion: reduce) {
   .nav-indicator { transition: none; }
 }
+
+/* ---- v1.8.17 水滴放大镜胶囊（GitHub 参考，双主题） ----
+   胶囊像一滴水压在底栏上：边缘折射+色散、透过胶囊图标放大、按压鼓起 */
+.nav-indicator {
+  -webkit-backdrop-filter: blur(3px) saturate(1.9) contrast(1.06) brightness(1.05);
+  backdrop-filter: blur(3px) saturate(1.9) contrast(1.06) brightness(1.05);
+  background: linear-gradient(180deg, rgba(255,254,249,0.86) 0%, rgba(250,243,227,0.80) 52%, rgba(243,232,208,0.84) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(160,128,72,0.20),
+    inset 2px 0 3px rgba(255,96,96,0.16), inset -2px 0 3px rgba(84,156,255,0.20),
+    inset 0 0 0 1px rgba(255,255,255,0.55),
+    0 8px 20px rgba(120,92,48,0.22);
+  transition: opacity 0.25s ease, filter 0.18s ease;
+}
+:root[data-theme="dark"] .nav-indicator {
+  background: linear-gradient(180deg, rgba(30,36,52,0.80) 0%, rgba(12,16,24,0.86) 55%, rgba(6,8,13,0.90) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), inset 0 -1px 0 rgba(255,255,255,0.07),
+    inset 2px 0 3px rgba(255,96,96,0.20), inset -2px 0 3px rgba(84,156,255,0.24),
+    inset 0 0 0 1px rgba(255,255,255,0.10),
+    0 8px 22px rgba(0,0,0,0.55);
+}
+/* 水滴镜面高光：左上亮斑 + 底部折射亮边 */
+.nav-indicator::before {
+  background:
+    radial-gradient(58% 90% at 30% 8%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.14) 42%, rgba(255,255,255,0) 68%),
+    linear-gradient(180deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0) 46%),
+    linear-gradient(0deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0) 26%);
+}
+.nav-indicator::after {
+  left: 10%; right: 34%; top: 3px; height: 38%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0));
+  filter: blur(1.5px);
+}
+/* 放大镜：选中图标透过水滴放大，按压时再鼓一点 */
+.bottom-nav-item svg { transition: transform 0.38s var(--spring); transform-origin: center; }
+.bottom-nav-item.active svg { transform: scale(1.18); }
+.bottom-nav-item.active:active svg { transform: scale(1.30); }
+.bottom-nav:has(.bottom-nav-item:active) .nav-indicator {
+  filter: brightness(1.07) saturate(1.18);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-item svg { transition: none; }
+  .bottom-nav-item.active svg, .bottom-nav-item.active:active svg { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nav-indicator { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fffdf6; }
+  :root[data-theme="dark"] .nav-indicator { background: #141a28; }
+}
