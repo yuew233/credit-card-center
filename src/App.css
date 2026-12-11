@@ -563,14 +563,14 @@ a { color: var(--navy); }
 /* 首行无上边框只针对普通行：最佳行是带完整边框的色块 */
 .earn-row:first-child:not(.best-row) { border-top: none; }
 .earn-row.expired { opacity: 0.55; }
-.earn-row-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.rank-badge { font-size: 10px; font-weight: 600; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.earn-row-top { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.rank-badge { font-size: 10px; font-weight: 600; border-radius: 999px; padding: 2px 8px; white-space: nowrap; flex-shrink: 0; }
 .rank-first { background: var(--navy); color: #fff; }
 .rank-second { background: var(--navy-soft); color: var(--navy); }
 .rank-consider { background: var(--peach); color: var(--amber); }
-.earn-card-name { font-weight: 500; flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
-/* 行尾元素整体换行，不挤压卡名 */
+.earn-card-name { font-weight: 500; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .earn-row-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.earn-row-top .q4-tag { flex-shrink: 0; }
 .earn-rate { font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--navy); white-space: nowrap; }
 .earn-row-top .icon-btn { flex-shrink: 0; }
 .pending-badge { font-size: 10px; font-weight: 600; color: var(--mustard-ink); background: var(--mustard-pale); border-radius: 999px; padding: 2px 8px; }
@@ -612,7 +612,8 @@ a { color: var(--navy); }
 .best-row.best-mine .earn-rate { color: var(--navy); }
 .best-row.best-market { border-color: var(--gold-border); background: #fffdf4; }
 .best-row.best-market .earn-rate { color: var(--gold); }
-.market-row .earn-row-top { flex-wrap: wrap; }
+.market-row .earn-row-top { flex-wrap: nowrap; }
+.market-best-badge, .market-rank-badge { flex-shrink: 0; }
 .q4-tag { font-size: 10px; font-weight: 700; color: var(--navy); background: var(--mustard); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
 .expand-toggle { display: block; width: 100%; text-align: left; background: none; border: none; color: var(--navy); font-size: 10.5px; font-weight: 500; min-height: 40px; padding: 8px 0; cursor: pointer; }
 .earn-market { border-top: 1px solid var(--separator); margin-top: 8px; padding-top: 4px; }

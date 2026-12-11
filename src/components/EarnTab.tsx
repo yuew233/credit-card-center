@@ -50,6 +50,7 @@ function RateRow({
   gapText,
   marketDetail,
   highlight,
+  extraTip,
 }: {
   rate: EarnRate;
   badge?: React.ReactNode;
@@ -57,6 +58,7 @@ function RateRow({
   gapText?: string | null;
   marketDetail?: React.ReactNode;
   highlight?: 'mine' | 'market';
+  extraTip?: React.ReactNode;
 }) {
   const [detailOpen, setDetailOpen] = useState(false);
   const expired = rate.quarterly && rate.validUntil ? rate.validUntil < todayStr() : false;
@@ -75,17 +77,18 @@ function RateRow({
               {rankLabel(rate.rank)}
             </span>
           ))}
+        {rate.quarterly ? <span className="q4-tag">Q4</span> : null}
         <BankBadge bank={rate.bank} size="xs" />
         <span className="earn-card-name">{rate.cardName}</span>
         <span className="earn-row-meta">
-          {rate.quarterly ? <span className="q4-tag">Q4</span> : null}
           {badge}
           <span className="earn-rate">{rate.rateText || t('earn.unverifiedRate')}</span>
-          {rate.reason || rate.note ? (
+          {rate.reason || rate.note || extraTip ? (
             <InfoTip
               label={t('common.info')}
               text={
                 <>
+                  {extraTip}
                   {rate.reason ? <p>{rate.reason}</p> : null}
                   {rate.note ? <p>{rate.note}</p> : null}
                 </>
@@ -176,7 +179,7 @@ function CategorySection({
           </span>
         ) : null}
       </button>
-      {categoryDetail(catKey) || primary?.reason || primary?.note || primary?.validUntil ? (
+      {!open && (categoryDetail(catKey) || primary?.reason || primary?.note || primary?.validUntil) ? (
         <span className="half-card-info">
           <InfoTip
             label={t('common.info')}
@@ -196,7 +199,18 @@ function CategorySection({
       <Expand open={open}>
       <div className="earn-rows">
         {primary ? (
-          <RateRow rate={primary} rankBadge={<span className="rank-badge rank-first">{t('earn.bestLabel')}</span>} />
+          <RateRow
+            rate={primary}
+            rankBadge={<span className="rank-badge rank-first">{t('earn.bestLabel')}</span>}
+            extraTip={
+              categoryDetail(catKey) || (primary.quarterly && primary.validUntil) ? (
+                <>
+                  {categoryDetail(catKey) ? <p>{label} · {categoryDetail(catKey)}</p> : null}
+                  {primary.quarterly && primary.validUntil ? <p>至 {primary.validUntil}</p> : null}
+                </>
+              ) : null
+            }
+          />
         ) : null}
         {restMine.slice(0, 2).map((r) => <RateRow key={`${r.category}-${r.cardName}-${r.rank}`} rate={r} />)}
       </div>
