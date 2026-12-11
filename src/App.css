@@ -1535,3 +1535,35 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 /* 主按钮底色被玻璃层覆盖成浅色时白字看不清（如 +添加卡片）：恢复实色藏青 */
 .btn-primary { background-color: var(--navy); background-image: none; color: #fff; border-color: var(--navy); }
 :root[data-theme="dark"] .btn-primary { background-color: #f3f1ec; color: #171b24; border-color: transparent; }
+
+/* v1.8.20 全 app 点击特效：button/icon 底栏同款玻璃水波纹放大镜（按压鼓起+折射高光+图标微放大） */
+button { transition: transform 0.18s var(--spring), filter 0.18s ease, box-shadow 0.18s ease; }
+button:active, button.btn:active, button.chip:active, button.icon-btn:active,
+.seg button:active, .lang-toggle button:active, button.mark-btn:active,
+button.header-circle:active, button.ignored-toggle:active, button.expand-toggle:active {
+  transform: scale(1.045);
+  filter: brightness(1.07) saturate(1.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(160,128,72,0.25),
+    inset 2px 0 4px rgba(255,96,96,0.20), inset -2px 0 4px rgba(84,156,255,0.24),
+    0 10px 24px rgba(120,92,48,0.22);
+}
+button:active svg { transform: scale(1.16); }
+button svg { transition: transform 0.18s var(--spring); }
+:root[data-theme="dark"] button:active {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.10),
+    inset 2px 0 4px rgba(255,96,96,0.26), inset -2px 0 4px rgba(84,156,255,0.32),
+    0 10px 26px rgba(0,0,0,0.50);
+}
+/* 卡片点击：轻微放大 spring 回弹（不用抖动，抖动像报错） */
+.hold-row, .earn-cat, .partner-group, .benefit-card, .h-cell, .overview-item, .summary-card {
+  transition: transform 0.22s var(--spring);
+}
+.hold-row:active, .earn-cat:active, .partner-group:active, .h-cell:active, .overview-item:active {
+  transform: scale(1.015);
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active, button:active svg,
+  .hold-row:active, .earn-cat:active, .partner-group:active, .h-cell:active, .overview-item:active {
+    transform: none;
+  }
+}
