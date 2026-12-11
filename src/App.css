@@ -1517,3 +1517,21 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
   .nav-indicator { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fffdf6; }
   :root[data-theme="dark"] .nav-indicator { background: #141a28; }
 }
+
+/* v1.8.19 选中态统一奶黄色（与报销 tab 一致）；深色主题保持深色版对应 */
+.chip.active, .seg button.active, .lang-toggle button.active {
+  background: linear-gradient(180deg, #fffdf2 0%, #fdf3d7 55%, #fbe7a1 100%);
+  color: var(--navy);
+  border-color: var(--gold-border);
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(160, 128, 72, 0.18), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+:root[data-theme="dark"] .chip.active,
+:root[data-theme="dark"] .seg button.active,
+:root[data-theme="dark"] .lang-toggle button.active {
+  background: #f3f1ec; color: #171b24; border-color: transparent;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+}
+/* 主按钮底色被玻璃层覆盖成浅色时白字看不清（如 +添加卡片）：恢复实色藏青 */
+.btn-primary { background-color: var(--navy); background-image: none; color: #fff; border-color: var(--navy); }
+:root[data-theme="dark"] .btn-primary { background-color: #f3f1ec; color: #171b24; border-color: transparent; }

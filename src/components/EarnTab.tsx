@@ -313,11 +313,11 @@ export function EarnTab({ store }: { store: Store }) {
 
       <div className="earn-view-toggle">
         <div className="chip-row">
-          <button type="button" className={`chip ${showMarket ? 'active' : ''}`} onClick={() => setShowMarket(true)}>
-            {t('earn.showAll')}
-          </button>
           <button type="button" className={`chip ${!showMarket ? 'active' : ''}`} onClick={() => setShowMarket(false)}>
             {t('earn.showMine')}
+          </button>
+          <button type="button" className={`chip ${showMarket ? 'active' : ''}`} onClick={() => setShowMarket(true)}>
+            {t('earn.showAll')}
           </button>
         </div>
         <span className="tab-head-info">
