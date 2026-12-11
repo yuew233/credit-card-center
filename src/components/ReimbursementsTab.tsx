@@ -66,12 +66,14 @@ function BenefitCard({
   store,
   index = 0,
   onCollapse,
+  onIgnore,
 }: {
   view: BenefitView;
   bank: string;
   store: Store;
   index?: number;
   onCollapse?: () => void;
+  onIgnore: (cardId: string, name: string) => void;
 }) {
   const { benefit: b } = view;
   const pct = b.amount > 0 ? Math.round(((b.amount - view.remaining) / b.amount) * 100) : 0;
@@ -106,7 +108,7 @@ function BenefitCard({
           {b.note ? <InfoTip text={b.note} label={t('common.info')} /> : null}
         </div>
         <div className="benefit-actions">
-          <button type="button" className="icon-btn" title={t('reimburse.ignore')} onClick={() => store.setIgnored(b.cardId, b.name, true)}>
+          <button type="button" className="icon-btn" title={t('reimburse.ignore')} onClick={() => onIgnore(b.cardId, b.name)}>
             <IconEyeOff size={14} />
           </button>
         </div>
@@ -158,12 +160,14 @@ function DoorDashCard({
   store,
   index = 0,
   onCollapse,
+  onIgnore,
 }: {
   views: BenefitView[];
   bank: string;
   store: Store;
   index?: number;
   onCollapse?: () => void;
+  onIgnore: (cardId: string, name: string) => void;
 }) {
   const [popping, setPopping] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
@@ -205,7 +209,7 @@ function DoorDashCard({
               type="button"
               className="icon-btn"
               title={`${t('reimburse.ignore')} ${v.benefit.name}`}
-              onClick={() => store.setIgnored(v.benefit.cardId, v.benefit.name, true)}
+              onClick={() => onIgnore(v.benefit.cardId, v.benefit.name)}
             >
               <IconEyeOff size={14} />
             </button>
@@ -244,6 +248,9 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('unused');
   const [showIgnored, setShowIgnored] = useState(false);
   const [openItems, setOpenItems] = useState<Record<string, string | null>>({});
+  // v1.8.13：点眼睛先弹确认，防手滑误忽略
+  const [pendingIgnore, setPendingIgnore] = useState<{ cardId: string; name: string } | null>(null);
+  const askIgnore = (cardId: string, name: string) => setPendingIgnore({ cardId, name });
   const today = new Date();
 
   // 福利由持卡 + 产品目录派生；本地只提供使用记录和忽略项
@@ -436,9 +443,9 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
                   // v1.8.5：卡内只有一个报销项时默认展开，不做手风琴，直接显示详情
                   <div className="h-single">
                     {cg.items[0].doordash ? (
-                      <DoorDashCard views={cg.items[0].doordash} bank={cg.bank} store={store} index={0} />
+                      <DoorDashCard views={cg.items[0].doordash} bank={cg.bank} store={store} index={0}  onIgnore={askIgnore} />
                     ) : cg.items[0].view ? (
-                      <BenefitCard view={cg.items[0].view} bank={cg.bank} store={store} index={0} />
+                      <BenefitCard view={cg.items[0].view} bank={cg.bank} store={store} index={0}  onIgnore={askIgnore} />
                     ) : null}
                   </div>
                 ) : (
@@ -451,9 +458,9 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
                           // v1.8.6：展开后去掉外层 wrapper，只显示详情卡本身；v1.8.7 无收起箭头，点卡片本身收回
                           <div className="h-card-body">
                             {item.doordash ? (
-                              <DoorDashCard views={item.doordash} bank={cg.bank} store={store} index={gi} onCollapse={() => toggleItem(cg.cardId, item.key)} />
+                              <DoorDashCard views={item.doordash} bank={cg.bank} store={store} index={gi} onCollapse={() => toggleItem(cg.cardId, item.key)} onIgnore={askIgnore} />
                             ) : item.view ? (
-                              <BenefitCard view={item.view} bank={cg.bank} store={store} index={gi} onCollapse={() => toggleItem(cg.cardId, item.key)} />
+                              <BenefitCard view={item.view} bank={cg.bank} store={store} index={gi} onCollapse={() => toggleItem(cg.cardId, item.key)} onIgnore={askIgnore} />
                             ) : null}
                           </div>
                         ) : (
@@ -501,6 +508,25 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {pendingIgnore && (
+        <div className="modal-overlay" onClick={() => setPendingIgnore(null)}>
+          <div className="modal confirm-modal" role="alertdialog" aria-modal="true" aria-label={t('reimburse.ignoreConfirmTitle')} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-head"><span>{t('reimburse.ignoreConfirmTitle')}</span></div>
+            <p className="confirm-text">{t('reimburse.ignoreConfirm', { name: pendingIgnore.name })}</p>
+            <div className="confirm-actions">
+              <button type="button" className="btn" onClick={() => setPendingIgnore(null)}>{t('common.cancel')}</button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => { store.setIgnored(pendingIgnore.cardId, pendingIgnore.name, true); setPendingIgnore(null); }}
+              >
+                {t('reimburse.ignore')}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

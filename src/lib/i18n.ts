@@ -55,7 +55,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'welcome.li3': { zh: '或在「持卡」手动添加', en: 'Or add manually in Cards' },
   'welcome.note': { zh: '数据仅存本浏览器', en: 'Data stays in this browser' },
   'app.footer': { zh: '以银行官网为准 · 转分不可逆', en: 'Issuer terms govern · Transfers irreversible' },
-  'app.version': { zh: 'v1.8.12', en: 'v1.8.12' },
+  'app.version': { zh: 'v1.8.13', en: 'v1.8.13' },
 
   // ---- 通用 ----
   'common.unknownDate': { zh: '待确认', en: 'To confirm' },
@@ -93,6 +93,8 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'reimburse.logAmountPh': { zh: '记一笔金额', en: 'Log an amount' },
   'reimburse.log': { zh: '记录', en: 'Log' },
   'reimburse.ignore': { zh: '忽略', en: 'Ignore' },
+  'reimburse.ignoreConfirmTitle': { zh: '忽略这项报销？', en: 'Ignore this credit?' },
+  'reimburse.ignoreConfirm': { zh: '「{name}」将收进底部「已忽略」区，不计入未用总额。可随时恢复。', en: '“{name}” will move to the Ignored section and stop counting toward your unused total. You can restore it anytime.' },
   'reimburse.editNamePh': { zh: '福利名称', en: 'Benefit name' },
   'reimburse.editAmountPh': { zh: '额度', en: 'Amount' },
   'reimburse.editNotePh': { zh: '说明', en: 'Note' },

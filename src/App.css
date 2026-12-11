@@ -1330,3 +1330,9 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 .h-accordion.has-open .h-card.open { min-width: 0; }
 .h-card-head { min-width: 0; overflow: hidden; }
 .h-card-name { max-height: none; }
+
+/* ---- v1.8.13 忽略确认弹窗 ---- */
+.confirm-modal { max-width: 360px; }
+.confirm-text { font-size: 12.5px; line-height: 1.55; color: var(--muted); margin: 0 0 16px; }
+.confirm-actions { display: flex; gap: 10px; }
+.confirm-actions .btn { flex: 1; min-height: 44px; }
