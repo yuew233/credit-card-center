@@ -147,8 +147,9 @@ export function evaluateBenefit(
   }
 
   const period = currentPeriod(b, openedOn, today);
-  // 固定周期已过（例如上半年福利到了下半年）：本期已结束，自动隐藏，到新周期再回来
-  if (period && t > period.end) {
+  // 固定周期已过（上半年福利到了下半年）或还没开始（下半年福利在上半年）：
+  // 都自动隐藏、不计入总额，到该周期再回来
+  if (period && (t > period.end || t < period.start)) {
     return {
       benefit: b,
       period,

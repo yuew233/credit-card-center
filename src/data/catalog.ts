@@ -29,8 +29,8 @@ export const CATALOG: CardProduct[] = [
     kind: 'personal',
     benefits: [
       { name: '旅行报销', amount: 300, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'anniversary', note: '按持卡周年重置。' },
-      { name: 'The Edit 酒店报销（第 1 笔）', amount: 250, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'calendar', note: '每年 2 笔 · 各 2+ 晚预付 · Chase Travel The Edit' },
-      { name: 'The Edit 酒店报销（第 2 笔）', amount: 250, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'calendar', note: '每年 2 笔 · 各 2+ 晚预付 · Chase Travel The Edit' },
+      { name: 'The Edit 酒店报销（第 1 笔）', amount: 250, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'calendar', note: 'The Edit 共 $500/年，分两笔各 $250、不能合并 · 各 2+ 晚预付 · 年内任意时间可用' },
+      { name: 'The Edit 酒店报销（第 2 笔）', amount: 250, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'calendar', note: 'The Edit 共 $500/年，分两笔各 $250、不能合并 · 各 2+ 晚预付 · 年内任意时间可用' },
       { name: 'Select 酒店报销（一次性）', amount: 250, unit: '', kind: 'cash', cycle: 'one_time', cycleAnchor: 'calendar', expiresOn: '2026-12-31', note: '2026-12-31 到期 · 预付 2+ 晚 · 限指定品牌' },
       { name: 'StubHub 报销（上半年）', amount: 150, unit: '', kind: 'cash', cycle: 'semiannual', cycleAnchor: 'calendar', half: 1, note: '上半年' },
       { name: 'StubHub 报销（下半年）', amount: 150, unit: '', kind: 'cash', cycle: 'semiannual', cycleAnchor: 'calendar', half: 2, note: '下半年' },

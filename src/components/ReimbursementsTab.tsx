@@ -103,6 +103,8 @@ function BenefitCard({
         </div>
       </div>
 
+      {b.note ? <div className="benefit-desc">{b.note}</div> : null}
+
       {view.status === 'not_started' ? (
         <div className="benefit-remaining not-started">
           {view.startsOn ? t('reimburse.notStarted', { date: fmtShort(view.startsOn) }) : t('reimburse.notStartedNoDate')}
@@ -201,6 +203,7 @@ function DoorDashCard({
           ))}
         </div>
       </div>
+      <div className="benefit-desc">{t('reimburse.doordashNote')}</div>
       <div className="benefit-remaining">
         {t('reimburse.remaining', { amount: `$${remaining.toLocaleString()}` })}
         {periodEnd ? <span className="benefit-until"> · {t('reimburse.until', { date: fmtShort(periodEnd) })}</span> : null}
@@ -453,7 +456,6 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
                           >
                             <span className="h-card-name">{item.name}</span>
                             <span className="h-card-amount">{item.amountLabel}</span>
-                            <span className="h-card-chevron" aria-hidden="true">▾</span>
                           </button>
                         )}
                       </div>

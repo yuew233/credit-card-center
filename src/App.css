@@ -1318,3 +1318,7 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
   background: inherit;
 }
 .changelog-list { overflow-y: auto; min-height: 0; }
+
+/* ---- v1.8.9 报销：未展开格去掉箭头；展开卡描述挪第二行填满空间 ---- */
+.benefit-desc { color: var(--muted); font-size: 11px; line-height: 1.55; margin-top: 8px; }
+.benefit-card .benefit-remaining { margin-top: 12px; }
