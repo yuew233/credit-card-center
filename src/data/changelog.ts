@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.8', date: '2026-12-10', zh: '更新记录弹窗顶部不再被遮；补齐 v1.5.3 之前的全部版本记录', en: 'Changelog modal top no longer clipped; full version history backfilled' },
   { version: 'v1.8.7', date: '2026-12-10', zh: '报销详情卡去掉收起箭头（点卡片收回）；眼睛/ⓘ 图标统一大小一行排完；已报销按钮永远沉底', en: 'No collapse arrow (tap card to close); unified small icons on one line; mark-used button pinned to bottom' },
   { version: 'v1.8.6', date: '2026-12-10', zh: '报销手风琴展开后去掉外层空框，只显示详情卡本身', en: 'Expanded reimbursement item drops the outer wrapper, detail card only' },
   { version: 'v1.8.5', date: '2026-12-10', zh: '报销：卡内只有一个报销项时默认展开，不做手风琴；右上角只留主题切换和设置，底栏移除设置 tab', en: 'Single item expanded by default; header keeps theme + settings only, settings removed from bottom nav' },
@@ -25,4 +26,18 @@ export const CHANGELOG: ChangelogEntry[] = [
   { version: 'v1.6.1', date: '2026-12-10', zh: '玻璃质感升级：浓底图+颗粒、玻璃更透、header 简化', en: 'Richer glass texture, simpler header' },
   { version: 'v1.6.0', date: '2026-12-10', zh: '浅色玻璃拟态改版：奶油底+光晕+毛玻璃+胶囊底栏', en: 'Light glassmorphism redesign' },
   { version: 'v1.5.3', date: '2026-12-10', zh: '全站字号再降一档', en: 'Smaller type throughout' },
+  { version: 'v1.5.2', date: '2026-12-10', zh: '整体字号缩小约 12–15%', en: 'Type scaled down ~12–15%' },
+  { version: 'v1.5.1', date: '2026-12-09', zh: 'header 改 sticky 悬浮毛玻璃，底栏贴底全幅毛玻璃', en: 'Sticky frosted header, full-width frosted bottom bar' },
+  { version: 'v1.5.0', date: '2026-12-09', zh: 'iOS 设计语言：分组列表、毛玻璃底栏、分段控件，奶油藏青芥末黄配色', en: 'iOS design language, cream/navy/mustard palette' },
+  { version: 'v1.4.1', date: '2026-12-09', zh: 'tooltip 单例；已报销飞出动画、入场 stagger、hero 数字滚动', en: 'Single tooltip; fly-out animation, staggered entry' },
+  { version: 'v1.4.0', date: '2026-12-09', zh: '粉彩渐变+毛玻璃卡片；说明文字收进 ⓘ tooltip；报销 hero 汇总大数字', en: 'Pastel gradient glass cards; notes into tooltips; hero summary' },
+  { version: 'v1.3.0', date: '2026-11-28', zh: '本地只存卡单+使用记录+忽略项，福利/年费/返现/转分由应用派生', en: 'Local storage holds only cards/uses/ignores; benefits derived by app' },
+  { version: 'v1.2.5', date: '2026-11-28', zh: '分类与市场返现行收归应用本体，备份只含自己的卡', en: 'Categories/market rates in app; backup holds own cards only' },
+  { version: 'v1.2.4', date: '2026-11-28', zh: '刷哪张新增折扣店 MCC 5310 分类，超市标注 MCC 5411', en: 'Discount-store MCC 5310 category added' },
+  { version: 'v1.2.3', date: '2026-11-21', zh: '添加卡片改弹窗；卡目录扩到 197 张；刷哪张默认只看我的卡', en: 'Add-card modal; catalog up to 197 cards' },
+  { version: 'v1.2.2', date: '2026-11-21', zh: '内置参考数据只留市场卡，新设备不再出现个人卡', en: 'Reference data keeps market cards only' },
+  { version: 'v1.2.1', date: '2026-11-21', zh: '去掉内置数据，首次打开为空，只靠导入/手动添加', en: 'No seed data; empty first run, import/manual add' },
+  { version: 'v1.2.0', date: '2026-11-21', zh: '报销汇总卡+分段筛选，过期周期自动隐藏', en: 'Reimbursement summary + segmented filter' },
+  { version: 'v1.1.0', date: '2026-11-21', zh: '底部 tab 导航+设置页；报销徽章、高年费优先', en: 'Bottom tab nav + Settings' },
+  { version: 'v1.0', date: '2026-11-18', zh: '初版上线：报销/持卡/转分/刷哪张四页，GitHub Pages 部署', en: 'Initial release: reimbursements, holdings, transfers, earn' },
 ];

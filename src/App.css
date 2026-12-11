@@ -1305,3 +1305,16 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 .benefit-title .info-tip-btn { width: 28px; height: 28px; margin: -2px 0; }
 .benefit-title .info-tip-btn svg { width: 14px; height: 14px; }
 .benefit-ops, .doordash-btns { margin-top: auto; padding-top: 12px; }
+
+/* ---- v1.8.8 更新记录 modal 顶部不被遮：安全区内边距 + 标题吸顶 + z-index 抬高 ---- */
+.modal-overlay { z-index: 80; padding-top: calc(12px + env(safe-area-inset-top)); }
+.changelog-modal {
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+  display: flex; flex-direction: column;
+}
+.changelog-modal .modal-head {
+  position: sticky; top: -14px; z-index: 1;
+  padding: 14px 0 10px; margin: -14px 0 4px;
+  background: inherit;
+}
+.changelog-list { overflow-y: auto; min-height: 0; }
