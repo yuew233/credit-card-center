@@ -1397,10 +1397,12 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 .nav-indicator {
   position: absolute; top: 6px; bottom: 6px; left: 6px; width: 60px;
   border-radius: 999px; pointer-events: none; z-index: 0;
-  background: linear-gradient(180deg, #3a4f7d 0%, #263a63 48%, #1b2a4c 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), inset 0 -1px 0 rgba(0,0,0,0.30),
-    inset 1px 0 0 rgba(255,255,255,0.14), inset -1px 0 0 rgba(255,255,255,0.08),
-    0 10px 24px rgba(29,43,74,0.34);
+  /* 浅色主题：浅奶油玻璃胶囊，与暖米底 match（深色胶囊只留给 dark 主题，见下方覆盖） */
+  background: linear-gradient(180deg, rgba(255,254,249,0.96) 0%, rgba(250,243,227,0.92) 52%, rgba(243,232,208,0.94) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(160,128,72,0.18),
+    inset 1px 0 0 rgba(255,255,255,0.65), inset -1px 0 0 rgba(160,128,72,0.10),
+    inset 0 0 0 1px rgba(255,255,255,0.55),
+    0 8px 20px rgba(120,92,48,0.20);
   overflow: hidden; will-change: left, width, transform;
   transition: opacity 0.25s ease;
 }
@@ -1418,8 +1420,12 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
   filter: blur(1px);
 }
 .bottom-nav-item { position: relative; z-index: 1; }
-/* 选中底色交给指示器，按钮本身透明，胶囊才能 morph 移动 */
-.bottom-nav-item.active, :root[data-theme="dark"] .bottom-nav-item.active {
+/* 选中底色交给指示器，按钮本身透明，胶囊才能 morph 移动；
+   浅色胶囊配深色图标文字，深色主题才用白字 */
+.bottom-nav-item.active {
+  background: transparent; box-shadow: none; color: var(--navy);
+}
+:root[data-theme="dark"] .bottom-nav-item.active {
   background: transparent; box-shadow: none; color: #fff;
 }
 :root[data-theme="dark"] .nav-indicator {
