@@ -22,7 +22,6 @@ const TABS: { id: Tab; labelKey: string; Icon: (p: { size?: number }) => React.R
   { id: 'holdings', labelKey: 'tab.holdings', Icon: IconCard },
   { id: 'transfers', labelKey: 'tab.transfers', Icon: IconSwap },
   { id: 'earn', labelKey: 'tab.earn', Icon: IconZap },
-  { id: 'settings', labelKey: 'tab.settings', Icon: IconGear },
 ];
 
 export default function App() {
@@ -117,9 +116,6 @@ export default function App() {
             </button>
             <button type="button" className="header-circle" aria-label={t('tab.settings')} onClick={() => setTab('settings')}>
               <IconGear size={17} />
-            </button>
-            <button type="button" className="header-circle header-avatar" aria-label={t('tab.holdings')} onClick={() => setTab('holdings')}>
-              <IconCard size={17} />
             </button>
           </div>
         </header>

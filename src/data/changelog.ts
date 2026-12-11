@@ -2,7 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
-  { version: 'v1.8.5', date: '2026-12-10', zh: '报销：卡内只有一个报销项时默认展开，不做手风琴', en: 'Single reimbursement item per card shows expanded by default' },
+  { version: 'v1.8.5', date: '2026-12-10', zh: '报销：卡内只有一个报销项时默认展开，不做手风琴；右上角只留主题切换和设置，底栏移除设置 tab', en: 'Single item expanded by default; header keeps theme + settings only, settings removed from bottom nav' },
   { version: 'v1.8.4', date: '2026-12-10', zh: '报销改按每张卡分组横向手风琴：卡内每项报销一格，点开展开（银行用顶部下拉筛选）', en: 'Reimbursements grouped per card, items as horizontal accordion cells' },
   { version: 'v1.8.3', date: '2026-12-10', zh: '报销横向手风琴试版：同行所有报销项直接一排、每项一格，不再按卡分类（展开标所属卡名）', en: 'Trial: every reimbursement item is its own horizontal accordion cell, no per-card grouping' },
   { version: 'v1.8.2', date: '2026-12-10', zh: '报销页改横向手风琴：每行卡横向一格，点开展开、其他挤窄；设置页新增更新记录', en: 'Horizontal accordion on reimbursements; changelog in Settings' },
