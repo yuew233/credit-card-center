@@ -995,3 +995,171 @@ body::after {
 /* v1.7.5：展开后标题区不再拉伸，消除标题与最佳行之间残留空白 */
 .half-card.open .half-card-head-wrap { flex: 0 0 auto; }
 .half-card.open .half-card-head { flex: 0 0 auto; grid-template-rows: auto; min-height: 0; padding-bottom: 4px; }
+
+/* ---- v1.8.0 双主题玻璃：浅=Skeuomorphic 暖米厚玻璃，深=Spatial 深底空间玻璃 ----
+   色彩克制：浅色只留一团橙色光斑点缀，深色只留暖琥珀+冷灰环境光，不做鲜艳多色光斑。 */
+:root {
+  --glass-bg: rgba(255, 252, 244, 0.34);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-sheen: linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.14) 34%, rgba(255,255,255,0) 58%, rgba(255,255,255,0.10) 100%);
+  --glass-shadow: 0 28px 56px rgba(110, 84, 44, 0.18), 0 6px 18px rgba(110, 84, 44, 0.10),
+    inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(255,255,255,0.45),
+    inset 1px 0 0 rgba(255,255,255,0.35), inset -1px 0 0 rgba(255,255,255,0.25);
+  --glass-shadow-sm: 0 16px 38px rgba(110, 84, 44, 0.15), 0 4px 12px rgba(110, 84, 44, 0.08),
+    inset 0 1px 0 rgba(255,255,255,0.92), inset 0 -1px 0 rgba(255,255,255,0.4),
+    inset 1px 0 0 rgba(255,255,255,0.3), inset -1px 0 0 rgba(255,255,255,0.2);
+}
+/* 浅色底：暖米 + 一团橙光斑（右上）+ 柔和投影面，厚玻璃有东西可透 */
+body::before {
+  background:
+    radial-gradient(340px 340px at 88% 6%, rgba(246, 156, 74, 0.55), rgba(246, 156, 74, 0.18) 52%, transparent 72%),
+    radial-gradient(680px 520px at -14% 30%, rgba(214, 222, 196, 0.55), transparent 68%),
+    radial-gradient(720px 600px at 106% 78%, rgba(238, 214, 186, 0.55), transparent 70%),
+    linear-gradient(168deg, #f6ecd9 0%, #f1e6d0 42%, #e9e4cf 100%);
+}
+.welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-card,
+.f524-section, .bonus-list, .partner-group, .calc-section, .earn-cat,
+.settings-section, .empty, .overview-item, .transfer-warn, .q-banner-off {
+  background-color: var(--glass-bg);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-sm);
+  -webkit-backdrop-filter: blur(22px) saturate(1.55);
+  backdrop-filter: blur(22px) saturate(1.55);
+}
+.hero-summary, .welcome { box-shadow: var(--glass-shadow); }
+.btn, .chip, .tab-filters select, .header-circle {
+  background-color: var(--glass-bg);
+  background-image: var(--glass-sheen);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow-sm);
+}
+.btn-primary, .chip.active, .mark-btn, .header-avatar { background-image: none; }
+.bottom-nav {
+  background-color: rgba(255, 252, 244, 0.40);
+  background-image: var(--glass-sheen);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.modal, .info-pop {
+  background-color: rgba(255, 252, 244, 0.55);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ---- 深色 Spatial Glass ---- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #10131a;
+  --card: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.16);
+  --hairline: rgba(255, 255, 255, 0.13);
+  --separator: rgba(255, 255, 255, 0.10);
+  --text: #f3f1ec;
+  --muted: #a9b1bf;
+  --faint: #7e8796;
+  --navy: #e9edf5;
+  --navy-soft: rgba(255, 255, 255, 0.10);
+  --mustard: #e8c96a;
+  --mustard-pale: rgba(232, 201, 106, 0.18);
+  --mustard-ink: #e8c96a;
+  --mint: rgba(95, 201, 141, 0.16);
+  --mint-ink: #7fd6a8;
+  --lavender: rgba(150, 160, 220, 0.16);
+  --peach: rgba(232, 170, 110, 0.16);
+  --green: #5fc98d;
+  --green-bg: rgba(95, 201, 141, 0.16);
+  --red: #ff8a7a;
+  --amber: #e0aa4e;
+  --accent: #e9edf5;
+  --accent-soft: rgba(255, 255, 255, 0.09);
+  --gold: #e8c96a;
+  --gold-soft: rgba(217, 169, 44, 0.14);
+  --gold-border: rgba(217, 169, 44, 0.38);
+  --seg-track: rgba(255, 255, 255, 0.09);
+  --field-bg: rgba(255, 255, 255, 0.08);
+  --glass-bg: rgba(255, 255, 255, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-sheen: linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 36%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.04) 100%);
+  --glass-shadow: 0 32px 64px rgba(0, 0, 0, 0.50), 0 8px 24px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(255,255,255,0.08),
+    inset 1px 0 0 rgba(255,255,255,0.10), inset -1px 0 0 rgba(255,255,255,0.06);
+  --glass-shadow-sm: 0 20px 44px rgba(0, 0, 0, 0.45), 0 5px 16px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255,255,255,0.24), inset 0 -1px 0 rgba(255,255,255,0.07),
+    inset 1px 0 0 rgba(255,255,255,0.09), inset -1px 0 0 rgba(255,255,255,0.05);
+  --shadow: var(--glass-shadow);
+  --shadow-sm: var(--glass-shadow-sm);
+}
+:root[data-theme="dark"] body { background-color: #10131a; }
+:root[data-theme="dark"] body::before {
+  background:
+    radial-gradient(620px 480px at 92% -6%, rgba(214, 164, 102, 0.30), transparent 66%),
+    radial-gradient(700px 560px at -16% 26%, rgba(96, 116, 150, 0.32), transparent 68%),
+    radial-gradient(760px 620px at 108% 82%, rgba(140, 110, 84, 0.24), transparent 70%),
+    radial-gradient(560px 440px at 30% 108%, rgba(70, 92, 120, 0.26), transparent 70%),
+    linear-gradient(168deg, #171b24 0%, #10131a 48%, #0c0f15 100%);
+}
+:root[data-theme="dark"] body::after { opacity: 0.20; mix-blend-mode: screen; }
+:root[data-theme="dark"] .bottom-nav { background-color: rgba(255, 255, 255, 0.08); }
+:root[data-theme="dark"] .modal, :root[data-theme="dark"] .info-pop { background-color: rgba(30, 35, 46, 0.62); }
+:root[data-theme="dark"] .modal::before { background: rgba(255,255,255,0.28); }
+:root[data-theme="dark"] .modal-overlay { background: rgba(4, 6, 10, 0.55); }
+:root[data-theme="dark"] .toast { background: rgba(243, 241, 236, 0.94); color: #171b24; }
+:root[data-theme="dark"] .toast button { background: rgba(23,27,36,0.12); color: #171b24; }
+/* 深色主操作：白实色 + 深字（Spatial 面板上的亮按钮） */
+:root[data-theme="dark"] .btn-primary, :root[data-theme="dark"] .chip.active,
+:root[data-theme="dark"] .mark-btn, :root[data-theme="dark"] .header-avatar,
+:root[data-theme="dark"] .bottom-nav-item.active, :root[data-theme="dark"] .rank-first,
+:root[data-theme="dark"] .my-best-badge, :root[data-theme="dark"] .q4-tag {
+  background: #f3f1ec; color: #171b24; border-color: transparent;
+}
+:root[data-theme="dark"] .mark-btn.is-used { background: var(--mint); color: var(--mint-ink); }
+:root[data-theme="dark"] .seg button.active, :root[data-theme="dark"] .lang-toggle button.active {
+  background: rgba(255,255,255,0.92); color: #171b24;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+}
+:root[data-theme="dark"] .brand-mark, :root[data-theme="dark"] .header-circle { color: var(--text); }
+:root[data-theme="dark"] .header-avatar { color: #171b24; }
+:root[data-theme="dark"] .header-dot { border-color: rgba(16,19,26,0.9); }
+:root[data-theme="dark"] .q-banner { background: linear-gradient(140deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06)); color: var(--text); border: 1px solid var(--glass-border); }
+:root[data-theme="dark"] .market-row, :root[data-theme="dark"] .best-row.best-market { background: var(--gold-soft); }
+:root[data-theme="dark"] .best-row { border-color: rgba(255,255,255,0.22); }
+:root[data-theme="dark"] .transfer-warn { color: #ecd9a8; }
+:root[data-theme="dark"] .elig-not_yet { background: rgba(255, 138, 122, 0.16); }
+:root[data-theme="dark"] .progress { background: rgba(255,255,255,0.14); }
+:root[data-theme="dark"] .progress-fill, :root[data-theme="dark"] .progress-dot { background: #f3f1ec; }
+:root[data-theme="dark"] .progress-dot { border-color: #232936; }
+:root[data-theme="dark"] .overview-item:nth-child(1) { background: rgba(95,201,141,0.14); }
+:root[data-theme="dark"] .overview-item:nth-child(2) { background: rgba(150,160,220,0.15); }
+:root[data-theme="dark"] .overview-item:nth-child(3) { background: rgba(232,170,110,0.15); }
+:root[data-theme="dark"] .overview-item:nth-child(4) { background: rgba(190,160,220,0.14); }
+/* 银行 logo 深色下统一白色剪影，不抢戏 */
+:root[data-theme="dark"] .bank-logo { filter: brightness(0) invert(1); opacity: 0.88; }
+:root[data-theme="dark"] .scroll-edge-top {
+  background: linear-gradient(to bottom, rgba(16,19,26,0.55), rgba(16,19,26,0.22) 45%, rgba(16,19,26,0));
+}
+:root[data-theme="dark"] .scroll-edge-bottom {
+  background: linear-gradient(to top, rgba(16,19,26,0.55), rgba(16,19,26,0.22) 45%, rgba(16,19,26,0));
+}
+:root[data-theme="dark"] input, :root[data-theme="dark"] select { color: var(--text); }
+:root[data-theme="dark"] a { color: var(--text); }
+/* 主题切换过渡（只过渡颜色/阴影，不动布局动画） */
+body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-card,
+.f524-section, .bonus-list, .partner-group, .calc-section, .earn-cat,
+.settings-section, .empty, .overview-item, .bottom-nav, .btn, .chip, .header-circle {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-theme="dark"] { --card: #1c212c; --glass-bg: #1c212c; }
+  :root[data-theme="dark"] body::before, :root[data-theme="dark"] body::after { display: none; }
+  :root[data-theme="dark"] .bottom-nav, :root[data-theme="dark"] .modal,
+  :root[data-theme="dark"] .info-pop { background: #1c212c; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-card,
+  .f524-section, .bonus-list, .partner-group, .calc-section, .earn-cat,
+  .settings-section, .empty, .overview-item, .bottom-nav, .btn, .chip, .header-circle {
+    transition: none !important;
+  }
+}

@@ -55,7 +55,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'welcome.li3': { zh: '或在「持卡」手动添加', en: 'Or add manually in Cards' },
   'welcome.note': { zh: '数据仅存本浏览器', en: 'Data stays in this browser' },
   'app.footer': { zh: '以银行官网为准 · 转分不可逆', en: 'Issuer terms govern · Transfers irreversible' },
-  'app.version': { zh: 'v1.7.10', en: 'v1.7.10' },
+  'app.version': { zh: 'v1.8.0', en: 'v1.8.0' },
 
   // ---- 通用 ----
   'common.unknownDate': { zh: '待确认', en: 'To confirm' },
@@ -269,6 +269,9 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   // ---- 设置 ----
   'settings.title': { zh: '设置', en: 'Settings' },
   'settings.language': { zh: '语言', en: 'Language' },
+  'settings.theme': { zh: '主题', en: 'Theme' },
+  'settings.themeLight': { zh: '浅色', en: 'Light' },
+  'settings.themeDark': { zh: '深色', en: 'Dark' },
   'settings.data': { zh: '数据', en: 'Data' },
   'settings.localNote': { zh: '数据只保存在浏览器 localStorage，不上传服务器。换浏览器或清缓存会丢，记得导出备份。', en: 'Data stays in this browser’s localStorage, never uploaded. Switching browsers or clearing cache loses it — export a backup.' },
 

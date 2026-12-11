@@ -14,6 +14,14 @@
     <title>信用卡中心</title>
   </head>
   <body>
+    <script>
+      try {
+        if (localStorage.getItem('credit-card-center-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#10131a');
+        }
+      } catch (e) {}
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>
