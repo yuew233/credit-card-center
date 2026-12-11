@@ -1263,3 +1263,12 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 .changelog-version { font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; }
 .changelog-date { font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .changelog-text { font-size: 12px; line-height: 1.55; color: var(--muted); margin: 0; }
+
+/* ---- v1.8.3 报销横向手风琴试版：同行每项报销一格（不按卡分类），格子更窄容纳多项 ---- */
+.h-accordion { gap: 4px; }
+.h-card { min-width: 20px; border-radius: 16px; }
+.h-card-head { min-height: 168px; padding: 12px 2px; gap: 8px; }
+.h-card-name { font-size: 11.5px; max-height: 138px; }
+.h-card-amount { font-size: 10.5px; }
+.h-card.open .h-card-head { min-height: 0; padding: 12px 14px 2px; }
+.h-card.open .h-card-name { font-size: 12px; font-weight: 600; color: var(--muted); }

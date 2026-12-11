@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.3', date: '2026-12-10', zh: '报销横向手风琴试版：同行所有报销项直接一排、每项一格，不再按卡分类（展开标所属卡名）', en: 'Trial: every reimbursement item is its own horizontal accordion cell, no per-card grouping' },
   { version: 'v1.8.2', date: '2026-12-10', zh: '报销页改横向手风琴：每行卡横向一格，点开展开、其他挤窄；设置页新增更新记录', en: 'Horizontal accordion on reimbursements; changelog in Settings' },
   { version: 'v1.8.1', date: '2026-12-10', zh: '报销页按银行分组手风琴（竖向，后被横向取代）', en: 'Bank-group accordion on reimbursements (vertical, later replaced)' },
   { version: 'v1.8.0', date: '2026-12-10', zh: '浅色/深色双主题：暖米拟物玻璃 + 深色空间玻璃，header 一键切换并记住选择', en: 'Light/dark themes with header toggle' },
