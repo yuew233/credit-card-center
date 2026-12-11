@@ -1,14 +1,11 @@
-/* 信用卡中心 v1.7.9 — 去银行水印，恢复小图标（用户：水印不好看、显廉价）
-   按提示词：背景必须有色彩（鲜艳光斑给玻璃透）+ blur(16px) saturate(180%)
-   + 面板底 rgba(255,255,255,.16) + 顶部 sheen + 1px 内侧白高光 + 柔和投影。
-   此前卡片底 0.66 不透明奶油色且无 backdrop-filter，玻璃无从透起。数据/逻辑零改动。 */
+/* 信用卡中心 v1.6.0 — 浅色玻璃拟态（finesse-ui: h5+product, apple-mode=app/spatial）
+   奶油暖中性底 + 低饱和光晕；毛玻璃只做容器，主操作实色藏青，芥末黄只点 hero 一处。
+   字号沿用 v1.5.3 小字号；数据/逻辑零改动。说明文字仍收进 tooltip。 */
 * { box-sizing: border-box; }
 :root {
   color-scheme: light;
   --page-bg: #f4ecdb;
-  /* 玻璃面板：顶部 sheen 反光层 + rgba 白 .16 底，透出底图色彩 */
-  --card: linear-gradient(155deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.20) 36%, rgba(255,255,255,0.06) 62%, rgba(255,255,255,0.30) 100%), rgba(255, 255, 255, 0.16);
-  --glass-border: rgba(255, 255, 255, 0.55);
+  --card: rgba(255, 253, 246, 0.66);
   --border: rgba(255, 255, 255, 0.65);
   --hairline: rgba(29, 43, 74, 0.08);
   --separator: rgba(29, 43, 74, 0.08);
@@ -29,15 +26,15 @@
   --red: #d84a4a;
   --amber: #b7791f;
   --radius: 24px;
-  --shadow: 0 18px 44px rgba(96, 74, 40, 0.16), 0 3px 10px rgba(96, 74, 40, 0.08), inset 0 1px 0 rgba(255,255,255,0.90), inset 0 -1px 0 rgba(255,255,255,0.28), inset 1px 0 0 rgba(255,255,255,0.35);
-  --shadow-sm: 0 10px 28px rgba(96, 74, 40, 0.13), 0 2px 6px rgba(96, 74, 40, 0.06), inset 0 1px 0 rgba(255,255,255,0.88), inset 0 -1px 0 rgba(255,255,255,0.25), inset 1px 0 0 rgba(255,255,255,0.32);
+  --shadow: 0 18px 44px rgba(96, 74, 40, 0.13), 0 3px 10px rgba(96, 74, 40, 0.07), inset 0 1px 0 rgba(255,255,255,0.75);
+  --shadow-sm: 0 10px 28px rgba(96, 74, 40, 0.10), 0 2px 6px rgba(96, 74, 40, 0.05), inset 0 1px 0 rgba(255,255,255,0.7);
   --accent: #1d2b4a;
   --accent-soft: #e9edf5;
   --gold: #8a6100;
   --gold-soft: #fdf3d7;
   --gold-border: rgba(217, 169, 44, 0.45);
   --seg-track: rgba(118, 104, 78, 0.14);
-  --field-bg: rgba(255, 255, 255, 0.38);
+  --field-bg: rgba(255, 253, 246, 0.55);
   --spring: cubic-bezier(0.32, 0.72, 0, 1);
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI",
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -52,15 +49,13 @@ body {
   line-height: 1.45;
   letter-spacing: -0.01em;
   background-color: var(--page-bg);
-  /* 鲜艳彩色光斑：珊瑚 / 天蓝 / 薄荷 / 芥末金 / 薰衣草——背景没颜色，玻璃就是灰片。
-     光斑收紧让每张卡透出不同色相，固定不动，滚动时卡片滑过色彩。 */
+  /* 低饱和光晕：桃 / 薄荷 / 薰衣草 / 奶油金，固定不动，玻璃卡片在其上透出层次 */
   background-image:
-    radial-gradient(480px 380px at 8% -4%, rgba(255, 138, 90, 0.82), transparent 66%),
-    radial-gradient(460px 400px at 98% 2%, rgba(84, 152, 255, 0.72), transparent 66%),
-    radial-gradient(420px 380px at 55% 42%, rgba(178, 132, 255, 0.46), transparent 68%),
-    radial-gradient(520px 440px at 92% 90%, rgba(44, 204, 158, 0.62), transparent 68%),
-    radial-gradient(460px 420px at 2% 98%, rgba(250, 197, 58, 0.68), transparent 68%),
-    linear-gradient(168deg, #f8ecd4 0%, #f4ecdb 44%, #e9efe4 100%);
+    radial-gradient(560px 420px at 12% -6%, rgba(248, 199, 160, 0.55), transparent 68%),
+    radial-gradient(520px 440px at 96% 4%, rgba(183, 205, 240, 0.50), transparent 68%),
+    radial-gradient(620px 520px at 88% 88%, rgba(196, 230, 205, 0.48), transparent 70%),
+    radial-gradient(520px 460px at 4% 96%, rgba(246, 221, 160, 0.45), transparent 70%),
+    linear-gradient(168deg, #f7efdd 0%, #f4ecdb 46%, #eef0e2 100%);
   background-attachment: fixed;
 }
 button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
@@ -80,9 +75,9 @@ a { color: var(--navy); }
   margin-bottom: 16px;
   padding: calc(14px + env(safe-area-inset-top)) max(20px, calc(50vw - 410px)) 10px;
   display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end;
-  background: rgba(255, 251, 240, 0.38);
-  -webkit-backdrop-filter: blur(16px) saturate(1.8);
-  backdrop-filter: blur(16px) saturate(1.8);
+  background: rgba(246, 241, 228, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
   border-bottom: 0.5px solid var(--hairline);
 }
 .app-header h1 { margin: 0; font-size: 24.5px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.12; color: var(--text); }
@@ -152,10 +147,10 @@ a { color: var(--navy); }
   gap: 4px;
   /* 贴底全幅（与打卡 PWA tabbar 同款）：背景延至屏底，safe-area 含在栏内，页面不从栏下露出 */
   padding: 8px max(12px, calc(50vw - 418px)) calc(8px + env(safe-area-inset-bottom));
-  background: rgba(255, 251, 240, 0.42);
-  border-top: 0.5px solid rgba(255,255,255,0.55);
-  backdrop-filter: blur(16px) saturate(1.8);
-  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  background: rgba(246, 241, 228, 0.78);
+  border-top: 0.5px solid var(--hairline);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
 }
 .bottom-nav-item {
   flex: 1;
@@ -401,10 +396,10 @@ a { color: var(--navy); }
   text-align: center;
   background: var(--card);
 }
-.overview-item:nth-child(1) { background: linear-gradient(155deg, rgba(255,255,255,0.55), rgba(255,255,255,0.10) 55%), rgba(94, 214, 164, 0.34); }
-.overview-item:nth-child(2) { background: linear-gradient(155deg, rgba(255,255,255,0.55), rgba(255,255,255,0.10) 55%), rgba(150, 140, 255, 0.32); }
-.overview-item:nth-child(3) { background: linear-gradient(155deg, rgba(255,255,255,0.55), rgba(255,255,255,0.10) 55%), rgba(255, 150, 100, 0.34); }
-.overview-item:nth-child(4) { background: linear-gradient(155deg, rgba(255,255,255,0.55), rgba(255,255,255,0.10) 55%), rgba(250, 201, 64, 0.36); }
+.overview-item:nth-child(1) { background: var(--mint); }
+.overview-item:nth-child(2) { background: var(--lavender); }
+.overview-item:nth-child(3) { background: var(--peach); }
+.overview-item:nth-child(4) { background: var(--mustard-pale); }
 .overview-num { display: block; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.15; }
 .overview-num.green { color: var(--green); }
 .overview-num.red { color: var(--red); }
@@ -1000,29 +995,3 @@ body::after {
 /* v1.7.5：展开后标题区不再拉伸，消除标题与最佳行之间残留空白 */
 .half-card.open .half-card-head-wrap { flex: 0 0 auto; }
 .half-card.open .half-card-head { flex: 0 0 auto; grid-template-rows: auto; min-height: 0; padding-bottom: 4px; }
-
-/* v1.7.9：去掉银行 logo 背景水印（与玻璃质感冲突、显廉价），摘要行恢复小银行图标，
-   质感靠玻璃面板+背景彩色光斑撑。 */
-.earn-cat.half-card { position: relative; }
-.half-card-summary .bank-logo, .half-card-summary .bank-badge { flex: none; }
-
-/* ---- v1.7.8 玻璃材质：所有卡片/容器统一 backdrop blur+saturate、白高光描边 ----
-   此前只有 header/nav 有 backdrop-filter，卡片是 0.66 不透明奶油色块，所以没有玻璃感。 */
-.welcome, .benefit-card, .summary-card, .f524-section, .overview-item,
-.hold-row, .add-card, .bonus-list, .partner-group, .calc-section,
-.q-banner-off, .earn-cat, .settings-section, .hero-summary, .empty,
-.chip, .btn, .tab-filters select {
-  -webkit-backdrop-filter: blur(16px) saturate(1.8);
-  backdrop-filter: blur(16px) saturate(1.8);
-  border-color: var(--glass-border);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .welcome, .benefit-card, .summary-card, .f524-section, .overview-item,
-  .hold-row, .add-card, .bonus-list, .partner-group, .calc-section,
-  .q-banner-off, .earn-cat, .settings-section, .hero-summary, .empty,
-  .chip, .btn, .tab-filters select, .app-header, .bottom-nav {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: rgba(255, 253, 246, 0.94);
-  }
-}

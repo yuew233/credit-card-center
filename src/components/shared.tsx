@@ -78,7 +78,6 @@ export function BankBadge({ bank, size = 'sm' }: { bank: string; size?: 'sm' | '
   );
 }
 
-
 export function Chip({
   active,
   onClick,
