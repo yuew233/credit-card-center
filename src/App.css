@@ -1293,3 +1293,15 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 @media (prefers-reduced-transparency: reduce) {
   .h-card.open { background: none; }
 }
+
+/* ---- v1.8.7 报销详情卡：无收起箭头（点卡收回）；眼睛/ⓘ 统一 14px 一行；已报销按钮永远沉底 ---- */
+.benefit-card { display: flex; flex-direction: column; height: 100%; }
+.benefit-card.is-collapsible { cursor: pointer; }
+.benefit-top { align-items: center; }
+.benefit-title { flex-wrap: nowrap; }
+.benefit-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.benefit-actions { align-items: center; }
+.benefit-actions .icon-btn { min-width: 28px; min-height: 28px; margin: -2px -2px -2px 0; padding: 4px; }
+.benefit-title .info-tip-btn { width: 28px; height: 28px; margin: -2px 0; }
+.benefit-title .info-tip-btn svg { width: 14px; height: 14px; }
+.benefit-ops, .doordash-btns { margin-top: auto; padding-top: 12px; }

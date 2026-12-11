@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.7', date: '2026-12-10', zh: '报销详情卡去掉收起箭头（点卡片收回）；眼睛/ⓘ 图标统一大小一行排完；已报销按钮永远沉底', en: 'No collapse arrow (tap card to close); unified small icons on one line; mark-used button pinned to bottom' },
   { version: 'v1.8.6', date: '2026-12-10', zh: '报销手风琴展开后去掉外层空框，只显示详情卡本身', en: 'Expanded reimbursement item drops the outer wrapper, detail card only' },
   { version: 'v1.8.5', date: '2026-12-10', zh: '报销：卡内只有一个报销项时默认展开，不做手风琴；右上角只留主题切换和设置，底栏移除设置 tab', en: 'Single item expanded by default; header keeps theme + settings only, settings removed from bottom nav' },
   { version: 'v1.8.4', date: '2026-12-10', zh: '报销改按每张卡分组横向手风琴：卡内每项报销一格，点开展开（银行用顶部下拉筛选）', en: 'Reimbursements grouped per card, items as horizontal accordion cells' },

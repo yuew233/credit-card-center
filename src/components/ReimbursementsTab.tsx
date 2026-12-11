@@ -85,8 +85,9 @@ function BenefitCard({
 
   return (
     <div
-      className={`benefit-card card-enter ${view.status === 'used' ? 'is-used' : ''} ${anim}`}
+      className={`benefit-card card-enter ${view.status === 'used' ? 'is-used' : ''} ${anim} ${onCollapse ? 'is-collapsible' : ''}`}
       style={{ animationDelay: `${Math.min(index, 10) * 50}ms` }}
+      onClick={onCollapse ? (e) => { if (!(e.target as HTMLElement).closest('button')) onCollapse(); } : undefined}
     >
       <div className="benefit-top">
         <div className="benefit-title">
@@ -97,13 +98,8 @@ function BenefitCard({
         </div>
         <div className="benefit-actions">
           <button type="button" className="icon-btn" title={t('reimburse.ignore')} onClick={() => store.setIgnored(b.cardId, b.name, true)}>
-            <IconEyeOff size={18} />
+            <IconEyeOff size={14} />
           </button>
-          {onCollapse && (
-            <button type="button" className="icon-btn h-collapse-btn" aria-label={t('common.collapse')} onClick={onCollapse}>
-              ▴
-            </button>
-          )}
         </div>
       </div>
 
@@ -179,7 +175,11 @@ function DoorDashCard({
   const pct = total > 0 ? Math.round((used / total) * 100) : 0;
   const periodEnd = views[0]?.periodEnd ?? null;
   return (
-    <div className="benefit-card card-enter" style={{ animationDelay: `${Math.min(index, 10) * 50}ms` }}>
+    <div
+      className={`benefit-card card-enter ${onCollapse ? 'is-collapsible' : ''}`}
+      style={{ animationDelay: `${Math.min(index, 10) * 50}ms` }}
+      onClick={onCollapse ? (e) => { if (!(e.target as HTMLElement).closest('button')) onCollapse(); } : undefined}
+    >
       <div className="benefit-top">
         <div className="benefit-title">
           <BankBadge bank={bank} size="xs" />
@@ -196,14 +196,9 @@ function DoorDashCard({
               title={`${t('reimburse.ignore')} ${v.benefit.name}`}
               onClick={() => store.setIgnored(v.benefit.cardId, v.benefit.name, true)}
             >
-              <IconEyeOff size={18} />
+              <IconEyeOff size={14} />
             </button>
           ))}
-          {onCollapse && (
-            <button type="button" className="icon-btn h-collapse-btn" aria-label={t('common.collapse')} onClick={onCollapse}>
-              ▴
-            </button>
-          )}
         </div>
       </div>
       <div className="benefit-remaining">
@@ -441,7 +436,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
                     return (
                       <div key={item.key} className={`h-card ${open ? 'open' : ''}`}>
                         {open ? (
-                          // v1.8.6：展开后去掉外层 wrapper，只显示详情卡本身（收起箭头在详情卡内）
+                          // v1.8.6：展开后去掉外层 wrapper，只显示详情卡本身；v1.8.7 无收起箭头，点卡片本身收回
                           <div className="h-card-body">
                             {item.doordash ? (
                               <DoorDashCard views={item.doordash} bank={cg.bank} store={store} index={gi} onCollapse={() => toggleItem(cg.cardId, item.key)} />
