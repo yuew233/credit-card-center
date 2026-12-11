@@ -35,7 +35,15 @@
         });
         navigator.serviceWorker
           .register('./sw.js', { updateViaCache: 'none' })
-          .then((reg) => reg.update())
+          .then((reg) => {
+            reg.update();
+            // iOS 主屏幕 PWA 从后台切回不重新加载页面，必须主动查更新
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') reg.update();
+            });
+            window.addEventListener('focus', () => reg.update());
+            setInterval(() => reg.update(), 30 * 60 * 1000);
+          })
           .catch(() => {});
       }
     </script>
