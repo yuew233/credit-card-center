@@ -39,6 +39,31 @@ export default function App() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#10131a' : '#f4ecdb');
   }, [theme]);
   const fileRef = useRef<HTMLInputElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const indRef = useRef<HTMLSpanElement>(null);
+  // 液态玻璃指示器：rAF 追踪选中按钮的实时位置/宽度（flex 展宽动画中），
+  // 移动越快胶囊拉伸越长、纵向微鼓，停下回弹——Amex 式 morph，而非跳变。
+  useEffect(() => {
+    const nav = navRef.current; const ind = indRef.current;
+    if (!nav || !ind) return;
+    const btn = nav.querySelector<HTMLElement>('.bottom-nav-item.active');
+    if (!btn) { ind.style.opacity = '0'; return; }
+    ind.style.opacity = '1';
+    let raf = 0; const t0 = performance.now();
+    let prevX = btn.offsetLeft;
+    const tick = (now: number) => {
+      const x = btn.offsetLeft; const w = btn.offsetWidth;
+      const speed = Math.abs(x - prevX); prevX = x;
+      const stretch = Math.min(speed * 2.2, 26);
+      ind.style.left = `${x - stretch / 2}px`;
+      ind.style.width = `${w + stretch}px`;
+      ind.style.transform = `scaleY(${1 + Math.min(speed * 0.012, 0.14)})`;
+      if (now - t0 < 720) raf = requestAnimationFrame(tick);
+      else { ind.style.left = `${btn.offsetLeft}px`; ind.style.width = `${btn.offsetWidth}px`; ind.style.transform = 'scaleY(1)'; }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [tab]);
 
   const setLang = (l: Lang) => {
     setLangModule(l);
@@ -160,7 +185,8 @@ export default function App() {
 
         <footer className="app-footer">{t('app.footer')}</footer>
 
-        <nav className="bottom-nav">
+        <nav className="bottom-nav" ref={navRef}>
+          <span className="nav-indicator" ref={indRef} aria-hidden="true" />
           {TABS.map((tb) => (
             <button
               key={tb.id}
