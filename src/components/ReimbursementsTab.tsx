@@ -411,6 +411,16 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
                     <span className="bank-group-total">${cg.remaining.toLocaleString()}</span>
                   </span>
                 </div>
+                {cg.items.length === 1 ? (
+                  // v1.8.5：卡内只有一个报销项时默认展开，不做手风琴，直接显示详情
+                  <div className="h-single">
+                    {cg.items[0].doordash ? (
+                      <DoorDashCard views={cg.items[0].doordash} bank={cg.bank} store={store} index={0} />
+                    ) : cg.items[0].view ? (
+                      <BenefitCard view={cg.items[0].view} bank={cg.bank} store={store} index={0} />
+                    ) : null}
+                  </div>
+                ) : (
                 <div className={`h-accordion ${openId ? 'has-open' : ''}`}>
                   {cg.items.map((item, gi) => {
                     const open = openId === item.key;
@@ -439,6 +449,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
                     );
                   })}
                 </div>
+                )}
               </div>
             );
           })}

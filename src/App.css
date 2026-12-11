@@ -1276,3 +1276,7 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 /* ---- v1.8.4 报销按卡分组横向手风琴：展开时标题行只留金额+箭头（详情卡已有福利名） ---- */
 .h-card.open .h-card-name { display: none; }
 .h-card.open .h-card-head { justify-content: flex-end; gap: 8px; }
+
+/* ---- v1.8.5 报销：卡内只有一个报销项时默认展开、不做手风琴 ---- */
+.h-single { padding: 2px 12px 14px; }
+.h-single .benefit-card { padding: 12px; }
