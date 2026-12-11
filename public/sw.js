@@ -1,7 +1,7 @@
-/* 卡包 PWA service worker v1.8.10
+/* 卡包 PWA service worker v1.8.11
    HTML/navigation: network-first（在线永远拿最新，离线回退缓存）
    静态 assets（hash 文件名）: cache-first */
-const CACHE = 'card-center-v1.8.10';
+const CACHE = 'card-center-v1.8.11';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -15,6 +15,9 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
+      // 强制更新：新 SW 激活后刷新所有已打开窗口，主屏幕 PWA 不用手动关开就换新
+      .then(() => self.clients.matchAll({ type: 'window' }))
+      .then((clients) => Promise.all(clients.map((c) => c.navigate(c.url).catch(() => {}))))
   );
 });
 
@@ -31,7 +34,7 @@ self.addEventListener('fetch', (event) => {
   if (isNavigation) {
     // network-first: 在线永远最新，顺手更新缓存供离线用
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((response) => {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put('./index.html', copy));

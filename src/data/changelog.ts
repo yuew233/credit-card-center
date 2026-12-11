@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.11', date: '2026-12-10', zh: '强制更新：新版 SW 激活后自动刷新已打开的页面，主屏幕 PWA 打开即换新；底栏往下挪、减小底部留白', en: 'Force update: new SW reloads open pages on activation so the home-screen PWA updates on open; bottom bar moved down, less wasted space' },
   { version: 'v1.8.10', date: '2026-12-10', zh: '修报销手风琴格子被挤没/长名截断看不出（CSR 餐饮格）：折叠格改短标签，格子保证全部可见', en: 'Fixed accordion cells being squeezed/truncated (CSR dining cell): short collapsed labels, all cells stay visible' },
   { version: 'v1.8.9', date: '2026-12-10', zh: '核实 CSR：The Edit 两条 $250 正确（共 $500/年、不能合并）；修半年项未来周期提前计入总额；未展开格去掉箭头；展开卡描述挪到第二行', en: 'Verified CSR The Edit (two $250, cannot combine); fixed future half-year credits counting early; no chevron on collapsed cells; description on second line' },
   { version: 'v1.8.8', date: '2026-12-10', zh: '更新记录弹窗顶部不再被遮；补齐 v1.5.3 之前的全部版本记录', en: 'Changelog modal top no longer clipped; full version history backfilled' },
