@@ -55,7 +55,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'welcome.li3': { zh: '或在「持卡」手动添加', en: 'Or add manually in Cards' },
   'welcome.note': { zh: '数据仅存本浏览器', en: 'Data stays in this browser' },
   'app.footer': { zh: '以银行官网为准 · 转分不可逆', en: 'Issuer terms govern · Transfers irreversible' },
-  'app.version': { zh: 'v1.7.1', en: 'v1.7.1' },
+  'app.version': { zh: 'v1.7.2', en: 'v1.7.2' },
 
   // ---- 通用 ----
   'common.unknownDate': { zh: '待确认', en: 'To confirm' },
@@ -238,6 +238,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'earn.showAll': { zh: '全部', en: 'All' },
   'earn.showMine': { zh: '我的', en: 'Mine' },
   'earn.myBest': { zh: '📌 最佳', en: '📌 Best' },
+  'earn.bestLabel': { zh: '最佳', en: 'Best' },
   'earn.marketBest': { zh: '★ 市场', en: '★ Market' },
   'earn.marketN': { zh: '市场 #{n}', en: 'Market #{n}' },
   'earn.gapHigher': { zh: '+{gap}pp', en: '+{gap}pp' },

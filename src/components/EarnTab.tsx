@@ -195,6 +195,9 @@ function CategorySection({
 
       <Expand open={open}>
       <div className="earn-rows">
+        {primary ? (
+          <RateRow rate={primary} rankBadge={<span className="rank-badge rank-first">{t('earn.bestLabel')}</span>} />
+        ) : null}
         {restMine.map((r) => <RateRow key={`${r.category}-${r.cardName}-${r.rank}`} rate={r} />)}
       </div>
 
