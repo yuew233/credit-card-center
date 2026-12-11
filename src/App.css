@@ -1601,3 +1601,43 @@ button svg { transition: transform 0.18s var(--spring); }
     box-shadow 0.25s ease, transform 0.15s var(--spring);
 }
 .bottom-nav-item span { transition: max-width 0.32s var(--spring), opacity 0.2s ease, margin 0.32s var(--spring); }
+
+/* v1.8.23 按钮透玻璃：主按钮/标记已用不再实色，半透明底+backdrop blur+高光描边 */
+.btn-primary, .mark-btn:not(.is-used) {
+  background: linear-gradient(180deg, rgba(52, 71, 110, 0.78) 0%, rgba(29, 43, 74, 0.72) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(29, 43, 74, 0.20), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.12);
+}
+.mark-btn.is-used {
+  background: linear-gradient(180deg, rgba(225, 239, 230, 0.72), rgba(201, 230, 213, 0.62));
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.chip.active, .seg button.active, .lang-toggle button.active {
+  background: linear-gradient(180deg, rgba(255, 253, 242, 0.72) 0%, rgba(253, 243, 215, 0.66) 55%, rgba(251, 231, 161, 0.62) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+}
+:root[data-theme="dark"] .btn-primary, :root[data-theme="dark"] .mark-btn:not(.is-used) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(243, 241, 236, 0.74) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #171b24;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+:root[data-theme="dark"] .chip.active, :root[data-theme="dark"] .seg button.active,
+:root[data-theme="dark"] .lang-toggle button.active {
+  background: linear-gradient(180deg, rgba(255,255,255,0.82), rgba(243,241,236,0.74));
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .btn-primary, .mark-btn:not(.is-used) { background: var(--navy); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-theme="dark"] .btn-primary, :root[data-theme="dark"] .mark-btn:not(.is-used) { background: #f3f1ec; }
+}
