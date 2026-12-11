@@ -1280,3 +1280,16 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 /* ---- v1.8.5 报销：卡内只有一个报销项时默认展开、不做手风琴 ---- */
 .h-single { padding: 2px 12px 14px; }
 .h-single .benefit-card { padding: 12px; }
+
+/* ---- v1.8.6 报销手风琴展开去掉外层 wrapper：展开格无框无底，详情卡本身就是那一格 ---- */
+.h-card.open {
+  background: none; border: none; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  overflow: visible;
+}
+.h-card.open .h-card-body { padding: 0; flex: 1; }
+.h-card.open .h-card-body .benefit-card { flex: 1; }
+.h-collapse-btn { font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-transparency: reduce) {
+  .h-card.open { background: none; }
+}

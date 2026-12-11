@@ -56,11 +56,13 @@ function BenefitCard({
   bank,
   store,
   index = 0,
+  onCollapse,
 }: {
   view: BenefitView;
   bank: string;
   store: Store;
   index?: number;
+  onCollapse?: () => void;
 }) {
   const { benefit: b } = view;
   const pct = b.amount > 0 ? Math.round(((b.amount - view.remaining) / b.amount) * 100) : 0;
@@ -97,6 +99,11 @@ function BenefitCard({
           <button type="button" className="icon-btn" title={t('reimburse.ignore')} onClick={() => store.setIgnored(b.cardId, b.name, true)}>
             <IconEyeOff size={18} />
           </button>
+          {onCollapse && (
+            <button type="button" className="icon-btn h-collapse-btn" aria-label={t('common.collapse')} onClick={onCollapse}>
+              ▴
+            </button>
+          )}
         </div>
       </div>
 
@@ -143,11 +150,13 @@ function DoorDashCard({
   bank,
   store,
   index = 0,
+  onCollapse,
 }: {
   views: BenefitView[];
   bank: string;
   store: Store;
   index?: number;
+  onCollapse?: () => void;
 }) {
   const [popping, setPopping] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
@@ -190,6 +199,11 @@ function DoorDashCard({
               <IconEyeOff size={18} />
             </button>
           ))}
+          {onCollapse && (
+            <button type="button" className="icon-btn h-collapse-btn" aria-label={t('common.collapse')} onClick={onCollapse}>
+              ▴
+            </button>
+          )}
         </div>
       </div>
       <div className="benefit-remaining">
@@ -426,24 +440,26 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
                     const open = openId === item.key;
                     return (
                       <div key={item.key} className={`h-card ${open ? 'open' : ''}`}>
-                        <button
-                          type="button"
-                          className="h-card-head"
-                          aria-expanded={open}
-                          onClick={() => toggleItem(cg.cardId, item.key)}
-                        >
-                          <span className="h-card-name">{item.name}</span>
-                          <span className="h-card-amount">{item.amountLabel}</span>
-                          <span className="h-card-chevron" aria-hidden="true">▾</span>
-                        </button>
-                        {open && (
+                        {open ? (
+                          // v1.8.6：展开后去掉外层 wrapper，只显示详情卡本身（收起箭头在详情卡内）
                           <div className="h-card-body">
                             {item.doordash ? (
-                              <DoorDashCard views={item.doordash} bank={cg.bank} store={store} index={gi} />
+                              <DoorDashCard views={item.doordash} bank={cg.bank} store={store} index={gi} onCollapse={() => toggleItem(cg.cardId, item.key)} />
                             ) : item.view ? (
-                              <BenefitCard view={item.view} bank={cg.bank} store={store} index={gi} />
+                              <BenefitCard view={item.view} bank={cg.bank} store={store} index={gi} onCollapse={() => toggleItem(cg.cardId, item.key)} />
                             ) : null}
                           </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="h-card-head"
+                            aria-expanded={open}
+                            onClick={() => toggleItem(cg.cardId, item.key)}
+                          >
+                            <span className="h-card-name">{item.name}</span>
+                            <span className="h-card-amount">{item.amountLabel}</span>
+                            <span className="h-card-chevron" aria-hidden="true">▾</span>
+                          </button>
                         )}
                       </div>
                     );

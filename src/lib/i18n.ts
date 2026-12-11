@@ -55,13 +55,14 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'welcome.li3': { zh: '或在「持卡」手动添加', en: 'Or add manually in Cards' },
   'welcome.note': { zh: '数据仅存本浏览器', en: 'Data stays in this browser' },
   'app.footer': { zh: '以银行官网为准 · 转分不可逆', en: 'Issuer terms govern · Transfers irreversible' },
-  'app.version': { zh: 'v1.8.5', en: 'v1.8.5' },
+  'app.version': { zh: 'v1.8.6', en: 'v1.8.6' },
 
   // ---- 通用 ----
   'common.unknownDate': { zh: '待确认', en: 'To confirm' },
   'common.save': { zh: '保存', en: 'Save' },
   'common.cancel': { zh: '取消', en: 'Cancel' },
   'common.close': { zh: '关闭', en: 'Close' },
+  'common.collapse': { zh: '收起', en: 'Collapse' },
   'common.edit': { zh: '编辑', en: 'Edit' },
   'common.delete': { zh: '删除', en: 'Delete' },
   'common.add': { zh: '添加', en: 'Add' },
