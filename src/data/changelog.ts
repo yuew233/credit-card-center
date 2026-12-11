@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.14', date: '2026-12-10', zh: '底栏毛玻璃靠拢 GitHub/Amex 参考：更透的玻璃胶囊、选中项深色内嵌胶囊、细高光描边；右上主题+设置两图标合成一个胶囊底色', en: 'Bottom bar glass closer to GitHub/Amex reference: more translucent capsule, dark inset selected pill, fine highlight edge; theme+settings merged into one capsule' },
   { version: 'v1.8.13', date: '2026-12-10', zh: '点忽略眼睛先弹确认，防手滑误忽略；确认才忽略、取消不忽略', en: 'Tapping the ignore eye now asks for confirmation first, to prevent accidental ignores' },
   { version: 'v1.8.12', date: '2026-12-10', zh: '切回前台自动查更新：主屏幕 PWA 从后台切回也会检测新版并自动刷新，不再停在旧版', en: 'Update check on foreground: home-screen PWA now checks for a new version when brought back to front and refreshes automatically' },
   { version: 'v1.8.11', date: '2026-12-10', zh: '强制更新：新版 SW 激活后自动刷新已打开的页面，主屏幕 PWA 打开即换新；底栏往下挪、减小底部留白', en: 'Force update: new SW reloads open pages on activation so the home-screen PWA updates on open; bottom bar moved down, less wasted space' },

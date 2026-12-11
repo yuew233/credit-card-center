@@ -1336,3 +1336,58 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 .confirm-text { font-size: 12.5px; line-height: 1.55; color: var(--muted); margin: 0 0 16px; }
 .confirm-actions { display: flex; gap: 10px; }
 .confirm-actions .btn { flex: 1; min-height: 44px; }
+
+/* ---- v1.8.14 底栏毛玻璃靠拢 GitHub/Amex 参考 + 右上两图标合并胶囊 ---- */
+/* 右上：主题+设置合成一个玻璃胶囊底色（GitHub 式），按钮本身不再单独成圆 */
+.header-actions {
+  gap: 2px; padding: 4px; border-radius: 999px;
+  background-color: rgba(255, 252, 244, 0.42);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-sm);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  backdrop-filter: blur(24px) saturate(1.7);
+}
+.header-actions .header-circle {
+  width: 36px; height: 36px;
+  background: transparent; background-image: none;
+  border: none; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.header-actions .header-circle:active { transform: scale(0.92); background: rgba(29, 43, 74, 0.08); }
+:root[data-theme="dark"] .header-actions { background-color: rgba(38, 43, 56, 0.52); }
+:root[data-theme="dark"] .header-actions .header-circle:active { background: rgba(255,255,255,0.10); }
+/* 底栏：更透的玻璃胶囊，内容透过隐约可见；细高光描边 */
+.bottom-nav {
+  background-color: rgba(255, 252, 244, 0.34);
+  border: 1px solid rgba(255,255,255,0.72);
+  box-shadow: 0 24px 52px rgba(96,74,40,0.22), 0 4px 16px rgba(96,74,40,0.10),
+    inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(255,255,255,0.28);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  backdrop-filter: blur(28px) saturate(1.8);
+}
+/* 选中项：深色内嵌胶囊（参考图式），带内侧高光 */
+.bottom-nav-item.active {
+  background: linear-gradient(180deg, #33456e 0%, #22335a 55%, #1b2a4c 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.30), inset 0 -1px 0 rgba(0,0,0,0.28),
+    0 8px 20px rgba(29,43,74,0.32);
+}
+/* 深色：半透明深玻璃胶囊 + 更深的内嵌选中胶囊 */
+:root[data-theme="dark"] .bottom-nav {
+  background-color: rgba(34, 39, 52, 0.50);
+  border-color: rgba(255,255,255,0.20);
+  box-shadow: 0 24px 56px rgba(0,0,0,0.55), 0 4px 16px rgba(0,0,0,0.40),
+    inset 0 1px 0 rgba(255,255,255,0.26), inset 0 -1px 0 rgba(255,255,255,0.07);
+}
+:root[data-theme="dark"] .bottom-nav-item.active {
+  background: linear-gradient(180deg, rgba(10,13,20,0.72) 0%, rgba(6,8,13,0.82) 100%);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1px 0 rgba(255,255,255,0.05),
+    0 6px 18px rgba(0,0,0,0.45);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .header-actions { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fffdf6; }
+  :root[data-theme="dark"] .header-actions { background: #1c212c; }
+  .bottom-nav { background: #f7efdd; }
+  :root[data-theme="dark"] .bottom-nav { background: #1c212c; }
+}
