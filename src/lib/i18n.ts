@@ -55,7 +55,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'welcome.li3': { zh: '或在「持卡」手动添加', en: 'Or add manually in Cards' },
   'welcome.note': { zh: '数据仅存本浏览器', en: 'Data stays in this browser' },
   'app.footer': { zh: '以银行官网为准 · 转分不可逆', en: 'Issuer terms govern · Transfers irreversible' },
-  'app.version': { zh: 'v1.8.3', en: 'v1.8.3' },
+  'app.version': { zh: 'v1.8.4', en: 'v1.8.4' },
 
   // ---- 通用 ----
   'common.unknownDate': { zh: '待确认', en: 'To confirm' },
@@ -109,6 +109,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'reimburse.summaryExpiringSub': { zh: '45 天内', en: 'Within 45 days' },
   'reimburse.summaryExpiringNone': { zh: '无', en: 'None' },
   'reimburse.bankSummary': { zh: '{cards} 卡 · {items} 项', en: '{cards} cards · {items} items' },
+  'reimburse.cardSummary': { zh: '{items} 项', en: '{items} items' },
   'reimburse.howto': { zh: '点按标记/撤销 · 眼睛忽略', en: 'Tap to mark/undo · Eye to ignore' },
   'period.anniversary': { zh: '周年', en: 'Anniversary' },
   'period.calendarYear': { zh: '自然年', en: 'Calendar year' },

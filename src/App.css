@@ -1272,3 +1272,7 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 .h-card-amount { font-size: 10.5px; }
 .h-card.open .h-card-head { min-height: 0; padding: 12px 14px 2px; }
 .h-card.open .h-card-name { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+/* ---- v1.8.4 报销按卡分组横向手风琴：展开时标题行只留金额+箭头（详情卡已有福利名） ---- */
+.h-card.open .h-card-name { display: none; }
+.h-card.open .h-card-head { justify-content: flex-end; gap: 8px; }
