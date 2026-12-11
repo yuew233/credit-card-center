@@ -991,3 +991,7 @@ body::after {
 .half-card-info { position: absolute; right: 0; bottom: 0; display: flex; }
 .half-card-summary { padding-right: 24px; }
 .half-card.squeezed .half-card-info { display: none; }
+
+/* v1.7.5：展开后标题区不再拉伸，消除标题与最佳行之间残留空白 */
+.half-card.open .half-card-head-wrap { flex: 0 0 auto; }
+.half-card.open .half-card-head { flex: 0 0 auto; grid-template-rows: auto; min-height: 0; padding-bottom: 4px; }
