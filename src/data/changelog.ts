@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.24', date: '2026-12-11', zh: '右上角主题/设置按钮补上水滴放大镜点击特效：按压鼓起 + 透明玻璃折射高光 + 图标放大（此前被旧缩小规则盖住）', en: 'Header theme/settings buttons get the droplet magnifier press effect: bulge, glass refraction highlight and icon zoom (was overridden by an old shrink rule)' },
   { version: 'v1.8.23', date: '2026-12-11', zh: '按钮增加透明玻璃质感：主按钮/标记已用/选中态底色更透 + backdrop blur + 高光描边，双主题适配', en: 'Buttons get translucent glass: primary/mark/selected states are see-through with backdrop blur and highlight borders, both themes' },
   { version: 'v1.8.22', date: '2026-12-11', zh: '报销手风琴全局同时只开一个（开 Amex 自动关 CSR）；底栏点击优化：水滴指示器改 transform 合成层动画、降低 backdrop blur、展宽动画缩短，更丝滑跟手', en: 'Reimbursement accordion is now globally single-open (opening Amex closes CSR); bottom nav perf: transform-only droplet animation, lighter backdrop blur, snappier expand' },
   { version: 'v1.8.21', date: '2026-12-10', zh: '全 app 卡片点击加刷哪张同款闪光玻璃特效：sheen 高光扫过整张卡（只有放大+闪光，无抖动）', en: 'Glass sheen sweep on every card tap, same as the Earn tab expand effect (scale + sheen, no shake)' },

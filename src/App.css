@@ -1641,3 +1641,32 @@ button svg { transition: transform 0.18s var(--spring); }
   .btn-primary, .mark-btn:not(.is-used) { background: var(--navy); -webkit-backdrop-filter: none; backdrop-filter: none; }
   :root[data-theme="dark"] .btn-primary, :root[data-theme="dark"] .mark-btn:not(.is-used) { background: #f3f1ec; }
 }
+
+/* v1.8.24 右上角主题/设置按钮补水滴放大镜：旧规则 .header-actions .header-circle:active
+   特异性更高，把 v1.8.20 全局鼓起 scale(1.045) 盖成缩小 scale(0.92)，所以一直没特效。
+   这里用更高特异性覆盖：按压鼓起+透明玻璃水滴+折射色散高光+图标放大，双主题 */
+.header-actions .header-circle { transition: transform 0.18s var(--spring), background 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease; }
+.header-actions button.header-circle:active {
+  transform: scale(1.12);
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.75), rgba(255,252,244,0.38) 55%, rgba(253,243,215,0.30));
+  -webkit-backdrop-filter: blur(6px) saturate(1.9);
+  backdrop-filter: blur(6px) saturate(1.9);
+  filter: brightness(1.08) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(160,128,72,0.28),
+    inset 2px 0 4px rgba(255,96,96,0.22), inset -2px 0 4px rgba(84,156,255,0.26),
+    0 10px 24px rgba(120,92,48,0.24);
+}
+.header-actions button.header-circle:active svg { transform: scale(1.22); }
+:root[data-theme="dark"] .header-actions button.header-circle:active {
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.34), rgba(255,255,255,0.14) 55%, rgba(255,255,255,0.08));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.50), inset 0 -1px 0 rgba(255,255,255,0.12),
+    inset 2px 0 4px rgba(255,96,96,0.28), inset -2px 0 4px rgba(84,156,255,0.34),
+    0 10px 26px rgba(0,0,0,0.52);
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-actions button.header-circle:active,
+  .header-actions button.header-circle:active svg { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .header-actions button.header-circle:active { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
