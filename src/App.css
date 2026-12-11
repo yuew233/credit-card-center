@@ -1,4 +1,4 @@
-/* 信用卡中心 v1.7.8 — 玻璃拟态强化（用户：卡片没有玻璃质感）
+/* 信用卡中心 v1.7.9 — 去银行水印，恢复小图标（用户：水印不好看、显廉价）
    按提示词：背景必须有色彩（鲜艳光斑给玻璃透）+ blur(16px) saturate(180%)
    + 面板底 rgba(255,255,255,.16) + 顶部 sheen + 1px 内侧白高光 + 柔和投影。
    此前卡片底 0.66 不透明奶油色且无 backdrop-filter，玻璃无从透起。数据/逻辑零改动。 */
@@ -1001,26 +1001,10 @@ body::after {
 .half-card.open .half-card-head-wrap { flex: 0 0 auto; }
 .half-card.open .half-card-head { flex: 0 0 auto; grid-template-rows: auto; min-height: 0; padding-bottom: 4px; }
 
-/* v1.7.7 银行 logo 背景水印：缩小约 60%、blur 0.6 更清晰、右下完整露出主体 */
-.earn-cat.half-card { position: relative; isolation: isolate; }
-.earn-cat.half-card > .half-card-head-wrap,
-.earn-cat.half-card > .expand-anim { position: relative; z-index: 1; }
-.bank-watermark { position: absolute; z-index: 0; right: -6px; bottom: -4px;
-  width: 95px; max-width: 92%; height: auto; object-fit: contain;
-  opacity: 0.20; filter: blur(0.6px) saturate(1.15); pointer-events: none; user-select: none;
-  transform: rotate(-4deg);
-  -webkit-mask-image: radial-gradient(130% 130% at 70% 76%, #000 62%, transparent 92%);
-  mask-image: radial-gradient(130% 130% at 70% 76%, #000 62%, transparent 92%);
-  transition: opacity 0.55s cubic-bezier(0.32,0.72,0.24,1), width 0.55s cubic-bezier(0.32,0.72,0.24,1); }
-.bank-watermark-text { width: auto; max-width: none; font-size: 28px; font-weight: 800;
-  letter-spacing: -0.03em; white-space: nowrap; line-height: 1; }
-.half-card.open .bank-watermark { width: 130px; opacity: 0.16; }
-.half-card.open .bank-watermark-text { width: auto; font-size: 36px; }
-.half-card.squeezed .bank-watermark { opacity: 0; }
-/* 展开行小图标弱化，与背景水印呼应不抢戏 */
-.earn-row .bank-logo, .earn-row .bank-badge { opacity: 0.62; }
-@media (prefers-reduced-transparency: reduce) { .bank-watermark { display: none; } }
-@media (prefers-reduced-motion: reduce) { .bank-watermark { transition: none; } }
+/* v1.7.9：去掉银行 logo 背景水印（与玻璃质感冲突、显廉价），摘要行恢复小银行图标，
+   质感靠玻璃面板+背景彩色光斑撑。 */
+.earn-cat.half-card { position: relative; }
+.half-card-summary .bank-logo, .half-card-summary .bank-badge { flex: none; }
 
 /* ---- v1.7.8 玻璃材质：所有卡片/容器统一 backdrop blur+saturate、白高光描边 ----
    此前只有 header/nav 有 backdrop-filter，卡片是 0.66 不透明奶油色块，所以没有玻璃感。 */
