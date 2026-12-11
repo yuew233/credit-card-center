@@ -34,6 +34,20 @@ export default function App() {
     setThemeState(th);
     try { localStorage.setItem(THEME_KEY, th); } catch { /* ignore */ }
   };
+  // 全 app 卡片点击闪光：刷哪张展开同款 sheen 扫过整张卡（点击触发，扫完自动移除）
+  useEffect(() => {
+    const SEL = '.hold-row, .earn-cat, .partner-group, .benefit-card, .h-cell, .overview-item, .summary-card';
+    const onClick = (e: MouseEvent) => {
+      const card = (e.target as HTMLElement).closest<HTMLElement>(SEL);
+      if (!card) return;
+      card.classList.remove('card-sheen');
+      void card.offsetWidth; // 重启动画
+      card.classList.add('card-sheen');
+      window.setTimeout(() => card.classList.remove('card-sheen'), 800);
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#10131a' : '#f4ecdb');

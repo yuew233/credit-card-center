@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.21', date: '2026-12-10', zh: '全 app 卡片点击加刷哪张同款闪光玻璃特效：sheen 高光扫过整张卡（只有放大+闪光，无抖动）', en: 'Glass sheen sweep on every card tap, same as the Earn tab expand effect (scale + sheen, no shake)' },
   { version: 'v1.8.20', date: '2026-12-10', zh: '全 app 按钮/图标点击加底栏同款玻璃水波纹放大镜（按压鼓起、折射高光、图标微放大）；卡片点击轻微放大 spring 回弹', en: 'Glass droplet press effect on all buttons/icons; cards gently scale with spring rebound on tap' },
   { version: 'v1.8.19', date: '2026-12-10', zh: '各 tab 选中态统一奶黄色（持卡/转分/刷哪张不再深黑深蓝）；修「+添加卡片」白字看不清；默认筛选项放第一位（刷哪张「我的」挪到最前）', en: 'Selected states unified to cream yellow across tabs; fixed invisible white text on Add Card; default filter first (Mine first on Earn)' },
   { version: 'v1.8.18', date: '2026-12-10', zh: '底栏水滴胶囊可来回拖动：按住滑动、松手吸附最近 tab 并切换；胶囊更透明、折射更强（双主题）', en: 'Draggable droplet nav capsule: press and slide between tabs, release to snap and switch; more transparent with stronger refraction (both themes)' },

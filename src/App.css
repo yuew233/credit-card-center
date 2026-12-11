@@ -1567,3 +1567,19 @@ button svg { transition: transform 0.18s var(--spring); }
     transform: none;
   }
 }
+
+/* v1.8.21 全 app 卡片点击闪光玻璃：刷哪张展开同款 sheen 扫过整张卡（只有放大+闪光，无抖动） */
+.hold-row, .earn-cat, .partner-group, .benefit-card, .h-cell, .overview-item, .summary-card {
+  position: relative; overflow: hidden;
+}
+.hold-row::after, .earn-cat::after, .partner-group::after, .benefit-card::after,
+.h-cell::after, .overview-item::after, .summary-card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
+  transform: translateX(-100%); opacity: 0;
+}
+.card-sheen::after { opacity: 1; animation: expand-sheen 0.7s ease-out forwards; }
+:root[data-theme="dark"] .card-sheen::after {
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.22) 50%, transparent 70%);
+}
+@media (prefers-reduced-motion: reduce) { .card-sheen::after { animation: none; opacity: 0; } }
