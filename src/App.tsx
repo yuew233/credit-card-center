@@ -41,6 +41,12 @@ export default function App() {
   const fileRef = useRef<HTMLInputElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const indRef = useRef<HTMLSpanElement>(null);
+  // 水滴胶囊拖动：按住底栏来回滑动，松手吸附最近 tab（iOS 液态玻璃式）
+  const [dragging, setDragging] = useState(false);
+  const [dragOver, setDragOver] = useState<Tab | null>(null);
+  const dragRef = useRef<{ startX: number; moved: boolean; width: number } | null>(null);
+  const suppressClickRef = useRef(false);
+  const indPosRef = useRef<{ left: number; width: number } | null>(null);
   // 液态玻璃指示器：rAF 追踪选中按钮的实时位置/宽度（flex 展宽动画中），
   // 移动越快胶囊拉伸越长、纵向微鼓，停下回弹——Amex 式 morph，而非跳变。
   useEffect(() => {
@@ -50,20 +56,72 @@ export default function App() {
     if (!btn) { ind.style.opacity = '0'; return; }
     ind.style.opacity = '1';
     let raf = 0; const t0 = performance.now();
-    let prevX = btn.offsetLeft;
+    // 从胶囊当前位置（拖动松手处/上个 tab）平滑滑向目标，而非跳变
+    if (!indPosRef.current) indPosRef.current = { left: btn.offsetLeft, width: btn.offsetWidth };
+    let prevX = indPosRef.current.left;
     const tick = (now: number) => {
-      const x = btn.offsetLeft; const w = btn.offsetWidth;
-      const speed = Math.abs(x - prevX); prevX = x;
+      const pos = indPosRef.current!;
+      pos.left += (btn.offsetLeft - pos.left) * 0.24;
+      pos.width += (btn.offsetWidth - pos.width) * 0.24;
+      const speed = Math.abs(pos.left - prevX); prevX = pos.left;
       const stretch = Math.min(speed * 2.2, 26);
-      ind.style.left = `${x - stretch / 2}px`;
-      ind.style.width = `${w + stretch}px`;
+      ind.style.left = `${pos.left - stretch / 2}px`;
+      ind.style.width = `${pos.width + stretch}px`;
       ind.style.transform = `scaleY(${1 + Math.min(speed * 0.012, 0.14)})`;
       if (now - t0 < 720) raf = requestAnimationFrame(tick);
-      else { ind.style.left = `${btn.offsetLeft}px`; ind.style.width = `${btn.offsetWidth}px`; ind.style.transform = 'scaleY(1)'; }
+      else { pos.left = btn.offsetLeft; pos.width = btn.offsetWidth; ind.style.left = `${pos.left}px`; ind.style.width = `${pos.width}px`; ind.style.transform = 'scaleY(1)'; }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [tab]);
+
+
+  const navButtons = () => Array.from(navRef.current?.querySelectorAll<HTMLElement>('.bottom-nav-item') ?? []);
+  const nearestTab = (navX: number): Tab => {
+    let best = TABS[0].id; let bestDist = Infinity;
+    navButtons().forEach((b, i) => {
+      const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - navX);
+      if (d < bestDist) { bestDist = d; best = TABS[i].id; }
+    });
+    return best;
+  };
+  const onNavPointerDown = (e: React.PointerEvent) => {
+    const nav = navRef.current; const ind = indRef.current;
+    if (!nav || !ind) return;
+    nav.setPointerCapture(e.pointerId);
+    const width = indPosRef.current?.width ?? navButtons()[0]?.offsetWidth ?? 72;
+    dragRef.current = { startX: e.clientX, moved: false, width };
+  };
+  const onNavPointerMove = (e: React.PointerEvent) => {
+    const nav = navRef.current; const ind = indRef.current; const drag = dragRef.current;
+    if (!nav || !ind || !drag) return;
+    if (!drag.moved && Math.abs(e.clientX - drag.startX) < 6) return;
+    if (!drag.moved) { drag.moved = true; setDragging(true); }
+    const rect = nav.getBoundingClientRect();
+    const navX = e.clientX - rect.left;
+    const left = Math.max(4, Math.min(navX - drag.width / 2, rect.width - drag.width - 4));
+    const prev = indPosRef.current?.left ?? left;
+    const speed = Math.abs(left - prev);
+    const stretch = Math.min(speed * 1.6, 30);
+    indPosRef.current = { left, width: drag.width };
+    ind.style.opacity = '1';
+    ind.style.left = `${left - stretch / 2}px`;
+    ind.style.width = `${drag.width + stretch}px`;
+    ind.style.transform = `scaleY(${1.10 + Math.min(speed * 0.008, 0.10)})`;
+    setDragOver(nearestTab(navX));
+  };
+  const onNavPointerEnd = (e: React.PointerEvent) => {
+    const nav = navRef.current; const drag = dragRef.current;
+    dragRef.current = null;
+    if (!nav || !drag) return;
+    if (drag.moved) {
+      suppressClickRef.current = true;
+      const rect = nav.getBoundingClientRect();
+      setTab(nearestTab(e.clientX - rect.left));
+    }
+    setDragging(false);
+    setDragOver(null);
+  };
 
   const setLang = (l: Lang) => {
     setLangModule(l);
@@ -185,13 +243,23 @@ export default function App() {
 
         <footer className="app-footer">{t('app.footer')}</footer>
 
-        <nav className="bottom-nav" ref={navRef}>
+        <nav
+          className={`bottom-nav ${dragging ? 'dragging' : ''}`}
+          ref={navRef}
+          onPointerDown={onNavPointerDown}
+          onPointerMove={onNavPointerMove}
+          onPointerUp={onNavPointerEnd}
+          onPointerCancel={onNavPointerEnd}
+          onClickCapture={(e) => {
+            if (suppressClickRef.current) { suppressClickRef.current = false; e.preventDefault(); e.stopPropagation(); }
+          }}
+        >
           <span className="nav-indicator" ref={indRef} aria-hidden="true" />
           {TABS.map((tb) => (
             <button
               key={tb.id}
               type="button"
-              className={`bottom-nav-item ${tab === tb.id ? 'active' : ''}`}
+              className={`bottom-nav-item ${tab === tb.id ? 'active' : ''} ${dragOver === tb.id ? 'drag-over' : ''}`}
               onClick={() => setTab(tb.id)}
             >
               <tb.Icon size={20} />

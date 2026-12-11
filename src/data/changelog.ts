@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.18', date: '2026-12-10', zh: '底栏水滴胶囊可来回拖动：按住滑动、松手吸附最近 tab 并切换；胶囊更透明、折射更强（双主题）', en: 'Draggable droplet nav capsule: press and slide between tabs, release to snap and switch; more transparent with stronger refraction (both themes)' },
   { version: 'v1.8.17', date: '2026-12-10', zh: '底栏胶囊水滴放大镜特效（双主题）：边缘折射+色散、选中图标透过胶囊放大、按压鼓起（GitHub 参考）', en: 'Droplet magnifier nav capsule (both themes): edge refraction with chromatic fringing, active icon magnified through the capsule, press bulge (GitHub reference)' },
   { version: 'v1.8.16', date: '2026-12-10', zh: '底栏选中液态胶囊浅色主题改浅奶油玻璃+深色图标文字，与白天主题 match；深色胶囊只留给深色主题', en: 'Light theme nav capsule is now pale cream glass with dark icon/text to match the daytime theme; the dark capsule is dark-theme only' },
   { version: 'v1.8.15', date: '2026-12-10', zh: '底栏选中胶囊液态玻璃 morph：切 tab 时胶囊拉伸滑动+回弹、边缘折射高光（Amex 参考）', en: 'Liquid-glass nav indicator: capsule stretches, slides and rebounds on tab switch with edge refraction highlights (Amex reference)' },
