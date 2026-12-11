@@ -3,7 +3,7 @@
 // - 未用 / 已用 / 全部是分段滑块；银行下拉只筛列表，不影响汇总
 // - 只显示最近的周期：固定周期已过的福利自动隐藏，不计入总额，到新周期再回来
 // - 不打「未用」徽章（已在未用筛选下）；临近到期只高亮截至日期
-// - 列表按卡扁平排列，不按银行分组；每张卡名前有银行 logo；卡按年费降序
+// - 列表按银行手风琴分组（v1.8.1）：银行组默认折叠，点开展开该行各卡；组内卡按年费降序
 // - 免房晚（FN）第二年才开始：未开始前显示「第二年起 · 开始日」，不计入总额
 // - DoorDash 同卡多项福利合并为一张卡，两个按钮分别记账
 // - 忽略（眼睛）→ 收进底部「已忽略」区，可恢复
@@ -221,6 +221,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
   const [bankFilter, setBankFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('unused');
   const [showIgnored, setShowIgnored] = useState(false);
+  const [openBanks, setOpenBanks] = useState<Set<string>>(new Set());
   const today = new Date();
 
   // 福利由持卡 + 产品目录派生；本地只提供使用记录和忽略项
@@ -301,6 +302,26 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
     );
   })();
 
+  // v1.8.1 银行手风琴：同行卡归一组，默认折叠；组头汇总该行待报销（现金类可用剩余额度）
+  type BankGroup = { bank: string; cards: CardGroup[]; remaining: number; items: number; expiring: number };
+  const bankGroups: BankGroup[] = (() => {
+    const byBank = new Map<string, BankGroup>();
+    cardGroups.forEach((cg) => {
+      let bg = byBank.get(cg.bank);
+      if (!bg) { bg = { bank: cg.bank, cards: [], remaining: 0, items: 0, expiring: 0 }; byBank.set(cg.bank, bg); }
+      bg.cards.push(cg);
+      const all = [...cg.singles.map((x) => x.view), ...cg.doordash];
+      bg.items += all.length;
+      all.forEach((v) => {
+        if (v.benefit.kind === 'cash' && v.status === 'available' && v.benefit.cycle !== 'per_stay') bg!.remaining += v.remaining;
+        if (isExpiringSoon(v, todayS)) bg!.expiring += 1;
+      });
+    });
+    return [...byBank.values()].sort((a, b) => b.remaining - a.remaining || a.bank.localeCompare(b.bank));
+  })();
+  const toggleBank = (bank: string) =>
+    setOpenBanks((prev) => { const next = new Set(prev); if (next.has(bank)) next.delete(bank); else next.add(bank); return next; });
+
   return (
     <div>
       <div className="hero-summary">
@@ -354,20 +375,46 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
       ) : cardGroups.length === 0 ? (
         <div className="empty">{t('reimburse.noBenefits')}</div>
       ) : (
-        <div className="benefit-list">
-          {cardGroups.map((cg, gi) => (
-            <div key={cg.cardId} className="card-group">
-              <div className="card-group-head">
-                <BankBadge bank={cg.bank} size="xs" /> {cg.cardName}
+        <div className="benefit-list bank-accordion">
+          {bankGroups.map((bg) => {
+            const open = openBanks.has(bg.bank) || bankFilter === bg.bank;
+            return (
+              <div key={bg.bank} className={`bank-group ${open ? 'open' : ''}`}>
+                <button
+                  type="button"
+                  className="bank-group-head"
+                  aria-expanded={open}
+                  onClick={() => toggleBank(bg.bank)}
+                >
+                  <span className="bank-group-title">
+                    <BankBadge bank={bg.bank} />
+                    <span className="bank-group-name">{bg.bank}</span>
+                  </span>
+                  <span className="bank-group-meta">
+                    {bg.expiring > 0 && <span className="bank-group-expiring">{t('reimburse.expiringSoon')} {bg.expiring}</span>}
+                    <span className="bank-group-count">{t('reimburse.bankSummary', { cards: bg.cards.length, items: bg.items })}</span>
+                    <span className="bank-group-total">${bg.remaining.toLocaleString()}</span>
+                    <span className="bank-group-chevron" aria-hidden="true">▾</span>
+                  </span>
+                </button>
+                <div className="bank-group-body">
+                  <div className="bank-group-inner">
+                    {bg.cards.map((cg, gi) => (
+                      <div key={cg.cardId} className="card-group">
+                        <div className="card-group-head">{cg.cardName}</div>
+                        {cg.doordash.length > 0 && (
+                          <DoorDashCard key={`dd-${cg.cardId}`} views={cg.doordash} bank={cg.bank} store={store} index={gi} />
+                        )}
+                        {cg.singles.map(({ view }, si) => (
+                          <BenefitCard key={view.benefit.key} view={view} bank={cg.bank} store={store} index={gi + si} />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-              {cg.doordash.length > 0 && (
-                <DoorDashCard key={`dd-${cg.cardId}`} views={cg.doordash} bank={cg.bank} store={store} index={gi} />
-              )}
-              {cg.singles.map(({ view }, si) => (
-                <BenefitCard key={view.benefit.key} view={view} bank={cg.bank} store={store} index={gi + si} />
-              ))}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
