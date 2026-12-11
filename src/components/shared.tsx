@@ -78,6 +78,20 @@ export function BankBadge({ bank, size = 'sm' }: { bank: string; size?: 'sm' | '
   );
 }
 
+/** 银行 logo 背景水印（v1.7.6）：放大作卡片背景，透过毛玻璃隐约可辨、不突兀。无 logo 的银行用大字名。 */
+export function BankWatermark({ bank }: { bank: string }) {
+  if (!bank) return null;
+  const logo = BANK_LOGOS[bank];
+  if (logo) {
+    return <img className="bank-watermark" src={logo} alt="" aria-hidden="true" draggable={false} />;
+  }
+  return (
+    <span className="bank-watermark bank-watermark-text" style={{ color: bankColor(bank) }} aria-hidden="true">
+      {bank}
+    </span>
+  );
+}
+
 export function Chip({
   active,
   onClick,

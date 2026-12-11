@@ -15,7 +15,7 @@ import { CURRENCY_VALUES } from '../data/reference';
 import { todayStr } from '../lib/dates';
 import { t } from '../lib/i18n';
 import { CATEGORY_ORDER, categoryDetail, categoryLabel, categoryShortLabel } from '../lib/categories';
-import { BankBadge, Expand, InfoTip } from './shared';
+import { BankBadge, BankWatermark, Expand, InfoTip } from './shared';
 
 const CURRENCY_BY_BANK: Record<string, string> = {
   Chase: 'Chase UR',
@@ -167,13 +167,13 @@ function CategorySection({
 
   return (
     <div className={`earn-cat half-card ${open ? 'open' : ''} ${squeezed ? 'squeezed' : ''} ${solo ? 'solo' : ''}`}>
+      {primary ? <BankWatermark bank={primary.bank} /> : null}
       <div className="half-card-head-wrap">
       <button type="button" className="half-card-head" aria-expanded={open} onClick={onToggle}>
         <span className="earn-cat-name">{label}</span>
         <span className={`expand-arrow half-card-chevron ${open ? 'up' : ''}`}>▾</span>
         {primary && !open ? (
           <span className="half-card-summary">
-            <BankBadge bank={primary.bank} size="xs" />
             <span className="half-card-summary-name">{primary.cardName}</span>
             <span className="earn-rate">{primary.rateText || t('earn.unverifiedRate')}</span>
           </span>
