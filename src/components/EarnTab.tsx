@@ -14,7 +14,7 @@ import { derivedMineEarnRates, marketEarnRates } from '../lib/derived';
 import { CURRENCY_VALUES } from '../data/reference';
 import { todayStr } from '../lib/dates';
 import { t } from '../lib/i18n';
-import { CATEGORY_ORDER, categoryLabel } from '../lib/categories';
+import { CATEGORY_ORDER, categoryDetail, categoryLabel, categoryShortLabel } from '../lib/categories';
 import { BankBadge, Expand, InfoTip } from './shared';
 
 const CURRENCY_BY_BANK: Record<string, string> = {
@@ -107,6 +107,7 @@ function isExpired(r: EarnRate, today: string): boolean {
 }
 
 function CategorySection({
+  catKey,
   label,
   mine,
   market,
@@ -117,6 +118,7 @@ function CategorySection({
   solo,
   onToggle,
 }: {
+  catKey: string;
   label: string;
   mine: EarnRate[];
   market: EarnRate[];
@@ -128,7 +130,6 @@ function CategorySection({
   onToggle: () => void;
 }) {
   const today = todayStr();
-  const [mineOpen, setMineOpen] = useState(false);
   const [marketOpen, setMarketOpen] = useState(false);
 
   const sortedMine = useMemo(() => {
@@ -163,6 +164,7 @@ function CategorySection({
 
   return (
     <div className={`earn-cat half-card ${open ? 'open' : ''} ${squeezed ? 'squeezed' : ''} ${solo ? 'solo' : ''}`}>
+      <div className="half-card-head-wrap">
       <button type="button" className="half-card-head" aria-expanded={open} onClick={onToggle}>
         <span className="earn-cat-name">{label}</span>
         <span className={`expand-arrow half-card-chevron ${open ? 'up' : ''}`}>▾</span>
@@ -174,21 +176,26 @@ function CategorySection({
           </span>
         ) : null}
       </button>
+      {categoryDetail(catKey) || primary?.reason || primary?.note || primary?.validUntil ? (
+        <span className="half-card-info">
+          <InfoTip
+            label={t('common.info')}
+            text={
+              <>
+                {categoryDetail(catKey) ? <p>{label} · {categoryDetail(catKey)}</p> : null}
+                {primary?.reason ? <p>{primary.cardName}：{primary.reason}</p> : null}
+                {primary?.note ? <p>{primary.note}</p> : null}
+                {primary?.quarterly && primary.validUntil ? <p>至 {primary.validUntil}</p> : null}
+              </>
+            }
+          />
+        </span>
+      ) : null}
+      </div>
 
       <Expand open={open}>
       <div className="earn-rows">
-        {primary ? (
-          <RateRow rate={primary} badge={<span className="my-best-badge">{t('earn.myBest')}</span>} highlight="mine" />
-        ) : null}
-        <Expand open={mineOpen}>
-          {restMine.map((r) => <RateRow key={`${r.category}-${r.cardName}-${r.rank}`} rate={r} />)}
-        </Expand>
-        {restMine.length > 0 ? (
-          <button type="button" className="expand-toggle" aria-expanded={mineOpen} onClick={() => setMineOpen(!mineOpen)}>
-            {mineOpen ? t('earn.collapseMine') : t('earn.expandMine', { n: restMine.length })}{' '}
-            <span className={`expand-arrow ${mineOpen ? 'up' : ''}`}>▾</span>
-          </button>
-        ) : null}
+        {restMine.map((r) => <RateRow key={`${r.category}-${r.cardName}-${r.rank}`} rate={r} />)}
       </div>
 
       {showMarket && sortedMarket.length > 0 ? (
@@ -253,7 +260,7 @@ export function EarnTab({ store }: { store: Store }) {
   const categories = useMemo(() => {
     const map = new Map<string, { label: string; mine: EarnRate[]; market: EarnRate[] }>();
     [...mineRates, ...marketRates].forEach((r) => {
-      const entry = map.get(r.category) ?? { label: categoryLabel(r.category, r.categoryLabel), mine: [], market: [] };
+      const entry = map.get(r.category) ?? { label: categoryShortLabel(r.category, categoryLabel(r.category, r.categoryLabel)), mine: [], market: [] };
       if (r.source === 'market') entry.market.push(r);
       else entry.mine.push(r);
       map.set(r.category, entry);
@@ -277,7 +284,7 @@ export function EarnTab({ store }: { store: Store }) {
     );
     if (active.length === 0) return null;
     const latest = active.map((r) => r.validUntil as string).sort().at(-1) ?? '';
-    const cats = [...new Set(active.map((r) => categoryLabel(r.category, r.categoryLabel)))];
+    const cats = [...new Set(active.map((r) => categoryShortLabel(r.category, categoryLabel(r.category, r.categoryLabel))))];
     return { cats, until: latest };
   }, [mineRates, today]);
 
@@ -309,6 +316,7 @@ export function EarnTab({ store }: { store: Store }) {
             squeezed={openKey !== null && openKey !== key && Math.floor(i / 2) === Math.floor(categories.findIndex((c) => c.key === openKey) / 2)}
             solo={i === categories.length - 1 && categories.length % 2 === 1}
             onToggle={() => setOpenKey(openKey === key ? null : key)}
+            catKey={key}
             label={label}
             mine={mine}
             market={market}

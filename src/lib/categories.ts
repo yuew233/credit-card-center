@@ -34,3 +34,36 @@ export const CATEGORY_LABELS: Record<string, string> = {
 export function categoryLabel(key: string, fallback = ''): string {
   return CATEGORY_LABELS[key] ?? fallback;
 }
+
+// v1.7.1：卡片标题只留短名，英文名 / MCC 等细节进 tooltip，压缩态竖排也用短名。
+export const CATEGORY_SHORT_LABELS: Record<string, string> = {
+  costco: 'Costco',
+  grocery: '超市',
+  discount: '折扣店',
+  amazon: 'Amazon',
+  dining: '餐饮',
+  gas: '加油',
+  utilities: '水电',
+  travel: '旅行',
+  online: '网购',
+  pharmacy: '药店',
+  misc: '其他',
+};
+
+export const CATEGORY_DETAILS: Record<string, string> = {
+  costco: 'Costco 店内（批发仓储）',
+  grocery: 'Grocery · MCC 5411',
+  discount: 'Discount Stores · MCC 5310',
+  dining: 'Dining',
+  utilities: 'Utilities',
+  travel: '机票 / 酒店',
+  misc: 'Misc',
+};
+
+export function categoryShortLabel(key: string, fallback = ''): string {
+  return CATEGORY_SHORT_LABELS[key] ?? fallback;
+}
+
+export function categoryDetail(key: string): string | null {
+  return CATEGORY_DETAILS[key] ?? null;
+}

@@ -983,3 +983,10 @@ body::after {
 .half-card.squeezed .half-card-chevron,
 .half-card.squeezed .half-card-summary { display: none; }
 @media (prefers-reduced-motion: reduce) { .half-card { transition: none; } }
+
+/* v1.7.1：标题短名 + ⓘ（英文/MCC/最佳额外信息）；展开删最佳重复行 */
+.half-card-head-wrap { position: relative; flex: 1; display: flex; }
+.half-card-head-wrap .half-card-head { flex: 1; }
+.half-card-info { position: absolute; right: 0; bottom: 0; display: flex; }
+.half-card-summary { padding-right: 24px; }
+.half-card.squeezed .half-card-info { display: none; }
