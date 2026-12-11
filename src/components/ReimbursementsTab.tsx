@@ -247,7 +247,8 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
   const [bankFilter, setBankFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('unused');
   const [showIgnored, setShowIgnored] = useState(false);
-  const [openItems, setOpenItems] = useState<Record<string, string | null>>({});
+  // v1.8.22：全局同时只能打开一个手风琴（跨卡：开 Amex 自动关 CSR）
+  const [openItem, setOpenItem] = useState<{ cardId: string; key: string } | null>(null);
   // v1.8.13：点眼睛先弹确认，防手滑误忽略
   const [pendingIgnore, setPendingIgnore] = useState<{ cardId: string; name: string } | null>(null);
   const askIgnore = (cardId: string, name: string) => setPendingIgnore({ cardId, name });
@@ -368,7 +369,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
     };
   });
   const toggleItem = (cardId: string, key: string) =>
-    setOpenItems((prev) => ({ ...prev, [cardId]: prev[cardId] === key ? null : key }));
+    setOpenItem((prev) => (prev?.cardId === cardId && prev.key === key ? null : { cardId, key }));
 
   return (
     <div>
@@ -425,7 +426,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
       ) : (
         <div className="benefit-list bank-accordion">
           {accGroups.map((cg) => {
-            const openId = openItems[cg.cardId] ?? null;
+            const openId = openItem?.cardId === cg.cardId ? openItem.key : null;
             return (
               <div key={cg.cardId} className="bank-group">
                 <div className="bank-group-head">

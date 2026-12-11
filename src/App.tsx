@@ -61,40 +61,52 @@ export default function App() {
   const dragRef = useRef<{ startX: number; moved: boolean; width: number } | null>(null);
   const suppressClickRef = useRef(false);
   const indPosRef = useRef<{ left: number; width: number } | null>(null);
-  // 液态玻璃指示器：rAF 追踪选中按钮的实时位置/宽度（flex 展宽动画中），
-  // 移动越快胶囊拉伸越长、纵向微鼓，停下回弹——Amex 式 morph，而非跳变。
+  // v1.8.22 性能：指示器只写 transform（translateX+scaleX，基准宽 100px），
+  // 不再每帧改 left/width 触发重排；目标位置按 flex 比例解析计算，不读 offset 布局。
+  const IND_BASE = 100;
+  const applyInd = (left: number, width: number, scaleY: number, stretch = 0) => {
+    const ind = indRef.current; if (!ind) return;
+    ind.style.transform = `translateX(${left - stretch / 2}px) scaleX(${(width + stretch) / IND_BASE}) scaleY(${scaleY})`;
+  };
+  const tabGeometry = (idx: number) => {
+    const nav = navRef.current; if (!nav) return null;
+    const inner = nav.clientWidth - 12 - 2 * (TABS.length - 1); // padding 6*2 + gap 2
+    const unit = inner / (TABS.length - 1 + 1.9); // active flex-grow 1.9，其余 1
+    const width = unit * 1.9;
+    const left = 6 + idx * (unit + 2) + (idx > 0 ? 0 : 0);
+    // idx 之前若含 active 需另算；此处 idx 即 active，前面都是 grow=1
+    return { left, width };
+  };
   useEffect(() => {
     const nav = navRef.current; const ind = indRef.current;
     if (!nav || !ind) return;
-    const btn = nav.querySelector<HTMLElement>('.bottom-nav-item.active');
-    if (!btn) { ind.style.opacity = '0'; return; }
+    const idx = TABS.findIndex((x) => x.id === tab);
+    if (idx < 0) { ind.style.opacity = '0'; return; }
+    const target = tabGeometry(idx); if (!target) return;
     ind.style.opacity = '1';
+    if (!indPosRef.current) indPosRef.current = { ...target };
     let raf = 0; const t0 = performance.now();
-    // 从胶囊当前位置（拖动松手处/上个 tab）平滑滑向目标，而非跳变
-    if (!indPosRef.current) indPosRef.current = { left: btn.offsetLeft, width: btn.offsetWidth };
     let prevX = indPosRef.current.left;
     const tick = (now: number) => {
       const pos = indPosRef.current!;
-      pos.left += (btn.offsetLeft - pos.left) * 0.24;
-      pos.width += (btn.offsetWidth - pos.width) * 0.24;
+      pos.left += (target.left - pos.left) * 0.28;
+      pos.width += (target.width - pos.width) * 0.28;
       const speed = Math.abs(pos.left - prevX); prevX = pos.left;
       const stretch = Math.min(speed * 2.2, 26);
-      ind.style.left = `${pos.left - stretch / 2}px`;
-      ind.style.width = `${pos.width + stretch}px`;
-      ind.style.transform = `scaleY(${1 + Math.min(speed * 0.012, 0.14)})`;
-      if (now - t0 < 720) raf = requestAnimationFrame(tick);
-      else { pos.left = btn.offsetLeft; pos.width = btn.offsetWidth; ind.style.left = `${pos.left}px`; ind.style.width = `${pos.width}px`; ind.style.transform = 'scaleY(1)'; }
+      applyInd(pos.left, pos.width, 1 + Math.min(speed * 0.012, 0.14), stretch);
+      if (now - t0 < 480 && (Math.abs(target.left - pos.left) > 0.4 || speed > 0.2)) raf = requestAnimationFrame(tick);
+      else { pos.left = target.left; pos.width = target.width; applyInd(pos.left, pos.width, 1); }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
-
-  const navButtons = () => Array.from(navRef.current?.querySelectorAll<HTMLElement>('.bottom-nav-item') ?? []);
+  const navCentersRef = useRef<number[]>([]);
   const nearestTab = (navX: number): Tab => {
     let best = TABS[0].id; let bestDist = Infinity;
-    navButtons().forEach((b, i) => {
-      const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - navX);
+    navCentersRef.current.forEach((c, i) => {
+      const d = Math.abs(c - navX);
       if (d < bestDist) { bestDist = d; best = TABS[i].id; }
     });
     return best;
@@ -103,7 +115,16 @@ export default function App() {
     const nav = navRef.current; const ind = indRef.current;
     if (!nav || !ind) return;
     nav.setPointerCapture(e.pointerId);
-    const width = indPosRef.current?.width ?? navButtons()[0]?.offsetWidth ?? 72;
+    // 一次性缓存各 tab 中心（按最终 flex 几何），拖动中不再读布局
+    const inner = nav.clientWidth - 12 - 2 * (TABS.length - 1);
+    const unit = inner / (TABS.length - 1 + 1.9);
+    const activeIdx = Math.max(0, TABS.findIndex((x) => x.id === tab));
+    let x = 6;
+    navCentersRef.current = TABS.map((_, i) => {
+      const w = unit * (i === activeIdx ? 1.9 : 1);
+      const c = x + w / 2; x += w + 2; return c;
+    });
+    const width = indPosRef.current?.width ?? unit * 1.9;
     dragRef.current = { startX: e.clientX, moved: false, width };
   };
   const onNavPointerMove = (e: React.PointerEvent) => {
@@ -119,10 +140,9 @@ export default function App() {
     const stretch = Math.min(speed * 1.6, 30);
     indPosRef.current = { left, width: drag.width };
     ind.style.opacity = '1';
-    ind.style.left = `${left - stretch / 2}px`;
-    ind.style.width = `${drag.width + stretch}px`;
-    ind.style.transform = `scaleY(${1.10 + Math.min(speed * 0.008, 0.10)})`;
-    setDragOver(nearestTab(navX));
+    applyInd(left, drag.width, 1.10 + Math.min(speed * 0.008, 0.10), stretch);
+    const near = nearestTab(navX);
+    setDragOver((cur) => (cur === near ? cur : near)); // 不变不重渲染
   };
   const onNavPointerEnd = (e: React.PointerEvent) => {
     const nav = navRef.current; const drag = dragRef.current;

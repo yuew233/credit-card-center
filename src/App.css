@@ -1583,3 +1583,21 @@ button svg { transition: transform 0.18s var(--spring); }
   background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.22) 50%, transparent 70%);
 }
 @media (prefers-reduced-motion: reduce) { .card-sheen::after { animation: none; opacity: 0; } }
+
+/* v1.8.22 底栏性能：指示器 transform-only 合成层动画（基准宽 100px，scaleX 拉伸），
+   不再逐帧改 left/width 重排；底栏 backdrop blur 28→18 降合成开销；
+   flex 展宽/标签动画 0.45→0.32s 更跟手 */
+.nav-indicator {
+  left: 0; width: 100px; transform-origin: 0 50%;
+  will-change: transform; contain: layout style paint;
+}
+.bottom-nav {
+  -webkit-backdrop-filter: blur(18px) saturate(1.55);
+  backdrop-filter: blur(18px) saturate(1.55);
+  will-change: transform;
+}
+.bottom-nav-item {
+  transition: flex-grow 0.32s var(--spring), background 0.25s ease, color 0.18s ease,
+    box-shadow 0.25s ease, transform 0.15s var(--spring);
+}
+.bottom-nav-item span { transition: max-width 0.32s var(--spring), opacity 0.2s ease, margin 0.32s var(--spring); }
