@@ -1204,3 +1204,62 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 @media (prefers-reduced-transparency: reduce) {
   .bank-group { background-color: var(--card); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* ---- v1.8.2 报销：横向手风琴（每行卡横向一格，点开横向展开、其他挤窄） ---- */
+.bank-group-head { cursor: default; min-height: 52px; padding-bottom: 6px; }
+.h-accordion { display: flex; gap: 6px; align-items: stretch; padding: 2px 12px 14px; }
+.h-card {
+  flex: 1 1 0; min-width: 30px; overflow: hidden;
+  display: flex; flex-direction: column;
+  background-color: var(--glass-bg);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow-sm);
+  -webkit-backdrop-filter: blur(22px) saturate(1.55);
+  backdrop-filter: blur(22px) saturate(1.55);
+  transition: flex-grow 0.55s var(--spring);
+}
+.h-accordion.has-open .h-card { flex-grow: 0.35; }
+.h-accordion.has-open .h-card.open { flex-grow: 20; min-width: 0; }
+.h-card-head {
+  width: 100%; flex: 1; min-height: 176px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: none; border: none; cursor: pointer; color: var(--text);
+  font: inherit; padding: 14px 4px; -webkit-tap-highlight-color: transparent;
+}
+.h-card-head:active { opacity: 0.65; }
+.h-card-name {
+  writing-mode: vertical-rl; letter-spacing: 0.08em;
+  font-size: 12px; font-weight: 700; color: var(--muted);
+  max-height: 150px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.h-card-amount { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; writing-mode: vertical-rl; }
+.h-card-chevron { font-size: 11px; color: var(--muted); transition: transform 0.45s var(--spring); }
+.h-card.open .h-card-head {
+  flex: 0 0 auto; min-height: 0; flex-direction: row; justify-content: space-between;
+  padding: 14px 16px 4px; text-align: left;
+}
+.h-card.open .h-card-name { writing-mode: horizontal-tb; max-height: none; font-size: 13px; color: var(--text); letter-spacing: -0.01em; }
+.h-card.open .h-card-amount { writing-mode: horizontal-tb; font-size: 13px; margin-left: auto; }
+.h-card.open .h-card-chevron { transform: rotate(180deg); }
+.h-card-body { display: flex; flex-direction: column; gap: 10px; padding: 8px 10px 12px; animation: h-card-in 0.45s var(--spring) both; }
+@keyframes h-card-in { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+.h-card-body .benefit-card { padding: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .h-card, .h-card-chevron { transition: none; }
+  .h-card-body { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .h-card { background-color: var(--card); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---- v1.8.2 设置：更新记录 modal ---- */
+.changelog-modal { max-height: 86vh; }
+.changelog-list { display: flex; flex-direction: column; }
+.changelog-entry { padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+.changelog-entry:last-child { border-bottom: none; }
+.changelog-meta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 3px; }
+.changelog-version { font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; }
+.changelog-date { font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.changelog-text { font-size: 12px; line-height: 1.55; color: var(--muted); margin: 0; }
