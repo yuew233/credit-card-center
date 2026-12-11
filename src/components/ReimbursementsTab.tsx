@@ -46,6 +46,15 @@ function togglePeriodMark(view: BenefitView, store: Store) {
   }
 }
 
+// v1.8.10：折叠格短标签——长名竖排会被截断到看不出是哪项（如 CSR 8 格时餐饮格），
+// 去掉周期括号、Edit 两笔用 ①② 区分，展开后详情卡仍显示全名
+function shortCellName(name: string): string {
+  return name
+    .replace('The Edit 酒店报销（第 1 笔）', 'Edit 酒店①')
+    .replace('The Edit 酒店报销（第 2 笔）', 'Edit 酒店②')
+    .replace(/（上半年）|（下半年）|（一次性）/g, '');
+}
+
 function fmtAmount(b: DerivedBenefit, n: number): string {
   if (b.unit === '积分') return `${n.toLocaleString()} 积分`;
   return `$${n.toLocaleString()}`;
@@ -334,7 +343,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
     cg.singles.forEach(({ view }) => {
       items.push({
         key: view.benefit.key,
-        name: view.benefit.name,
+        name: shortCellName(view.benefit.name),
         amountLabel: view.status === 'not_started' ? '—' : fmtAmount(view.benefit, view.remaining),
         view,
       });

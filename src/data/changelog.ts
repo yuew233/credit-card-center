@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.10', date: '2026-12-10', zh: '修报销手风琴格子被挤没/长名截断看不出（CSR 餐饮格）：折叠格改短标签，格子保证全部可见', en: 'Fixed accordion cells being squeezed/truncated (CSR dining cell): short collapsed labels, all cells stay visible' },
   { version: 'v1.8.9', date: '2026-12-10', zh: '核实 CSR：The Edit 两条 $250 正确（共 $500/年、不能合并）；修半年项未来周期提前计入总额；未展开格去掉箭头；展开卡描述挪到第二行', en: 'Verified CSR The Edit (two $250, cannot combine); fixed future half-year credits counting early; no chevron on collapsed cells; description on second line' },
   { version: 'v1.8.8', date: '2026-12-10', zh: '更新记录弹窗顶部不再被遮；补齐 v1.5.3 之前的全部版本记录', en: 'Changelog modal top no longer clipped; full version history backfilled' },
   { version: 'v1.8.7', date: '2026-12-10', zh: '报销详情卡去掉收起箭头（点卡片收回）；眼睛/ⓘ 图标统一大小一行排完；已报销按钮永远沉底', en: 'No collapse arrow (tap card to close); unified small icons on one line; mark-used button pinned to bottom' },

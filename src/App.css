@@ -1322,3 +1322,11 @@ body, .welcome, .benefit-card, .summary-card, .hero-summary, .hold-row, .add-car
 /* ---- v1.8.9 报销：未展开格去掉箭头；展开卡描述挪第二行填满空间 ---- */
 .benefit-desc { color: var(--muted); font-size: 11px; line-height: 1.55; margin-top: 8px; }
 .benefit-card .benefit-remaining { margin-top: 12px; }
+
+/* ---- v1.8.10 报销手风琴：格子再多也不许被挤出/截没（CSR 8 格含餐饮） ---- */
+.h-accordion { flex-wrap: nowrap; width: 100%; box-sizing: border-box; }
+.h-card { min-width: 0; flex-shrink: 1; }
+.h-accordion.has-open .h-card { min-width: 18px; }
+.h-accordion.has-open .h-card.open { min-width: 0; }
+.h-card-head { min-width: 0; overflow: hidden; }
+.h-card-name { max-height: none; }
