@@ -1,6 +1,7 @@
 // 刷哪张 tab：
 // - 按消费类别分组，类别顺序固定（水电在旅行之前）；每类分“我的卡”和“市面上的卡”两段
-// - 我的卡展开最佳 + 最多 2 张次选（共 3 行），其余不显示；市面上的卡只展开市场最佳，其余收进「展开其他 N 张市场卡」
+// - 「我的」：类别卡折叠展开，我的卡展开最佳 + 最多 2 张次选（共 3 行）
+ // - 「全部」：不折叠，每类直接完整显示 top2（我的最佳 + 市场最佳）
 // - 市场最佳行标出与我的最佳的差距（百分点）；点市场卡展开年费/上限说明 + 来源 + 核实日期
 // - 季度轮换行带 Q4 标记；季度轮换类别是应用本体数据，过期后自动降级、不再当首选
 // - 顶部轮换横幅由应用本体数据自动生成，不是写死的逻辑
@@ -133,7 +134,7 @@ function CategorySection({
   onToggle: () => void;
 }) {
   const today = todayStr();
-  const [marketOpen, setMarketOpen] = useState(false);
+  const flat = showMarket; // 全部 tab：top2 直接完整显示，无折叠展开
 
   const sortedMine = useMemo(() => {
     // 季度轮换且已过期的排到最后，不再当首选
@@ -166,12 +167,12 @@ function CategorySection({
   }
 
   return (
-    <div className={`earn-cat half-card ${open ? 'open' : ''} ${squeezed ? 'squeezed' : ''} ${solo ? 'solo' : ''}`}>
+    <div className={`earn-cat half-card ${flat ? 'flat' : ''} ${open && !flat ? 'open' : ''} ${squeezed && !flat ? 'squeezed' : ''} ${solo && !flat ? 'solo' : ''}`}>
       <div className="half-card-head-wrap">
-      <button type="button" className="half-card-head" aria-expanded={open} onClick={onToggle}>
+      <button type="button" className="half-card-head" aria-expanded={flat ? undefined : open} onClick={flat ? undefined : onToggle} disabled={flat}>
         <span className="earn-cat-name">{label}</span>
-        <span className={`expand-arrow half-card-chevron ${open ? 'up' : ''}`}>▾</span>
-        {primary && !open ? (
+        {!flat ? <span className={`expand-arrow half-card-chevron ${open ? 'up' : ''}`}>▾</span> : null}
+        {primary && !open && !flat ? (
           <span className="half-card-summary">
             <BankBadge bank={primary.bank} size="xs" />
             <span className="half-card-summary-name">{primary.cardName}</span>
@@ -179,7 +180,7 @@ function CategorySection({
           </span>
         ) : null}
       </button>
-      {!open && (categoryDetail(catKey) || primary?.reason || primary?.note || primary?.validUntil) ? (
+      {!open && !flat && (categoryDetail(catKey) || primary?.reason || primary?.note || primary?.validUntil) ? (
         <span className="half-card-info">
           <InfoTip
             label={t('common.info')}
@@ -196,7 +197,7 @@ function CategorySection({
       ) : null}
       </div>
 
-      <Expand open={open}>
+      <Expand open={flat || open}>
       <div className="earn-rows">
         {primary ? (
           <RateRow
@@ -212,7 +213,7 @@ function CategorySection({
             }
           />
         ) : null}
-        {restMine.slice(0, 2).map((r) => <RateRow key={`${r.category}-${r.cardName}-${r.rank}`} rate={r} />)}
+        {!flat && restMine.slice(0, 2).map((r) => <RateRow key={`${r.category}-${r.cardName}-${r.rank}`} rate={r} />)}
       </div>
 
       {showMarket && sortedMarket.length > 0 ? (
@@ -234,7 +235,8 @@ function CategorySection({
               }
             />
           ) : null}
-          <Expand open={marketOpen}>
+          {!flat ? (<>
+          <Expand open={false}>
             {restMarket.map((r) => (
               <RateRow
                 key={`m-${r.category}-${r.cardName}-${r.marketRank}`}
@@ -252,12 +254,7 @@ function CategorySection({
               />
             ))}
           </Expand>
-          {restMarket.length > 0 ? (
-            <button type="button" className="expand-toggle" aria-expanded={marketOpen} onClick={() => setMarketOpen(!marketOpen)}>
-              {marketOpen ? t('earn.collapseMarket') : t('earn.expandMarket', { n: restMarket.length })}{' '}
-              <span className={`expand-arrow ${marketOpen ? 'up' : ''}`}>▾</span>
-            </button>
-          ) : null}
+          </>) : null}
         </div>
       ) : null}
       </Expand>
