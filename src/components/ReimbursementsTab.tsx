@@ -60,6 +60,82 @@ function fmtAmount(b: DerivedBenefit, n: number): string {
   return `$${n.toLocaleString()}`;
 }
 
+
+/** v1.8.25 滑动确认（防误触）：滑块拖过 88% 阈值吸附完成，未达松手弹性回弹。
+ *  实时进度填充；拖动中阻止卡片收起的 click；键盘方向键/End 可达。 */
+function SlideConfirm({ label, disabled, onConfirm }: { label: string; disabled?: boolean; onConfirm: () => void }) {
+  const [progress, setProgress] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [done, setDone] = useState(false);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<{ startX: number; startP: number; travel: number } | null>(null);
+  const timer = useRef<number | null>(null);
+  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+
+  const complete = () => {
+    if (done || disabled) return;
+    setDone(true);
+    setProgress(1);
+    timer.current = window.setTimeout(onConfirm, prefersReducedMotion() ? 0 : 230);
+  };
+  const onDown = (e: React.PointerEvent) => {
+    if (done || disabled) return;
+    e.stopPropagation();
+    const track = trackRef.current;
+    if (!track) return;
+    const travel = Math.max(1, track.clientWidth - 50);
+    dragRef.current = { startX: e.clientX, startP: progress, travel };
+    setDragging(true);
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const d = dragRef.current;
+    if (!d || done) return;
+    const p = Math.min(1, Math.max(0, d.startP + (e.clientX - d.startX) / d.travel));
+    setProgress(p);
+  };
+  const onUp = () => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    setDragging(false);
+    if (progress >= 0.88) complete();
+    else setProgress(0); // 未达阈值：CSS spring 弹性回弹
+  };
+  return (
+    <div
+      ref={trackRef}
+      className={`slide-confirm ${dragging ? 'dragging' : ''} ${done ? 'done' : ''}`}
+      role="slider"
+      tabIndex={disabled ? -1 : 0}
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(progress * 100)}
+      aria-disabled={disabled || undefined}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (done || disabled) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); const p = Math.min(1, progress + 0.25); setProgress(p); if (p >= 0.88) complete(); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); setProgress(Math.max(0, progress - 0.25)); }
+        if (e.key === 'End') { e.preventDefault(); complete(); }
+      }}
+    >
+      <div className="slide-fill" style={{ width: `calc(50px + ${progress} * (100% - 50px))` }} />
+      <span className="slide-label" style={{ opacity: Math.max(0, 1 - progress * 1.6) }}>{label}</span>
+      <div
+        className="slide-knob"
+        style={{ left: `calc(3px + ${progress} * (100% - 50px))` }}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+      >
+        {done ? '✓' : '›'}
+      </div>
+    </div>
+  );
+}
+
 function BenefitCard({
   view,
   bank,
@@ -140,14 +216,13 @@ function BenefitCard({
 
       {view.status !== 'not_started' && (
         <div className="benefit-ops">
-          <button
-            type="button"
-            className={`mark-btn ${view.status === 'used' ? 'is-used' : ''}`}
-            disabled={!!anim}
-            onClick={onMark}
-          >
-            {view.status === 'used' ? t('reimburse.markedUsed') : t('reimburse.markUsed')}
-          </button>
+          {view.status === 'used' ? (
+            <button type="button" className="mark-btn is-used" disabled={!!anim} onClick={onMark}>
+              {t('reimburse.markedUsed')}
+            </button>
+          ) : (
+            <SlideConfirm label={t('reimburse.slideMarkUsed')} disabled={!!anim} onConfirm={onMark} />
+          )}
         </div>
       )}
     </div>
@@ -226,18 +301,26 @@ function DoorDashCard({
         <span className="progress-dot" style={{ left: `${pct}%` }} />
       </div>
       <div className="doordash-btns">
-        {views.map((v) => (
-          <button
-            key={v.benefit.key}
-            type="button"
-            className={`mark-btn doordash-btn ${v.status === 'used' ? 'is-used' : ''} ${popping === v.benefit.key ? 'btn-pop' : ''}`}
-            disabled={v.status === 'not_started' || !!popping}
-            onClick={() => onMark(v)}
-          >
-            {v.benefit.subLabel ?? v.benefit.name} ${v.remaining.toLocaleString()}
-            {v.status === 'used' ? t('reimburse.doordashUsed') : ''}
-          </button>
-        ))}
+        {views.map((v) =>
+          v.status === 'used' ? (
+            <button
+              key={v.benefit.key}
+              type="button"
+              className={`mark-btn doordash-btn is-used ${popping === v.benefit.key ? 'btn-pop' : ''}`}
+              disabled={!!popping}
+              onClick={() => onMark(v)}
+            >
+              {v.benefit.subLabel ?? v.benefit.name} ${v.remaining.toLocaleString()}{t('reimburse.doordashUsed')}
+            </button>
+          ) : (
+            <SlideConfirm
+              key={v.benefit.key}
+              label={`${t('reimburse.slidePrefix')} ${v.benefit.subLabel ?? v.benefit.name} $${v.remaining.toLocaleString()}`}
+              disabled={v.status === 'not_started' || !!popping}
+              onConfirm={() => onMark(v)}
+            />
+          ),
+        )}
       </div>
     </div>
   );

@@ -1670,3 +1670,67 @@ button svg { transition: transform 0.18s var(--spring); }
 @media (prefers-reduced-transparency: reduce) {
   .header-actions button.header-circle:active { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* v1.8.25 滑动确认（防误触）：玻璃轨道 + 实时进度填充 + 滑块；
+   未达 88% 阈值松手 spring 弹性回弹，达阈值吸附到终点完成 */
+.slide-confirm {
+  position: relative; width: 100%; height: 50px; border-radius: 999px;
+  overflow: hidden; user-select: none; -webkit-user-select: none;
+  background: linear-gradient(180deg, rgba(52,71,110,0.20), rgba(29,43,74,0.14));
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,0.45);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 2px 8px rgba(29,43,74,0.12), 0 6px 18px rgba(29,43,74,0.12);
+  outline: none;
+}
+.slide-confirm:focus-visible { box-shadow: 0 0 0 3px rgba(201,162,39,0.45), inset 0 1px 0 rgba(255,255,255,0.55); }
+.slide-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(253,243,215,0.92), rgba(251,231,161,0.85));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.85);
+  transition: width 0.5s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.slide-confirm.dragging .slide-fill { transition: none; }
+.slide-confirm.done .slide-fill {
+  background: linear-gradient(180deg, rgba(201,230,213,0.95), rgba(168,216,190,0.9));
+  transition: width 0.22s ease-out;
+}
+.slide-label {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding-left: 44px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--navy); pointer-events: none; white-space: nowrap;
+}
+.slide-knob {
+  position: absolute; top: 3px; width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 700; line-height: 1; color: #fff;
+  background: linear-gradient(180deg, rgba(52,71,110,0.88), rgba(29,43,74,0.82));
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 4px 14px rgba(29,43,74,0.35), inset 0 1px 0 rgba(255,255,255,0.55);
+  cursor: grab; touch-action: pan-y;
+  transition: left 0.5s cubic-bezier(0.34, 1.45, 0.64, 1), transform 0.15s var(--spring);
+}
+.slide-confirm.dragging .slide-knob { transition: transform 0.15s var(--spring); cursor: grabbing; transform: scale(1.08); }
+.slide-confirm.done .slide-knob { transition: left 0.22s ease-out; font-size: 18px; }
+.benefit-ops .slide-confirm { flex: 1; }
+.doordash-btns { flex-direction: column; }
+:root[data-theme="dark"] .slide-confirm {
+  background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.08));
+  border-color: rgba(255,255,255,0.28);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.30), inset 0 2px 8px rgba(0,0,0,0.30), 0 6px 18px rgba(0,0,0,0.35);
+}
+:root[data-theme="dark"] .slide-label { color: #f3f1ec; }
+:root[data-theme="dark"] .slide-fill { background: linear-gradient(180deg, rgba(251,231,161,0.55), rgba(238,205,110,0.45)); }
+:root[data-theme="dark"] .slide-confirm.done .slide-fill { background: linear-gradient(180deg, rgba(168,216,190,0.65), rgba(130,196,160,0.55)); }
+:root[data-theme="dark"] .slide-knob {
+  background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(243,241,236,0.85));
+  color: #171b24; border-color: rgba(255,255,255,0.65);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.95);
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide-fill, .slide-knob, .slide-confirm.done .slide-fill, .slide-confirm.done .slide-knob { transition: none; }
+  .slide-confirm.dragging .slide-knob { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .slide-confirm { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(29,43,74,0.16); }
+}

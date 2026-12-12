@@ -55,7 +55,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'welcome.li3': { zh: '或在「持卡」手动添加', en: 'Or add manually in Cards' },
   'welcome.note': { zh: '数据仅存本浏览器', en: 'Data stays in this browser' },
   'app.footer': { zh: '以银行官网为准 · 转分不可逆', en: 'Issuer terms govern · Transfers irreversible' },
-  'app.version': { zh: 'v1.8.24', en: 'v1.8.24' },
+  'app.version': { zh: 'v1.8.25', en: 'v1.8.25' },
 
   // ---- 通用 ----
   'common.unknownDate': { zh: '待确认', en: 'To confirm' },
@@ -89,6 +89,8 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'reimburse.notStartedNoDate': { zh: '第二年起', en: 'Year 2' },
   'reimburse.usedThisPeriod': { zh: '已用 {amount}', en: 'Used {amount}' },
   'reimburse.markUsed': { zh: '标记已用', en: 'Mark used' },
+  'reimburse.slideMarkUsed': { zh: '滑动标记已用 ››', en: 'Slide to mark used ››' },
+  'reimburse.slidePrefix': { zh: '滑动', en: 'Slide' },
   'reimburse.markedUsed': { zh: '✓ 已用', en: '✓ Used' },
   'reimburse.logAmountPh': { zh: '记一笔金额', en: 'Log an amount' },
   'reimburse.log': { zh: '记录', en: 'Log' },
