@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.27', date: '2026-12-12', zh: '更正：Amex Marriott Brilliant 没有 CLEAR Plus 报销，已移除该项（保留餐饮 $25/月、Global Entry/TSA 每4年）', en: 'Correction: Amex Marriott Brilliant has no CLEAR Plus credit; removed it (dining $25/mo and Global Entry/TSA every 4 years remain)' },
   { version: 'v1.8.26', date: '2026-12-11', zh: '浅色主题滑动确认改浅透玻璃拟态：白透轨道 + 玻璃滑块 + 高光描边，与浅色主题匹配（深色主题不变，奶黄进度填充保留）', en: 'Light-theme slide-to-confirm is now pale translucent glass: white glass track and knob with highlight edges to match the light theme (dark theme unchanged, cream fill kept)' },
   { version: 'v1.8.25', date: '2026-12-11', zh: '报销确认改滑动确认防误触：滑块拖过阈值吸附完成并标记已用，未达阈值松手弹性回弹，实时进度填充（DoorDash 两项同样滑动）', en: 'Slide-to-confirm for marking credits used: drag past the threshold to snap-complete, release early for spring rebound, live progress fill (DoorDash too)' },
   { version: 'v1.8.24', date: '2026-12-11', zh: '右上角主题/设置按钮补上水滴放大镜点击特效：按压鼓起 + 透明玻璃折射高光 + 图标放大（此前被旧缩小规则盖住）', en: 'Header theme/settings buttons get the droplet magnifier press effect: bulge, glass refraction highlight and icon zoom (was overridden by an old shrink rule)' },

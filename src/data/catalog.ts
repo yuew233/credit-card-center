@@ -196,7 +196,6 @@ export const CATALOG: CardProduct[] = [
       { name: '85k FN', amount: 85000, unit: '积分', kind: 'perk', cycle: 'annual', cycleAnchor: 'anniversary', fnFromYear2: true, note: '开卡第二年起、每年续费周年发放，有效期 12 个月。' },
       { name: '餐饮报销', amount: 25, unit: '', kind: 'cash', cycle: 'monthly', cycleAnchor: 'calendar', note: '全球餐厅都算；月末清零不结转。' },
       { name: '房费报销', amount: 100, unit: '', kind: 'cash', cycle: 'per_stay', cycleAnchor: 'calendar', note: 'Ritz/St. Regis · 2+ 晚 · 结账抵扣' },
-      { name: 'CLEAR Plus', amount: 189, unit: '', kind: 'cash', cycle: 'annual', cycleAnchor: 'calendar', note: 'CLEAR Plus 会员费报销。' },
       { ...GE_48_TSA },
     ],
     churn: { type: 'marriott_cross', months: 24, note: '与 Boundless 交叉 24 个月 · 可同时持有 · 本卡一生一次' },
