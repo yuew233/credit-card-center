@@ -13,7 +13,7 @@ import { useMemo, useState } from 'react';
 import type { TransferBonus, TransferRate } from '../types';
 import { CURRENCY_VALUES, TRANSFER_BONUSES, TRANSFER_RATES } from '../data/reference';
 import { daysBetween, todayStr } from '../lib/dates';
-import { t } from '../lib/i18n';
+import { dataEn, t } from '../lib/i18n';
 import { Chip, Expand, InfoTip } from './shared';
 
 type GroupMode = 'partner' | 'bank';
@@ -48,7 +48,7 @@ function RateRow({
     <div className="rate-row">
       <button type="button" className="rate-summary" onClick={() => setOpen(!open)}>
         {/* 银行分组下行首显示目标伙伴（银行已在组头），伙伴分组下显示来源银行 */}
-        <span className="rate-currency">{mode === 'bank' ? rate.partner : rate.currency}</span>
+        <span className="rate-currency">{mode === 'bank' ? dataEn(rate.partner) : rate.currency}</span>
         <span className="rate-ratio">
           {ratioText(rate)}
           {bonusPct !== null ? (
@@ -65,18 +65,18 @@ function RateRow({
         <div className="rate-detail">
           {rate.star && rate.starReason ? (
             <div className="rate-star-reason">
-              ★<InfoTip text={rate.starReason} label={t('common.info')} />
+              ★<InfoTip text={dataEn(rate.starReason)} label={t('common.info')} />
             </div>
           ) : null}
           <div className="rate-detail-grid">
             {bonusPct !== null ? <span>{t('transfers.ratioAfter', { ratio: `${rate.ratioFrom}:${effectiveTo}` })}</span> : null}
             {rate.minTransfer ? <span>{t('transfers.minTransfer', { n: rate.minTransfer.toLocaleString() })}</span> : null}
-            {rate.arrival ? <span>{t('transfers.arrival', { text: rate.arrival })}</span> : null}
+            {rate.arrival ? <span>{t('transfers.arrival', { text: dataEn(rate.arrival) })}</span> : null}
             <span>{t('transfers.verified', { date: rate.verifiedOn })}</span>
           </div>
           {rate.note ? (
             <div className="foot-info">
-              <InfoTip text={rate.note} label={t('common.info')} />
+              <InfoTip text={dataEn(rate.note)} label={t('common.info')} />
             </div>
           ) : null}
         </div>
@@ -125,7 +125,7 @@ function RateGroup({
   return (
     <div className={`partner-group half-card ${open ? 'open' : ''} ${squeezed ? 'squeezed' : ''} ${solo ? 'solo' : ''}`}>
       <button type="button" className="half-card-head" aria-expanded={open} onClick={onToggle}>
-        <span className="partner-group-name">{label}</span>
+        <span className="partner-group-name">{dataEn(label)}</span>
         <span className={`expand-arrow half-card-chevron ${open ? 'up' : ''}`}>▾</span>
         <span className="half-card-summary">
           {kind ? <span className="period-badge">{kind === 'airline' ? t('transfers.airline') : t('transfers.hotel')}</span> : null}
@@ -255,12 +255,12 @@ export function TransfersTab() {
             return (
               <div key={`${b.currency}-${b.partner}`} className={`bonus-line${endingSoon ? ' expiring-soon' : ''}`}>
                 <span>
-                  {b.currency} → {b.partner}
+                  {b.currency} → {dataEn(b.partner)}
                 </span>
                 <span className="bonus-badge">+{b.bonusPct}%</span>
                 {endingSoon ? <span className="expiring-tag">{t('transfers.expiringSoon')}</span> : null}
                 <span className="tab-sub">{t('transfers.until', { date: b.endsOn })}</span>
-                {b.note ? <InfoTip text={b.note} label={t('common.info')} /> : null}
+                {b.note ? <InfoTip text={dataEn(b.note)} label={t('common.info')} /> : null}
               </div>
             );
           })
@@ -274,7 +274,7 @@ export function TransfersTab() {
               endedBonuses.map((b) => (
                 <div key={`${b.currency}-${b.partner}`} className="bonus-line ended">
                   <span>
-                    {b.currency} → {b.partner}
+                    {b.currency} → {dataEn(b.partner)}
                   </span>
                   <span className="bonus-badge ended-badge">+{b.bonusPct}%</span>
                   <span className="tab-sub">{t('transfers.endedOn', { date: b.endsOn })}</span>
@@ -336,7 +336,7 @@ export function TransfersTab() {
               <select value={calcRate?.partner ?? ''} onChange={(e) => setCalcPartner(e.target.value)}>
                 {calcPartners.map((r) => (
                   <option key={r.partner} value={r.partner}>
-                    {r.partner}（{ratioText(r)}）
+                    {dataEn(r.partner)} ({ratioText(r)})
                   </option>
                 ))}
               </select>

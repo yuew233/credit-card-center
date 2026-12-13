@@ -8,7 +8,7 @@ import { SettingsTab } from './components/SettingsTab';
 import { IconCard, IconGear, IconReceipt, IconSwap, IconZap } from './components/shared';
 // 示例卡模板（data/cards-template.json）：明确标注为示例的假数据。
 import templateData from './data/cards-template.json';
-import { getLang, LangContext, setLangModule, t, type Lang } from './lib/i18n';
+import { getLang, ioErrorEn, LangContext, setLangModule, t, type Lang } from './lib/i18n';
 
 type Tab = 'reimburse' | 'holdings' | 'transfers' | 'earn' | 'settings';
 export type Theme = 'light' | 'dark';
@@ -188,7 +188,7 @@ export default function App() {
         }),
       );
     } catch (e) {
-      setMsg(t('msg.importFailed', { err: e instanceof Error ? e.message : String(e) }));
+      setMsg(t('msg.importFailed', { err: ioErrorEn(e instanceof Error ? e.message : String(e)) }));
     }
   };
 

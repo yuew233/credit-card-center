@@ -19,7 +19,7 @@ import { annualFeeForCard, derivedBenefits } from '../lib/derived';
 import { evaluateBenefit, type BenefitView } from '../lib/periods';
 import { daysBetween, fmtShort, todayStr } from '../lib/dates';
 import { BankBadge, IconEyeOff, InfoTip, prefersReducedMotion, useCountUp } from './shared';
-import { t } from '../lib/i18n';
+import { dataEn, getLang, t } from '../lib/i18n';
 
 /** 临期：本周期可用、非月度周期、截至日距今天 ≤ 45 天（月度福利每月都轮换，不标临期；与 Space 站同口径）。 */
 export function isExpiringSoon(view: BenefitView, today: string): boolean {
@@ -49,6 +49,12 @@ function togglePeriodMark(view: BenefitView, store: Store) {
 // v1.8.10：折叠格短标签——长名竖排会被截断到看不出是哪项（如 CSR 8 格时餐饮格），
 // 去掉周期括号、Edit 两笔用 ①② 区分，展开后详情卡仍显示全名
 function shortCellName(name: string): string {
+  if (getLang() === 'en') {
+    return dataEn(name)
+      .replace('The Edit hotel credit (1 of 2)', 'Edit hotel ①')
+      .replace('The Edit hotel credit (2 of 2)', 'Edit hotel ②')
+      .replace(/ \(H1\)| \(H2\)| \(one-time\)/g, '');
+  }
   return name
     .replace('The Edit 酒店报销（第 1 笔）', 'Edit 酒店①')
     .replace('The Edit 酒店报销（第 2 笔）', 'Edit 酒店②')
@@ -56,7 +62,7 @@ function shortCellName(name: string): string {
 }
 
 function fmtAmount(b: DerivedBenefit, n: number): string {
-  if (b.unit === '积分') return `${n.toLocaleString()} 积分`;
+  if (b.unit === '积分') return `${n.toLocaleString()} ${dataEn('积分')}`;
   return `$${n.toLocaleString()}`;
 }
 
@@ -179,9 +185,9 @@ function BenefitCard({
       <div className="benefit-top">
         <div className="benefit-title">
           <BankBadge bank={bank} size="xs" />
-          <span className="benefit-name">{b.name}</span>
+          <span className="benefit-name">{dataEn(b.name)}</span>
           <span className="period-badge">{view.periodLabel}</span>
-          {b.note ? <InfoTip text={b.note} label={t('common.info')} /> : null}
+          {b.note ? <InfoTip text={dataEn(b.note)} label={t('common.info')} /> : null}
         </div>
         <div className="benefit-actions">
           <button type="button" className="icon-btn" title={t('reimburse.ignore')} onClick={() => onIgnore(b.cardId, b.name)}>
@@ -190,7 +196,7 @@ function BenefitCard({
         </div>
       </div>
 
-      {b.note ? <div className="benefit-desc">{b.note}</div> : null}
+      {b.note ? <div className="benefit-desc">{dataEn(b.note)}</div> : null}
 
       {view.status === 'not_started' ? (
         <div className="benefit-remaining not-started">
@@ -283,7 +289,7 @@ function DoorDashCard({
               key={v.benefit.key}
               type="button"
               className="icon-btn"
-              title={`${t('reimburse.ignore')} ${v.benefit.name}`}
+              title={`${t('reimburse.ignore')} ${dataEn(v.benefit.name)}`}
               onClick={() => onIgnore(v.benefit.cardId, v.benefit.name)}
             >
               <IconEyeOff size={14} />
@@ -310,12 +316,12 @@ function DoorDashCard({
               disabled={!!popping}
               onClick={() => onMark(v)}
             >
-              {v.benefit.subLabel ?? v.benefit.name} ${v.remaining.toLocaleString()}{t('reimburse.doordashUsed')}
+              {dataEn(v.benefit.subLabel ?? v.benefit.name)} ${v.remaining.toLocaleString()}{t('reimburse.doordashUsed')}
             </button>
           ) : (
             <SlideConfirm
               key={v.benefit.key}
-              label={`${t('reimburse.slidePrefix')} ${v.benefit.subLabel ?? v.benefit.name} $${v.remaining.toLocaleString()}`}
+              label={`${t('reimburse.slidePrefix')} ${dataEn(v.benefit.subLabel ?? v.benefit.name)} $${v.remaining.toLocaleString()}`}
               disabled={v.status === 'not_started' || !!popping}
               onConfirm={() => onMark(v)}
             />
@@ -515,7 +521,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
                 <div className="bank-group-head">
                   <span className="bank-group-title">
                     <BankBadge bank={cg.bank} />
-                    <span className="bank-group-name">{cg.cardName}</span>
+                    <span className="bank-group-name">{dataEn(cg.cardName)}</span>
                   </span>
                   <span className="bank-group-meta">
                     {cg.expiring > 0 && <span className="bank-group-expiring">{t('reimburse.expiringSoon')} {cg.expiring}</span>}
@@ -581,13 +587,13 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
                   <div className="benefit-top">
                     <div className="benefit-title">
                       <BankBadge bank={card?.bank ?? ''} size="xs" />
-                      <span className="benefit-name">{view.benefit.name}</span>
+                      <span className="benefit-name">{dataEn(view.benefit.name)}</span>
                     </div>
                     <button type="button" className="btn" onClick={() => store.setIgnored(view.benefit.cardId, view.benefit.name, false)}>
                       {t('reimburse.restore')}
                     </button>
                   </div>
-                  <div className="benefit-note">{card?.name}</div>
+                  <div className="benefit-note">{card ? dataEn(card.name) : null}</div>
                 </div>
               ))}
             </div>
@@ -599,7 +605,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
         <div className="modal-overlay" onClick={() => setPendingIgnore(null)}>
           <div className="modal confirm-modal" role="alertdialog" aria-modal="true" aria-label={t('reimburse.ignoreConfirmTitle')} onClick={(e) => e.stopPropagation()}>
             <div className="modal-head"><span>{t('reimburse.ignoreConfirmTitle')}</span></div>
-            <p className="confirm-text">{t('reimburse.ignoreConfirm', { name: pendingIgnore.name })}</p>
+            <p className="confirm-text">{t('reimburse.ignoreConfirm', { name: dataEn(pendingIgnore.name) })}</p>
             <div className="confirm-actions">
               <button type="button" className="btn" onClick={() => setPendingIgnore(null)}>{t('common.cancel')}</button>
               <button

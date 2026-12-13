@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { t } from '../lib/i18n';
 
 import chaseLogo from '../assets/banks/chase.svg';
 import capitalOneLogo from '../assets/banks/capital-one.svg';
@@ -95,7 +96,7 @@ export function Chip({
 }
 
 export function Light({ color }: { color: 'green' | 'red' | 'gray' }) {
-  return <span className={`light light-${color}`} title={color === 'green' ? '可申请' : color === 'red' ? '尚未可申请' : '待确认'} />;
+  return <span className={`light light-${color}`} title={color === 'green' ? t('holdings.statusEligible') : color === 'red' ? t('holdings.statusNotYet') : t('holdings.statusUnknown')} />;
 }
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -235,7 +236,7 @@ function setOpenTip(id: string | null) {
  * 点按别处 / 滚动 / 再次点按关闭。手机点按触发，不依赖 hover。
  * v1.4.1：单例——同时只开一个。
  */
-export function InfoTip({ text, label = '说明' }: { text: React.ReactNode; label?: string }) {
+export function InfoTip({ text, label = t('common.info') }: { text: React.ReactNode; label?: string }) {
   const id = useId();
   const [pos, setPos] = useState<{ top: number; left: number; width: number; above: boolean } | null>(null);
   const btnRef = useRef<HTMLButtonElement>(null);

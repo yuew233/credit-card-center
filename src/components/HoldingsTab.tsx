@@ -12,7 +12,7 @@ import { CATALOG } from '../data/catalog';
 import { annualFeeForCard, productForCard } from '../lib/derived';
 import { addMonths, fmtShort, heldDuration } from '../lib/dates';
 import { BankBadge, Chip, Expand, Field, InfoTip, sortBanks } from './shared';
-import { t, useLang } from '../lib/i18n';
+import { dataEn, t, useLang } from '../lib/i18n';
 
 function statusText(status: Eligibility['status']): string {
   if (status === 'eligible') return t('holdings.statusEligible');
@@ -38,7 +38,7 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
     <div className="hold-row">
       <button type="button" className="hold-summary" onClick={() => setOpen(!open)}>
         <BankBadge bank={card.bank} />
-        <span className="hold-name">{card.name}</span>
+        <span className="hold-name">{dataEn(card.name)}</span>
         <span className="hold-duration">{heldDuration(card.openedOn, card.closedOn, undefined, lang)}</span>
         <span className={`elig-pill elig-${eligibility.status}`}>{statusText(eligibility.status)}</span>
         <span className={`hold-chevron expand-arrow ${open ? 'up' : ''}`}>▾</span>
@@ -106,7 +106,7 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
               type="button"
               className="btn btn-danger"
               onClick={() => {
-                if (window.confirm(t('holdings.deleteConfirm', { name: card.name }))) store.deleteCard(card.id);
+                if (window.confirm(t('holdings.deleteConfirm', { name: dataEn(card.name) }))) store.deleteCard(card.id);
               }}
             >
               {t('common.delete')}
@@ -217,7 +217,7 @@ function FiveTwentyFourSection({ cards, today }: { cards: HeldCard[]; today: Dat
       <ul className="f524-list">
         {detail.map(({ card, dropOutOn }) => (
           <li key={card.id}>
-            {card.bank} {card.name} — {fmtShort(card.openedOn!)}
+            {card.bank} {dataEn(card.name)} — {fmtShort(card.openedOn!)}
             {card.status === 'closed' ? t('holdings.f524ClosedNote') : ''}
             {' · '}
             {fmtShort(dropOutOn)}
@@ -360,7 +360,7 @@ export function HoldingsTab({ store }: { store: Store }) {
                 <optgroup key={bank} label={bank}>
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name}
+                      {dataEn(p.name)}
                       {p.annualFee !== null ? `（${t('holdings.annualFee')} $${p.annualFee}）` : ''}
                     </option>
                   ))}

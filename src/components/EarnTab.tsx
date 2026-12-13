@@ -14,7 +14,7 @@ import type { Store } from '../lib/store';
 import { derivedMineEarnRates, marketEarnRates } from '../lib/derived';
 import { CURRENCY_VALUES } from '../data/reference';
 import { todayStr } from '../lib/dates';
-import { t } from '../lib/i18n';
+import { dataEn, getLang, t } from '../lib/i18n';
 import { CATEGORY_ORDER, categoryDetail, categoryLabel, categoryShortLabel } from '../lib/categories';
 import { BankBadge, Expand, InfoTip } from './shared';
 
@@ -80,7 +80,7 @@ function RateRow({
           ))}
         {rate.quarterly ? <span className="q4-tag">Q4</span> : null}
         <BankBadge bank={rate.bank} size="xs" />
-        <span className="earn-card-name">{rate.cardName}</span>
+        <span className="earn-card-name">{dataEn(rate.cardName)}</span>
         <span className="earn-row-meta">
           {badge}
           <span className="earn-rate">{rate.rateText || t('earn.unverifiedRate')}</span>
@@ -90,8 +90,8 @@ function RateRow({
               text={
                 <>
                   {extraTip}
-                  {rate.reason ? <p>{rate.reason}</p> : null}
-                  {rate.note ? <p>{rate.note}</p> : null}
+                  {rate.reason ? <p>{dataEn(rate.reason)}</p> : null}
+                  {rate.note ? <p>{dataEn(rate.note)}</p> : null}
                 </>
               }
             />
@@ -175,7 +175,7 @@ function CategorySection({
         {primary && !open && !flat ? (
           <span className="half-card-summary">
             <BankBadge bank={primary.bank} size="xs" />
-            <span className="half-card-summary-name">{primary.cardName}</span>
+            <span className="half-card-summary-name">{dataEn(primary.cardName)}</span>
             <span className="earn-rate">{primary.rateText || t('earn.unverifiedRate')}</span>
           </span>
         ) : null}
@@ -187,9 +187,9 @@ function CategorySection({
             text={
               <>
                 {categoryDetail(catKey) ? <p>{label} · {categoryDetail(catKey)}</p> : null}
-                {primary?.reason ? <p>{primary.cardName}：{primary.reason}</p> : null}
-                {primary?.note ? <p>{primary.note}</p> : null}
-                {primary?.quarterly && primary.validUntil ? <p>至 {primary.validUntil}</p> : null}
+                {primary?.reason ? <p>{dataEn(primary.cardName)}{getLang() === 'en' ? ': ' : '：'}{dataEn(primary.reason)}</p> : null}
+                {primary?.note ? <p>{dataEn(primary.note)}</p> : null}
+                {primary?.quarterly && primary.validUntil ? <p>{getLang() === 'en' ? 'Until' : '至'} {primary.validUntil}</p> : null}
               </>
             }
           />
@@ -197,17 +197,18 @@ function CategorySection({
       ) : null}
       </div>
 
-      <Expand open={flat || open}>
+      {(() => { const body = (<>
       <div className="earn-rows">
         {primary ? (
           <RateRow
             rate={primary}
+            highlight="mine"
             rankBadge={<span className="rank-badge rank-first">{t('earn.bestLabel')}</span>}
             extraTip={
               categoryDetail(catKey) || (primary.quarterly && primary.validUntil) ? (
                 <>
                   {categoryDetail(catKey) ? <p>{label} · {categoryDetail(catKey)}</p> : null}
-                  {primary.quarterly && primary.validUntil ? <p>至 {primary.validUntil}</p> : null}
+                  {primary.quarterly && primary.validUntil ? <p>{getLang() === 'en' ? 'Until' : '至'} {primary.validUntil}</p> : null}
                 </>
               ) : null
             }
@@ -226,9 +227,9 @@ function CategorySection({
               highlight="market"
               marketDetail={
                 <>
-                  {marketBest.feeText ? <div>{marketBest.feeText}</div> : null}
+                  {marketBest.feeText ? <div>{dataEn(marketBest.feeText)}</div> : null}
                   <div className="market-source">
-                    {marketBest.sourceNote ? `${t('earn.marketSource', { source: marketBest.sourceNote })} · ` : ''}
+                    {marketBest.sourceNote ? `${t('earn.marketSource', { source: dataEn(marketBest.sourceNote) })} · ` : ''}
                     {t('earn.marketVerified', { date: marketBest.verifiedOn })}
                   </div>
                 </>
@@ -244,9 +245,9 @@ function CategorySection({
                 rankBadge={<span className="market-rank-badge">{t('earn.marketN', { n: r.marketRank ?? 0 })}</span>}
                 marketDetail={
                   <>
-                    {r.feeText ? <div>{r.feeText}</div> : null}
+                    {r.feeText ? <div>{dataEn(r.feeText)}</div> : null}
                     <div className="market-source">
-                      {r.sourceNote ? `${t('earn.marketSource', { source: r.sourceNote })} · ` : ''}
+                      {r.sourceNote ? `${t('earn.marketSource', { source: dataEn(r.sourceNote) })} · ` : ''}
                       {t('earn.marketVerified', { date: r.verifiedOn })}
                     </div>
                   </>
@@ -257,7 +258,7 @@ function CategorySection({
           </>) : null}
         </div>
       ) : null}
-      </Expand>
+      </>); return flat ? body : <Expand open={open}>{body}</Expand>; })()}
     </div>
   );
 }

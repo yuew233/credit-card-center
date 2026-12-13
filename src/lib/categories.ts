@@ -31,8 +31,10 @@ export const CATEGORY_LABELS: Record<string, string> = {
   misc: '其他 Misc',
 };
 
+import { dataEn } from './i18n';
+
 export function categoryLabel(key: string, fallback = ''): string {
-  return CATEGORY_LABELS[key] ?? fallback;
+  return dataEn(CATEGORY_LABELS[key] ?? fallback);
 }
 
 // v1.7.1：卡片标题只留短名，英文名 / MCC 等细节进 tooltip，压缩态竖排也用短名。
@@ -61,9 +63,10 @@ export const CATEGORY_DETAILS: Record<string, string> = {
 };
 
 export function categoryShortLabel(key: string, fallback = ''): string {
-  return CATEGORY_SHORT_LABELS[key] ?? fallback;
+  return dataEn(CATEGORY_SHORT_LABELS[key] ?? fallback);
 }
 
 export function categoryDetail(key: string): string | null {
-  return CATEGORY_DETAILS[key] ?? null;
+  const d = CATEGORY_DETAILS[key];
+  return d ? dataEn(d) : null;
 }

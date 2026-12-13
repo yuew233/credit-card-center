@@ -2,6 +2,8 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.30', date: '2026-12-13', zh: '修复英文模式残留中文：报销福利名/说明、刷哪张类别名与返现理由/备注/来源、转分说明、持卡卡名与规则、导入错误全部补英文翻译（数据仍按中文名匹配，只翻译显示）', en: 'Fix leftover Chinese in English mode: benefit names/notes, Earn category names and rate reasons/notes/sources, transfer notes, card names/rules, and import errors now all translate (data still matches on Chinese names; display only)' },
+  { version: 'v1.8.29', date: '2026-12-12', zh: '修复刷哪张「全部」top2 不显示：全部 tab 每类直接完整显示我的最佳 + 市场最佳（不再套手风琴高度动画容器），「我的」tab 手风琴保持不变', en: 'Fix Earn All top 2 not showing: each category now directly shows my best + market best in full (no accordion height-animation wrapper); Mine tab accordion unchanged' },
   { version: 'v1.8.28', date: '2026-12-12', zh: '刷哪张「全部」去掉折叠展开：每类 top2（我的最佳 + 市场最佳）直接完整显示', en: 'Earn All view drops fold/expand: top 2 per category (my best + market best) shown in full directly' },
   { version: 'v1.8.27', date: '2026-12-12', zh: '更正：Amex Marriott Brilliant 没有 CLEAR Plus 报销，已移除该项（保留餐饮 $25/月、Global Entry/TSA 每4年）', en: 'Correction: Amex Marriott Brilliant has no CLEAR Plus credit; removed it (dining $25/mo and Global Entry/TSA every 4 years remain)' },
   { version: 'v1.8.26', date: '2026-12-11', zh: '浅色主题滑动确认改浅透玻璃拟态：白透轨道 + 玻璃滑块 + 高光描边，与浅色主题匹配（深色主题不变，奶黄进度填充保留）', en: 'Light-theme slide-to-confirm is now pale translucent glass: white glass track and knob with highlight edges to match the light theme (dark theme unchanged, cream fill kept)' },
