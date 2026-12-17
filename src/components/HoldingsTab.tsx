@@ -46,6 +46,7 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
       <Expand open={open}>
         <div className="hold-detail">
           <div className="hold-status-line">
+            <span>
             {card.status === 'closed' ? t('holdings.closed') : t('holdings.open')}
             {card.kind === 'business' ? ` · ${t('holdings.business')}` : ` · ${t('holdings.personal')}`}
             {eligibility.nextEligibleOn ? (
@@ -55,6 +56,23 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
                 {eligibility.estimated ? t('holdings.estimated') : ''}
               </span>
             ) : null}
+            </span>
+            <div className="hold-btns">
+              <button type="button" className="icon-btn hold-icon-btn" title={editing ? t('common.cancel') : t('common.edit')} aria-label={editing ? t('common.cancel') : t('common.edit')} onClick={() => setEditing(!editing)}>
+                {editing ? <span className="hold-cancel-x">✕</span> : <IconPencil size={16} />}
+              </button>
+              <button
+                type="button"
+                className="icon-btn hold-icon-btn btn-danger"
+                title={t('common.delete')}
+                aria-label={t('common.delete')}
+                onClick={() => {
+                  if (window.confirm(t('holdings.deleteConfirm', { name: dataEn(card.name) }))) store.deleteCard(card.id);
+                }}
+              >
+                <IconTrash size={16} />
+              </button>
+            </div>
           </div>
           <div className="hold-rule">
             <InfoTip text={eligibility.note} label={t('holdings.rule')} />
@@ -98,22 +116,6 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
               <InfoTip text={card.note} label={t('common.note')} />
             </div>
           ) : null}
-          <div className="hold-btns">
-            <button type="button" className="icon-btn hold-icon-btn" title={editing ? t('common.cancel') : t('common.edit')} aria-label={editing ? t('common.cancel') : t('common.edit')} onClick={() => setEditing(!editing)}>
-              {editing ? <span className="hold-cancel-x">✕</span> : <IconPencil size={16} />}
-            </button>
-            <button
-              type="button"
-              className="icon-btn hold-icon-btn btn-danger"
-              title={t('common.delete')}
-              aria-label={t('common.delete')}
-              onClick={() => {
-                if (window.confirm(t('holdings.deleteConfirm', { name: dataEn(card.name) }))) store.deleteCard(card.id);
-              }}
-            >
-              <IconTrash size={16} />
-            </button>
-          </div>
           {editing && (
             <div className="edit-form">
               <Field label={t('holdings.openedOn')}>

@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.33', date: '2026-12-17', zh: '持卡展开的编辑/删除图标并入状态行右侧，不再单独一行', en: 'Card edit/delete icons now sit on the status line instead of their own row' },
   { version: 'v1.8.32', date: '2026-12-17', zh: '图标化：添加改＋、编辑改铅笔、删除改垃圾桶图标（持卡/报销空状态），界面更整洁；设置与表单提交保留文字', en: 'Icon buttons: add is +, edit is a pencil, delete is a trash can (Cards / empty Reimbursements); settings and form submits keep text' },
   { version: 'v1.8.31', date: '2026-12-17', zh: '转分页每组点开即显示全部路线，去掉内部「其余 N」二次展开；底栏胶囊收窄，选中胶囊展宽减小', en: 'Transfers: expanding a group now shows all routes at once (no inner “N more”); bottom nav capsule narrowed with a slimmer active pill' },
   { version: 'v1.8.30', date: '2026-12-13', zh: '修复英文模式残留中文：报销福利名/说明、刷哪张类别名与返现理由/备注/来源、转分说明、持卡卡名与规则、导入错误全部补英文翻译（数据仍按中文名匹配，只翻译显示）', en: 'Fix leftover Chinese in English mode: benefit names/notes, Earn category names and rate reasons/notes/sources, transfer notes, card names/rules, and import errors now all translate (data still matches on Chinese names; display only)' },

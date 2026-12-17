@@ -1760,3 +1760,8 @@ button svg { transition: transform 0.18s var(--spring); }
 .add-icon-btn { min-width: 44px; min-height: 40px; padding: 8px 14px; display: inline-flex; align-items: center; justify-content: center; }
 .hold-icon-btn { min-width: 40px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--hairline); border-radius: 999px; background: var(--glass-bg); }
 .hold-cancel-x { font-size: 14px; line-height: 1; }
+
+/* v1.8.33 持卡展开：编辑/删除图标并入状态行右侧，不再单独一行 */
+.hold-status-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hold-btns { margin-top: 0; flex-wrap: nowrap; flex-shrink: 0; }
+.hold-icon-btn { min-width: 34px; min-height: 30px; }
