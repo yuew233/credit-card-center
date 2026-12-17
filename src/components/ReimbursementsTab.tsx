@@ -18,7 +18,7 @@ import type { Store } from '../lib/store';
 import { annualFeeForCard, derivedBenefits } from '../lib/derived';
 import { evaluateBenefit, type BenefitView } from '../lib/periods';
 import { daysBetween, fmtShort, todayStr } from '../lib/dates';
-import { BankBadge, IconEyeOff, InfoTip, prefersReducedMotion, useCountUp } from './shared';
+import { BankBadge, IconEyeOff, IconPlus, InfoTip, prefersReducedMotion, useCountUp } from './shared';
 import { dataEn, getLang, t } from '../lib/i18n';
 
 /** 临期：本周期可用、非月度周期、截至日距今天 ≤ 45 天（月度福利每月都轮换，不标临期；与 Space 站同口径）。 */
@@ -506,8 +506,8 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
       {store.state.cards.length === 0 ? (
         <div className="empty">
           <p>{t('reimburse.noCards')}</p>
-          <button type="button" className="mark-btn" onClick={onGoToHoldings}>
-            {t('reimburse.goAddCard')}
+          <button type="button" className="mark-btn add-icon-btn" title={t('reimburse.goAddCard')} aria-label={t('reimburse.goAddCard')} onClick={onGoToHoldings}>
+            <IconPlus size={18} />
           </button>
         </div>
       ) : cardGroups.length === 0 ? (

@@ -1755,3 +1755,8 @@ button svg { transition: transform 0.18s var(--spring); }
 /* v1.8.31 底栏胶囊收窄：整栏两侧多留边距，选中胶囊展宽 1.9→1.45 */
 .bottom-nav { width: min(520px, calc(100vw - 44px)); }
 .bottom-nav-item.active { flex-grow: 1.45; }
+
+/* v1.8.32 图标化：添加=＋、编辑=铅笔、删除=垃圾桶，不再用文字按钮 */
+.add-icon-btn { min-width: 44px; min-height: 40px; padding: 8px 14px; display: inline-flex; align-items: center; justify-content: center; }
+.hold-icon-btn { min-width: 40px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--hairline); border-radius: 999px; background: var(--glass-bg); }
+.hold-cancel-x { font-size: 14px; line-height: 1; }

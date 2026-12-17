@@ -11,7 +11,7 @@ import { evaluateCard, fiveTwentyFour, fiveTwentyFourDetail, type Eligibility } 
 import { CATALOG } from '../data/catalog';
 import { annualFeeForCard, productForCard } from '../lib/derived';
 import { addMonths, fmtShort, heldDuration } from '../lib/dates';
-import { BankBadge, Chip, Expand, Field, InfoTip, sortBanks } from './shared';
+import { BankBadge, Chip, Expand, Field, IconPencil, IconPlus, IconTrash, InfoTip, sortBanks } from './shared';
 import { dataEn, t, useLang } from '../lib/i18n';
 
 function statusText(status: Eligibility['status']): string {
@@ -99,17 +99,19 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
             </div>
           ) : null}
           <div className="hold-btns">
-            <button type="button" className="btn" onClick={() => setEditing(!editing)}>
-              {editing ? t('common.cancel') : t('common.edit')}
+            <button type="button" className="icon-btn hold-icon-btn" title={editing ? t('common.cancel') : t('common.edit')} aria-label={editing ? t('common.cancel') : t('common.edit')} onClick={() => setEditing(!editing)}>
+              {editing ? <span className="hold-cancel-x">✕</span> : <IconPencil size={16} />}
             </button>
             <button
               type="button"
-              className="btn btn-danger"
+              className="icon-btn hold-icon-btn btn-danger"
+              title={t('common.delete')}
+              aria-label={t('common.delete')}
               onClick={() => {
                 if (window.confirm(t('holdings.deleteConfirm', { name: dataEn(card.name) }))) store.deleteCard(card.id);
               }}
             >
-              {t('common.delete')}
+              <IconTrash size={16} />
             </button>
           </div>
           {editing && (
@@ -339,8 +341,8 @@ export function HoldingsTab({ store }: { store: Store }) {
             ))}
           </div>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setShowAdd(!showAdd)}>
-          {showAdd ? t('common.cancel') : t('holdings.addCard')}
+        <button type="button" className="btn btn-primary add-icon-btn" title={t('holdings.addCard')} aria-label={t('holdings.addCard')} onClick={() => setShowAdd(!showAdd)}>
+          <IconPlus size={18} />
         </button>
       </div>
 
