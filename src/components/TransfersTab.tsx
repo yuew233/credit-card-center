@@ -3,7 +3,7 @@
 // - 每行只显示核心三样：比例、进行中奖励的绿色 +X% 徽章、网上常推荐路线的 ★
 // - 美元价值、推荐理由、到账时间、最低转分量收在行内展开详情里
 // - 「当前转分奖励」按银行排序（Chase → Capital One → AmEx → Citi → Marriott），同银行按截止日期；过期自动进「最近结束」
-// - 每组只展开 ★ 路线和有奖励的前 3 条，其余收进「展开其余 N 条」（两组视图都一样）
+// - 每组点开即显示全部路线（★/有奖励的排前面），不再有内部二次展开
 // - 货币典型价值一行小字汇总；换算器默认收起
 // - 转分不可逆，页面顶部有提示
 // - 转分比例、奖励、积分估值全部是应用本体（参考表），本地不存，界面上也不改：
@@ -106,9 +106,7 @@ function RateGroup({
   solo: boolean;
   onToggle: () => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
-
-  // 只展开 ★ 路线 + 有奖励的前 3 条（按奖励 % 降序、截止日期升序），其余收起
+  // 全部路线一次显示：★ 路线 + 有奖励的前 3 条排前面，其余随后
   const bonusRows = rates
     .map((r) => ({ rate: r, bonus: bonusFor(r.currency, r.partner) }))
     .filter((x): x is { rate: TransferRate; bonus: TransferBonus } => x.bonus !== null)
@@ -136,7 +134,7 @@ function RateGroup({
       </button>
       <Expand open={open}>
       <div className="rate-list">
-        {shown.map((r) => (
+        {[...shown, ...hidden].map((r) => (
           <RateRow
             key={`${r.currency}-${r.partner}`}
             rate={r}
@@ -144,23 +142,7 @@ function RateGroup({
             mode={mode}
           />
         ))}
-        <Expand open={expanded}>
-          {hidden.map((r) => (
-            <RateRow
-              key={`${r.currency}-${r.partner}`}
-              rate={r}
-              bonusPct={bonusFor(r.currency, r.partner)?.bonusPct ?? null}
-              mode={mode}
-            />
-          ))}
-        </Expand>
       </div>
-      {hidden.length > 0 ? (
-        <button type="button" className="expand-toggle" onClick={() => setExpanded(!expanded)}>
-          {expanded ? t('transfers.hideRest') : t('transfers.showRest', { n: hidden.length })}{' '}
-          <span className={`expand-arrow ${expanded ? 'up' : ''}`}>▾</span>
-        </button>
-      ) : null}
       </Expand>
     </div>
   );

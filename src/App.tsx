@@ -71,8 +71,8 @@ export default function App() {
   const tabGeometry = (idx: number) => {
     const nav = navRef.current; if (!nav) return null;
     const inner = nav.clientWidth - 12 - 2 * (TABS.length - 1); // padding 6*2 + gap 2
-    const unit = inner / (TABS.length - 1 + 1.9); // active flex-grow 1.9，其余 1
-    const width = unit * 1.9;
+    const unit = inner / (TABS.length - 1 + 1.45); // active flex-grow 1.45，其余 1
+    const width = unit * 1.45;
     const left = 6 + idx * (unit + 2) + (idx > 0 ? 0 : 0);
     // idx 之前若含 active 需另算；此处 idx 即 active，前面都是 grow=1
     return { left, width };
@@ -117,14 +117,14 @@ export default function App() {
     nav.setPointerCapture(e.pointerId);
     // 一次性缓存各 tab 中心（按最终 flex 几何），拖动中不再读布局
     const inner = nav.clientWidth - 12 - 2 * (TABS.length - 1);
-    const unit = inner / (TABS.length - 1 + 1.9);
+    const unit = inner / (TABS.length - 1 + 1.45);
     const activeIdx = Math.max(0, TABS.findIndex((x) => x.id === tab));
     let x = 6;
     navCentersRef.current = TABS.map((_, i) => {
-      const w = unit * (i === activeIdx ? 1.9 : 1);
+      const w = unit * (i === activeIdx ? 1.45 : 1);
       const c = x + w / 2; x += w + 2; return c;
     });
-    const width = indPosRef.current?.width ?? unit * 1.9;
+    const width = indPosRef.current?.width ?? unit * 1.45;
     dragRef.current = { startX: e.clientX, moved: false, width };
   };
   const onNavPointerMove = (e: React.PointerEvent) => {

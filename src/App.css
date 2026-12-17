@@ -1751,3 +1751,7 @@ button svg { transition: transform 0.18s var(--spring); }
 /* v1.8.29 修复全部 tab top2 不显示：flat 不走 Expand 高度动画，直接渲染 */
 .half-card.flat { overflow: visible; }
 .half-card.flat .earn-rows, .half-card.flat .earn-market { display: block; }
+
+/* v1.8.31 底栏胶囊收窄：整栏两侧多留边距，选中胶囊展宽 1.9→1.45 */
+.bottom-nav { width: min(520px, calc(100vw - 44px)); }
+.bottom-nav-item.active { flex-grow: 1.45; }

@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.31', date: '2026-12-17', zh: '转分页每组点开即显示全部路线，去掉内部「其余 N」二次展开；底栏胶囊收窄，选中胶囊展宽减小', en: 'Transfers: expanding a group now shows all routes at once (no inner “N more”); bottom nav capsule narrowed with a slimmer active pill' },
   { version: 'v1.8.30', date: '2026-12-13', zh: '修复英文模式残留中文：报销福利名/说明、刷哪张类别名与返现理由/备注/来源、转分说明、持卡卡名与规则、导入错误全部补英文翻译（数据仍按中文名匹配，只翻译显示）', en: 'Fix leftover Chinese in English mode: benefit names/notes, Earn category names and rate reasons/notes/sources, transfer notes, card names/rules, and import errors now all translate (data still matches on Chinese names; display only)' },
   { version: 'v1.8.29', date: '2026-12-12', zh: '修复刷哪张「全部」top2 不显示：全部 tab 每类直接完整显示我的最佳 + 市场最佳（不再套手风琴高度动画容器），「我的」tab 手风琴保持不变', en: 'Fix Earn All top 2 not showing: each category now directly shows my best + market best in full (no accordion height-animation wrapper); Mine tab accordion unchanged' },
   { version: 'v1.8.28', date: '2026-12-12', zh: '刷哪张「全部」去掉折叠展开：每类 top2（我的最佳 + 市场最佳）直接完整显示', en: 'Earn All view drops fold/expand: top 2 per category (my best + market best) shown in full directly' },
