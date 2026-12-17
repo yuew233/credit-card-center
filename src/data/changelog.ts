@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.8.34', date: '2026-12-17', zh: '转分奖励更新至 12/17：Chase→维珍 +40%（12/30）、AmEx→希尔顿 +30% 与 Capital One→Copa +30%（12/31）；此后每两周自动更新', en: 'Transfer bonuses refreshed to Dec 17; auto-refresh every two weeks' },
   { version: 'v1.8.33', date: '2026-12-17', zh: '持卡展开的编辑/删除图标并入状态行右侧，不再单独一行', en: 'Card edit/delete icons now sit on the status line instead of their own row' },
   { version: 'v1.8.32', date: '2026-12-17', zh: '图标化：添加改＋、编辑改铅笔、删除改垃圾桶图标（持卡/报销空状态），界面更整洁；设置与表单提交保留文字', en: 'Icon buttons: add is +, edit is a pencil, delete is a trash can (Cards / empty Reimbursements); settings and form submits keep text' },
   { version: 'v1.8.31', date: '2026-12-17', zh: '转分页每组点开即显示全部路线，去掉内部「其余 N」二次展开；底栏胶囊收窄，选中胶囊展宽减小', en: 'Transfers: expanding a group now shows all routes at once (no inner “N more”); bottom nav capsule narrowed with a slimmer active pill' },

@@ -1166,99 +1166,83 @@ export const TRANSFER_RATES: TransferRate[] = [
 export const TRANSFER_BONUSES: TransferBonus[] = [
   {
     "currency": "Citi ThankYou",
-    "partner": "Cathay Pacific Asia Miles",
-    "bonusPct": 10,
-    "endsOn": "2026-11-14",
+    "partner": "Turkish Airlines Miles&Smiles",
+    "bonusPct": 40,
+    "endsOn": "2026-11-30",
     "note": "已结束。",
-    "verifiedOn": "2026-11-18"
-  },
-  {
-    "currency": "Capital One",
-    "partner": "Virgin Atlantic Flying Club",
-    "bonusPct": 30,
-    "endsOn": "2026-11-20",
-    "note": "转 1,000 里程到账 1,300。",
-    "verifiedOn": "2026-11-18"
-  },
-  {
-    "currency": "Capital One",
-    "partner": "Virgin Red",
-    "bonusPct": 30,
-    "endsOn": "2026-11-20",
-    "note": "",
-    "verifiedOn": "2026-11-18"
-  },
-  {
-    "currency": "Capital One",
-    "partner": "Air France/KLM Flying Blue",
-    "bonusPct": 20,
-    "endsOn": "2026-11-30",
-    "note": "转 1,000 里程到账 1,200。",
-    "verifiedOn": "2026-11-18"
-  },
-  {
-    "currency": "AmEx MR",
-    "partner": "Virgin Atlantic Flying Club",
-    "bonusPct": 30,
-    "endsOn": "2026-11-30",
-    "note": "转 1,000 分到账 1,300。",
-    "verifiedOn": "2026-11-18"
+    "verifiedOn": "2026-12-17"
   },
   {
     "currency": "Chase UR",
     "partner": "British Airways Club",
     "bonusPct": 30,
     "endsOn": "2026-12-01",
-    "note": "",
-    "verifiedOn": "2026-11-18"
-  },
-  {
-    "currency": "Capital One",
-    "partner": "Copa ConnectMiles",
-    "bonusPct": 30,
-    "endsOn": "2026-12-01",
-    "note": "基础比例 2:1.5，加成后转 1,000 里程到账 975，仍低于 1:1。",
-    "verifiedOn": "2026-11-18"
+    "note": "已结束。",
+    "verifiedOn": "2026-12-17"
   },
   {
     "currency": "Chase UR",
     "partner": "Wyndham Rewards",
     "bonusPct": 30,
     "endsOn": "2026-12-03",
-    "note": "",
-    "verifiedOn": "2026-11-18"
+    "note": "已结束。",
+    "verifiedOn": "2026-12-17"
   },
   {
     "currency": "Chase UR",
     "partner": "IHG One Rewards",
     "bonusPct": 80,
     "endsOn": "2026-12-03",
-    "note": "",
-    "verifiedOn": "2026-11-18"
+    "note": "已结束。",
+    "verifiedOn": "2026-12-17"
   },
   {
     "currency": "AmEx MR",
     "partner": "Marriott Bonvoy",
     "bonusPct": 35,
     "endsOn": "2026-12-10",
-    "note": "基础 1:1，转 1,000 分到账 1,350。",
-    "verifiedOn": "2026-11-18"
+    "note": "已结束。基础 1:1，转 1,000 分到账 1,350。",
+    "verifiedOn": "2026-12-17"
   },
   {
     "currency": "Capital One",
     "partner": "Qatar Airways Privilege Club",
     "bonusPct": 15,
     "endsOn": "2026-12-14",
-    "note": "转 1,000 里程到账 1,150。",
-    "verifiedOn": "2026-11-18"
+    "note": "已结束。转 1,000 里程到账 1,150。",
+    "verifiedOn": "2026-12-17"
   },
   {
     "currency": "AmEx MR",
     "partner": "Avianca LifeMiles",
     "bonusPct": 10,
     "endsOn": "2026-12-16",
-    "note": "转 1,000 分到账 1,100。",
-    "verifiedOn": "2026-11-18"
+    "note": "已结束。转 1,000 分到账 1,100。",
+    "verifiedOn": "2026-12-17"
+  },
+  {
+    "currency": "Chase UR",
+    "partner": "Virgin Atlantic Flying Club",
+    "bonusPct": 40,
+    "endsOn": "2026-12-30",
+    "note": "转 1,000 分到账 1,400。",
+    "verifiedOn": "2026-12-17"
+  },
+  {
+    "currency": "Capital One",
+    "partner": "Copa ConnectMiles",
+    "bonusPct": 30,
+    "endsOn": "2026-12-31",
+    "note": "基础比例 2:1.5，加成后转 1,000 里程到账 975，仍低于 1:1。",
+    "verifiedOn": "2026-12-17"
+  },
+  {
+    "currency": "AmEx MR",
+    "partner": "Hilton Honors",
+    "bonusPct": 30,
+    "endsOn": "2026-12-31",
+    "note": "基础 1:2，转 1,000 分到账 2,600。部分账户定向，转前在 AmEx 转分页面确认。",
+    "verifiedOn": "2026-12-17"
   }
 ];
 
