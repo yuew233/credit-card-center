@@ -765,7 +765,7 @@ export const CATALOG: CardProduct[] = [
     id: 'citi-double-cash-dc',
     bank: 'Citi',
     name: 'Double Cash (DC)',
-    annualFee: null,
+    annualFee: 0,
     kind: 'personal',
     benefits: [],
     churn: { type: 'unknown', note: '规则待确认。' },

@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.9.3', date: '2026-12-20', zh: '补 Citi Double Cash：目录年费 $0、刷哪张「其他」2% 现金兜底（持卡后自动出现）', en: 'Added Citi Double Cash earn rate' },
   { version: 'v1.9.2', date: '2026-12-20', zh: '刷哪张页去掉底部无关提示；「转分不可逆」只在转分页页脚显示', en: 'Removed stray footnote on Best Card; transfer warning only on Transfers' },
   { version: 'v1.9.1', date: '2026-12-20', zh: '底栏顺序调整：刷哪张移到第二位，持卡/转分依次后移', en: 'Tab order: Which card moved to second position' },
   { version: 'v1.9.0', date: '2026-12-20', zh: '六种玻璃动效：底栏拖动速度绑定形变（越快越扁、松手弹性吸附）；弹窗/tooltip 玻璃撑开+内容依次浮现、收回先藏字；分段控件改玻璃镜片可拖（镜内金字、松手吸附）；设置切换按住鼓起变透明；滚动时顶栏两侧先收拢、栏身后变窄下沉；提示改顶部灵动岛黑胶囊（越撑越透）', en: 'Six glass motions: velocity-shaped nav droplet with spring snap; popovers unfold with staggered content; draggable glass-lens segmented controls with gold in-lens text; press-to-bulge switches; header condenses on scroll; Dynamic-Island style toast' },

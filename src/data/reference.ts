@@ -1780,5 +1780,6 @@ export const PRODUCT_EARN_RATES: ProductEarnRate[] = [
   { productId: "robinhood-gold-card", category: "discount", rateText: "3%", reason: "全类别 3%，折扣店最优（现金口径）。", note: "需 Gold · 3% 兑券商足值礼卡、税费不返分。Walmart/Target 大卖场一般为 MCC 5310（部分为 5311），不算超市；Walmart Neighborhood Market 例外，常按 5411 超市计。", rank: 1, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-28" },
   { productId: "capital-one-venture-x", category: "discount", rateText: "2x", reason: "全类别 2x 里程兜底；按转分价值约 3.7% 高于 Gold 3% 现金。", note: "", rank: 2, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-28" },
   { productId: "chase-freedom-unlimited", category: "discount", rateText: "1.5x", reason: "无类别加成时 1.5x UR 兜底。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-28" },
+  { productId: "citi-double-cash-dc", category: "misc", rateText: "2%", reason: "消费 1% + 还款 1%，全类别 2% 现金兜底；现金口径低于 Gold 3%，高于 Freedom Unlimited 1.5x 现金口径。", note: "无年费 · 返现可转 ThankYou 点（转航司需配合高端 ThankYou 卡）", rank: 2, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-12-20" },
   { productId: "chase-ink-unlimited", category: "discount", rateText: "1.5x", reason: "无类别加成时 1.5x UR 兜底。", note: "", rank: 3, quarterly: false, validUntil: null, pending: false, verifiedOn: "2026-11-28" },
 ];
