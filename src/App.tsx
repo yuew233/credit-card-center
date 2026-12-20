@@ -19,9 +19,9 @@ function readInitialTheme(): Theme {
 
 const TABS: { id: Tab; labelKey: string; Icon: (p: { size?: number }) => React.ReactNode }[] = [
   { id: 'reimburse', labelKey: 'tab.reimburse', Icon: IconReceipt },
+  { id: 'earn', labelKey: 'tab.earn', Icon: IconZap },
   { id: 'holdings', labelKey: 'tab.holdings', Icon: IconCard },
   { id: 'transfers', labelKey: 'tab.transfers', Icon: IconSwap },
-  { id: 'earn', labelKey: 'tab.earn', Icon: IconZap },
 ];
 
 export default function App() {
