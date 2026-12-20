@@ -11,7 +11,7 @@ import { evaluateCard, fiveTwentyFour, fiveTwentyFourDetail, type Eligibility } 
 import { CATALOG } from '../data/catalog';
 import { annualFeeForCard, productForCard } from '../lib/derived';
 import { addMonths, fmtShort, heldDuration } from '../lib/dates';
-import { BankBadge, Chip, Expand, Field, IconPencil, IconPlus, IconTrash, InfoTip, sortBanks } from './shared';
+import { BankBadge, Expand, Field, GlassSegmented, IconPencil, IconPlus, IconTrash, InfoTip, sortBanks, useGlassClose } from './shared';
 import { dataEn, t, useLang } from '../lib/i18n';
 
 function statusText(status: Eligibility['status']): string {
@@ -240,6 +240,7 @@ export function HoldingsTab({ store }: { store: Store }) {
   const [newOpenedOn, setNewOpenedOn] = useState('');
   const [newLastBonusOn, setNewLastBonusOn] = useState('');
   const [showAdd, setShowAdd] = useState(false);
+  const addClose = useGlassClose(() => setShowAdd(false));
   const today = new Date();
 
   const evaluated = useMemo(
@@ -329,19 +330,17 @@ export function HoldingsTab({ store }: { store: Store }) {
               </option>
             ))}
           </select>
-          <div className="chip-row">
-            {(
+          <GlassSegmented
+            value={eligFilter}
+            onChange={setEligFilter}
+            options={(
               [
                 ['all', t('holdings.all')],
                 ['eligible', t('holdings.canOpen')],
                 ['not_eligible', t('holdings.cannotOpen')],
               ] as [EligibilityFilter, string][]
-            ).map(([f, label]) => (
-              <Chip key={f} active={eligFilter === f} onClick={() => setEligFilter(f)}>
-                {label}
-              </Chip>
-            ))}
-          </div>
+            ).map(([f, label]) => ({ value: f, label }))}
+          />
         </div>
         <button type="button" className="btn btn-primary add-icon-btn" title={t('holdings.addCard')} aria-label={t('holdings.addCard')} onClick={() => setShowAdd(!showAdd)}>
           <IconPlus size={18} />
@@ -349,11 +348,11 @@ export function HoldingsTab({ store }: { store: Store }) {
       </div>
 
       {showAdd && (
-        <div className="modal-overlay" onClick={() => setShowAdd(false)}>
+        <div className={`modal-overlay ${addClose.closing ? 'closing' : ''}`} onClick={addClose.requestClose}>
           <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <span>{t('holdings.addCard')}</span>
-              <button type="button" className="modal-close" title={t('common.close')} onClick={() => setShowAdd(false)}>
+              <button type="button" className="modal-close" title={t('common.close')} onClick={addClose.requestClose}>
                 ×
               </button>
             </div>

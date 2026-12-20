@@ -18,7 +18,7 @@ import type { Store } from '../lib/store';
 import { annualFeeForCard, derivedBenefits } from '../lib/derived';
 import { evaluateBenefit, type BenefitView } from '../lib/periods';
 import { daysBetween, fmtShort, todayStr } from '../lib/dates';
-import { BankBadge, IconEyeOff, IconPlus, InfoTip, prefersReducedMotion, useCountUp } from './shared';
+import { BankBadge, GlassSegmented, IconEyeOff, IconPlus, InfoTip, prefersReducedMotion, useCountUp, useGlassClose } from './shared';
 import { dataEn, getLang, t } from '../lib/i18n';
 
 /** 临期：本周期可用、非月度周期、截至日距今天 ≤ 45 天（月度福利每月都轮换，不标临期；与 Space 站同口径）。 */
@@ -341,6 +341,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
   // v1.8.13：点眼睛先弹确认，防手滑误忽略
   const [pendingIgnore, setPendingIgnore] = useState<{ cardId: string; name: string } | null>(null);
   const askIgnore = (cardId: string, name: string) => setPendingIgnore({ cardId, name });
+  const ignoreClose = useGlassClose(() => setPendingIgnore(null));
   const today = new Date();
 
   // 福利由持卡 + 产品目录派生；本地只提供使用记录和忽略项
@@ -482,13 +483,14 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
 
       <div className="tab-head">
         <span className="tab-head-info">
-        <div className="seg">
-          {(['unused', 'used', 'all'] as StatusFilter[]).map((f) => (
-            <button key={f} type="button" className={statusFilter === f ? 'active' : ''} onClick={() => setStatusFilter(f)}>
-              {f === 'unused' ? t('reimburse.unused') : f === 'used' ? t('reimburse.used') : t('reimburse.all')}
-            </button>
-          ))}
-        </div>
+        <GlassSegmented
+          value={statusFilter}
+          onChange={setStatusFilter}
+          options={(['unused', 'used', 'all'] as StatusFilter[]).map((f) => ({
+            value: f,
+            label: f === 'unused' ? t('reimburse.unused') : f === 'used' ? t('reimburse.used') : t('reimburse.all'),
+          }))}
+        />
         <InfoTip text={t('reimburse.howto')} label={t('common.info')} />
         </span>
         <div className="tab-filters">
@@ -602,16 +604,16 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
       )}
 
       {pendingIgnore && (
-        <div className="modal-overlay" onClick={() => setPendingIgnore(null)}>
+        <div className={`modal-overlay ${ignoreClose.closing ? 'closing' : ''}`} onClick={ignoreClose.requestClose}>
           <div className="modal confirm-modal" role="alertdialog" aria-modal="true" aria-label={t('reimburse.ignoreConfirmTitle')} onClick={(e) => e.stopPropagation()}>
             <div className="modal-head"><span>{t('reimburse.ignoreConfirmTitle')}</span></div>
             <p className="confirm-text">{t('reimburse.ignoreConfirm', { name: dataEn(pendingIgnore.name) })}</p>
             <div className="confirm-actions">
-              <button type="button" className="btn" onClick={() => setPendingIgnore(null)}>{t('common.cancel')}</button>
+              <button type="button" className="btn" onClick={ignoreClose.requestClose}>{t('common.cancel')}</button>
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => { store.setIgnored(pendingIgnore.cardId, pendingIgnore.name, true); setPendingIgnore(null); }}
+                onClick={() => { store.setIgnored(pendingIgnore.cardId, pendingIgnore.name, true); ignoreClose.requestClose(); }}
               >
                 {t('reimburse.ignore')}
               </button>

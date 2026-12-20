@@ -1765,3 +1765,226 @@ button svg { transition: transform 0.18s var(--spring); }
 .hold-status-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .hold-btns { margin-top: 0; flex-wrap: nowrap; flex-shrink: 0; }
 .hold-icon-btn { min-width: 34px; min-height: 30px; }
+
+/* ============================================================
+   v1.9.0 六种玻璃动效（按现有奶油底/藏青+芥末黄适配）
+   01 底栏速度形变（JS 在 App.tsx） 02 弹窗撑开+stagger
+   03 滤镜镜片分段 04 玻璃开关（与 03 共用 GlassSegmented）
+   05 悬浮栏滚动收拢 06 灵动岛 toast
+   ============================================================ */
+
+/* ---- 03/04 玻璃镜片分段控件 ---- */
+.glass-seg {
+  position: relative; display: inline-flex; padding: 3px; gap: 2px;
+  border-radius: 999px; background: var(--seg-track);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none; cursor: grab;
+}
+.glass-seg.pressing { cursor: grabbing; }
+.glass-seg-btn {
+  position: relative; z-index: 1; flex: 1 1 0; min-width: 62px;
+  border: none; background: none; min-height: 40px; padding: 6px 14px;
+  font-size: 10.5px; font-weight: 500; color: var(--muted);
+  border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+/* 全局 button 按压鼓起会错位双层文字，这里关掉，形变只在镜片上 */
+.glass-seg-btn:active, .glass-seg-btn.active:active {
+  transform: none; filter: none; box-shadow: none;
+}
+.glass-seg-lens {
+  position: absolute; top: 3px; bottom: 3px; left: 0; width: 100px;
+  transform-origin: 0 50%; border-radius: 999px; pointer-events: none; z-index: 0;
+  background: linear-gradient(180deg, rgba(255,253,242,0.78) 0%, rgba(253,243,215,0.68) 55%, rgba(251,231,161,0.62) 100%);
+  -webkit-backdrop-filter: blur(6px) saturate(1.9) brightness(1.05);
+  backdrop-filter: blur(6px) saturate(1.9) brightness(1.05);
+  border: 1px solid rgba(255,255,255,0.75);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(160,128,72,0.22),
+    inset 2px 0 4px rgba(255,96,96,0.16), inset -2px 0 4px rgba(84,156,255,0.20),
+    0 6px 16px rgba(160,128,72,0.20);
+  will-change: transform;
+  transition: opacity 0.18s ease, filter 0.18s ease;
+}
+/* 按住：镜片鼓起（JS scaleY）+ 变透明，松手恢复 */
+.glass-seg.pressing .glass-seg-lens { opacity: 0.68; filter: brightness(1.1) saturate(1.25); }
+.glass-seg.settling .glass-seg-lens { transition: transform 0.5s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.18s ease, filter 0.18s ease; }
+/* 镜内金字层：与按钮同布局，clip 到镜片矩形，拖到半字保留分界 */
+.glass-seg-gold {
+  position: absolute; inset: 3px; display: flex; gap: 2px; z-index: 2;
+  pointer-events: none; color: var(--mustard-ink);
+  clip-path: inset(0 calc(100% - var(--gx, 0px) - var(--gw, 0px)) 0 var(--gx, 0px) round 999px);
+}
+.glass-seg.settling .glass-seg-gold { transition: clip-path 0.5s cubic-bezier(0.34, 1.45, 0.64, 1); }
+.glass-seg-gold span {
+  flex: 1 1 0; min-width: 62px; display: flex; align-items: center; justify-content: center;
+  padding: 6px 14px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+}
+.earn-view-toggle .glass-seg { flex: 0 0 50%; max-width: 50%; }
+:root[data-theme="dark"] .glass-seg-lens {
+  background: linear-gradient(180deg, rgba(255,255,255,0.30) 0%, rgba(243,241,236,0.20) 55%, rgba(251,231,161,0.18) 100%);
+  border-color: rgba(255,255,255,0.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -1px 0 rgba(255,255,255,0.08),
+    inset 2px 0 4px rgba(255,96,96,0.2), inset -2px 0 4px rgba(84,156,255,0.24),
+    0 6px 16px rgba(0,0,0,0.4);
+}
+:root[data-theme="dark"] .glass-seg-gold { color: var(--mustard); }
+@media (prefers-reduced-transparency: reduce) {
+  .glass-seg-lens { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fdf3d7; }
+  :root[data-theme="dark"] .glass-seg-lens { background: #2a2f3c; }
+}
+
+/* ---- 02 选择弹窗/抽屉/tooltip：同一块玻璃向左上撑开，内容自下而上依次浮现 ---- */
+@keyframes glass-unfold {
+  from { opacity: 0.35; transform: translateY(30px) scale(0.94, 0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1, 1); }
+}
+.modal {
+  transform-origin: 82% 100%;
+  animation: glass-unfold 0.46s cubic-bezier(0.32, 0.72, 0.24, 1) both;
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.modal > *, .modal .add-card > *, .changelog-list > .changelog-entry:nth-child(-n+8) {
+  animation: rise-in 0.42s cubic-bezier(0.32, 0.72, 0.24, 1) both;
+}
+.modal > *:nth-child(1) { animation-delay: 0.05s; }
+.modal > *:nth-child(2) { animation-delay: 0.1s; }
+.modal > *:nth-child(3) { animation-delay: 0.15s; }
+.modal > *:nth-child(4) { animation-delay: 0.2s; }
+.modal > *:nth-child(5) { animation-delay: 0.25s; }
+.modal .add-card > *:nth-child(1) { animation-delay: 0.12s; }
+.modal .add-card > *:nth-child(2) { animation-delay: 0.17s; }
+.modal .add-card > *:nth-child(3) { animation-delay: 0.22s; }
+.modal .add-card > *:nth-child(4) { animation-delay: 0.27s; }
+.modal .add-card > *:nth-child(5) { animation-delay: 0.32s; }
+.changelog-list > .changelog-entry:nth-child(1) { animation-delay: 0.12s; }
+.changelog-list > .changelog-entry:nth-child(2) { animation-delay: 0.17s; }
+.changelog-list > .changelog-entry:nth-child(3) { animation-delay: 0.22s; }
+.changelog-list > .changelog-entry:nth-child(4) { animation-delay: 0.27s; }
+.changelog-list > .changelog-entry:nth-child(5) { animation-delay: 0.32s; }
+.changelog-list > .changelog-entry:nth-child(6) { animation-delay: 0.37s; }
+.changelog-list > .changelog-entry:nth-child(7) { animation-delay: 0.42s; }
+.changelog-list > .changelog-entry:nth-child(8) { animation-delay: 0.47s; }
+/* 收回：文字先藏（0.1s），边框/玻璃再收（延迟 0.08s 收缩） */
+.modal-overlay { transition: opacity 0.24s ease; }
+.modal-overlay.closing { opacity: 0; pointer-events: none; }
+.modal-overlay.closing .modal {
+  animation: none;
+  transition: transform 0.22s cubic-bezier(0.5, 0, 0.85, 0.4) 0.06s, opacity 0.2s ease 0.06s;
+  transform: translateY(26px) scale(0.95, 0.92); opacity: 0.4;
+}
+.modal-overlay.closing .modal > *, .modal-overlay.closing .modal .add-card > * {
+  animation: none; transition: opacity 0.1s ease; opacity: 0;
+}
+/* tooltip：从触发点方向撑开（below 向下展开、above 向上），收回同理 */
+@keyframes pop-unfold-below {
+  from { opacity: 0.3; transform: translateY(var(--pop-ty, 0%)) scale(0.92, 0.86); }
+  to { opacity: 1; transform: translateY(var(--pop-ty, 0%)) scale(1, 1); }
+}
+.info-pop { animation: pop-unfold-below 0.34s cubic-bezier(0.32, 0.72, 0.24, 1) both; }
+.info-pop.below { transform-origin: 18% 0%; }
+.info-pop.above { transform-origin: 18% 100%; }
+.info-pop.closing {
+  animation: none;
+  transition: transform 0.2s cubic-bezier(0.5, 0, 0.85, 0.4) 0.05s, opacity 0.18s ease 0.05s, color 0.09s ease;
+  transform: translateY(var(--pop-ty, 0%)) scale(0.94, 0.9);
+  opacity: 0.35; color: transparent;
+}
+.info-pop.closing * { transition: opacity 0.09s ease; opacity: 0; }
+
+/* ---- 05 悬浮栏：滚动时两侧按钮先收拢，栏身后变窄下沉；回顶部反序 ---- */
+.app-header { position: sticky; }
+.app-header::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  left: max(10px, calc(50vw - 430px)); right: max(10px, calc(50vw - 430px));
+  top: calc(6px + env(safe-area-inset-top)); bottom: 4px;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.46);
+  border: 1px solid rgba(255,255,255,0.7);
+  box-shadow: 0 14px 36px rgba(96,74,40,0.14), inset 0 1px 0 rgba(255,255,255,0.85);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  opacity: 0; transform: scaleX(1.015) translateY(-3px);
+  /* 栏身慢半拍：展开时先到、收拢时后动（延迟在 compact 态加） */
+  transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.32, 0.72, 0.24, 1);
+}
+.app-header .brand, .app-header .header-actions {
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0.24, 1), opacity 0.25s ease;
+  will-change: transform;
+}
+.app-header.compact::before {
+  opacity: 1; transform: scaleX(0.985) translateY(2px);
+  transition-delay: 0.09s, 0.09s; /* 两侧先收，栏身再变窄下沉 */
+}
+.app-header.compact .brand { transform: translateX(10px) scale(0.92); transform-origin: left center; }
+.app-header.compact .header-actions { transform: translateX(-10px) scale(0.92); transform-origin: right center; }
+:root[data-theme="dark"] .app-header::before {
+  background: rgba(34, 39, 52, 0.52); border-color: rgba(255,255,255,0.18);
+  box-shadow: 0 14px 36px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.22);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-header::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: #f7efdd; }
+  :root[data-theme="dark"] .app-header::before { background: #1c212c; }
+}
+
+/* ---- 06 灵动岛 toast：顶部黑胶囊，越撑越透，图标/文字先露、按钮后弹 ---- */
+@keyframes island-in {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.55, 0.7); background-color: rgba(8,10,14,0.96); }
+  55% { opacity: 1; transform: translateX(-50%) scale(1.03, 1.02); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1, 1); background-color: rgba(8,10,14,0.72); }
+}
+.toast.island {
+  position: fixed; z-index: 90;
+  top: calc(10px + env(safe-area-inset-top)); left: 50%;
+  transform: translateX(-50%);
+  width: max-content; max-width: min(540px, calc(100vw - 32px));
+  margin: 0; padding: 9px 8px 9px 12px;
+  background-color: rgba(8,10,14,0.72); color: #fff;
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: 0 18px 44px rgba(8,10,14,0.34), inset 0 1px 0 rgba(255,255,255,0.2);
+  animation: island-in 0.55s cubic-bezier(0.32, 0.72, 0.24, 1) both;
+  transform-origin: center top;
+}
+.toast-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+  background: var(--mustard); color: #1d2b4a;
+  animation: rise-in 0.34s cubic-bezier(0.32, 0.72, 0.24, 1) 0.1s both;
+}
+.toast-text { animation: rise-in 0.34s cubic-bezier(0.32, 0.72, 0.24, 1) 0.16s both; }
+.toast.island button {
+  animation: rise-in 0.34s cubic-bezier(0.34, 1.45, 0.64, 1) 0.28s both;
+  background: rgba(255,255,255,0.16); color: #fff;
+}
+@keyframes island-out {
+  from { opacity: 1; transform: translateX(-50%) scale(1, 1); background-color: rgba(8,10,14,0.72); }
+  to { opacity: 0; transform: translateX(-50%) scale(0.6, 0.72); background-color: rgba(8,10,14,0.96); }
+}
+.toast.island.closing { animation: island-out 0.3s cubic-bezier(0.5, 0, 0.85, 0.4) both; }
+.toast.island.closing .toast-icon, .toast.island.closing .toast-text, .toast.island.closing button {
+  animation: none; transition: opacity 0.1s ease; opacity: 0;
+}
+:root[data-theme="dark"] .toast.island { background-color: rgba(8,10,14,0.72); color: #fff; }
+:root[data-theme="dark"] .toast.island button { background: rgba(255,255,255,0.16); color: #fff; }
+@media (prefers-reduced-transparency: reduce) {
+  .toast.island { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(8,10,14,0.94); }
+}
+
+/* ---- v1.9.0 reduced-motion 总闸 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .glass-seg.settling .glass-seg-lens, .glass-seg.settling .glass-seg-gold,
+  .glass-seg-lens { transition: none !important; }
+  .modal, .modal > *, .modal .add-card > *, .changelog-list > .changelog-entry,
+  .info-pop, .toast.island, .toast-icon, .toast-text, .toast.island button {
+    animation: none !important;
+  }
+  .modal-overlay, .modal-overlay.closing .modal, .info-pop.closing,
+  .app-header::before, .app-header .brand, .app-header .header-actions {
+    transition: none !important;
+  }
+  .toast.island { transform: translateX(-50%); }
+}

@@ -28,6 +28,24 @@ export default function App() {
   const store = useStore();
   const [tab, setTab] = useState<Tab>('reimburse');
   const [msg, setMsg] = useState('');
+  const [toastClosing, setToastClosing] = useState(false);
+  const closeToast = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setMsg(''); return; }
+    setToastClosing(true);
+    window.setTimeout(() => { setMsg(''); setToastClosing(false); }, 300);
+  };
+  // v1.9.0 动效05 悬浮栏：滚动后两侧先收拢、栏身后变窄下沉；回顶部反序展开
+  const [headerCompact, setHeaderCompact] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setHeaderCompact(window.scrollY > 28));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, []);
   const [lang, setLangState] = useState<Lang>(getLang());
   const [theme, setThemeState] = useState<Theme>(readInitialTheme);
   const setTheme = (th: Theme) => {
@@ -58,7 +76,9 @@ export default function App() {
   // 水滴胶囊拖动：按住底栏来回滑动，松手吸附最近 tab（iOS 液态玻璃式）
   const [dragging, setDragging] = useState(false);
   const [dragOver, setDragOver] = useState<Tab | null>(null);
-  const dragRef = useRef<{ startX: number; moved: boolean; width: number } | null>(null);
+  const dragRef = useRef<{ startX: number; moved: boolean; width: number; left: number; lastX: number; lastT: number; vel: number } | null>(null);
+  const navDecayRaf = useRef(0);
+  const [settleNonce, setSettleNonce] = useState(0);
   const suppressClickRef = useRef(false);
   const indPosRef = useRef<{ left: number; width: number } | null>(null);
   // v1.8.22 性能：指示器只写 transform（translateX+scaleX，基准宽 100px），
@@ -85,22 +105,26 @@ export default function App() {
     const target = tabGeometry(idx); if (!target) return;
     ind.style.opacity = '1';
     if (!indPosRef.current) indPosRef.current = { ...target };
+    // v1.9.0 动效01：弹簧吸附——速度越快玻璃拉得越长、压得越扁，停稳轻弹回圆
     let raf = 0; const t0 = performance.now();
-    let prevX = indPosRef.current.left;
+    let vel = 0;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tick = (now: number) => {
       const pos = indPosRef.current!;
-      pos.left += (target.left - pos.left) * 0.28;
-      pos.width += (target.width - pos.width) * 0.28;
-      const speed = Math.abs(pos.left - prevX); prevX = pos.left;
-      const stretch = Math.min(speed * 2.2, 26);
-      applyInd(pos.left, pos.width, 1 + Math.min(speed * 0.012, 0.14), stretch);
-      if (now - t0 < 480 && (Math.abs(target.left - pos.left) > 0.4 || speed > 0.2)) raf = requestAnimationFrame(tick);
+      if (reduced) { pos.left = target.left; pos.width = target.width; applyInd(pos.left, pos.width, 1); return; }
+      vel = (vel + (target.left - pos.left) * 0.16) * 0.72;
+      pos.left += vel;
+      pos.width += (target.width - pos.width) * 0.3;
+      const speed = Math.abs(vel);
+      const stretch = Math.min(speed * 1.9, 36);
+      applyInd(pos.left, pos.width, 1 - Math.min(speed * 0.011, 0.18), stretch);
+      if (now - t0 < 900 && (Math.abs(target.left - pos.left) > 0.35 || speed > 0.25)) raf = requestAnimationFrame(tick);
       else { pos.left = target.left; pos.width = target.width; applyInd(pos.left, pos.width, 1); }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab]);
+  }, [tab, settleNonce]);
 
   const navCentersRef = useRef<number[]>([]);
   const nearestTab = (navX: number): Tab => {
@@ -125,7 +149,10 @@ export default function App() {
       const c = x + w / 2; x += w + 2; return c;
     });
     const width = indPosRef.current?.width ?? unit * 1.45;
-    dragRef.current = { startX: e.clientX, moved: false, width };
+    const left = indPosRef.current?.left ?? tabGeometry(activeIdx)?.left ?? 6;
+    dragRef.current = { startX: e.clientX, moved: false, width, left, lastX: e.clientX, lastT: performance.now(), vel: 0 };
+    // 按住先鼓起（慢速/静止态），拖快了再压扁
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) applyInd(left, width, 1.1);
   };
   const onNavPointerMove = (e: React.PointerEvent) => {
     const nav = navRef.current; const ind = indRef.current; const drag = dragRef.current;
@@ -135,23 +162,47 @@ export default function App() {
     const rect = nav.getBoundingClientRect();
     const navX = e.clientX - rect.left;
     const left = Math.max(4, Math.min(navX - drag.width / 2, rect.width - drag.width - 4));
-    const prev = indPosRef.current?.left ?? left;
-    const speed = Math.abs(left - prev);
-    const stretch = Math.min(speed * 1.6, 30);
+    // 速度绑定形变：拖越快越拉长越扁（scaleY 1.10 → 0.80），停住靠衰减环收窄回鼓
+    const now = performance.now();
+    const instVel = (e.clientX - drag.lastX) / Math.max(1, now - drag.lastT);
+    drag.vel = drag.vel * 0.55 + instVel * 0.45;
+    drag.lastX = e.clientX; drag.lastT = now; drag.left = left;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const speed = reduced ? 0 : Math.abs(drag.vel);
+    const stretch = Math.min(speed * 38, 48);
     indPosRef.current = { left, width: drag.width };
     ind.style.opacity = '1';
-    applyInd(left, drag.width, 1.10 + Math.min(speed * 0.008, 0.10), stretch);
+    applyInd(left, drag.width, 1.1 - Math.min(speed * 0.26, 0.3), stretch);
+    cancelAnimationFrame(navDecayRaf.current);
+    const decay = () => {
+      const d = dragRef.current;
+      if (!d || !d.moved) return;
+      d.vel *= 0.8;
+      if (Math.abs(d.vel) > 0.012) {
+        const sp = Math.abs(d.vel);
+        applyInd(d.left, d.width, 1.1 - Math.min(sp * 0.26, 0.3), Math.min(sp * 38, 48));
+        navDecayRaf.current = requestAnimationFrame(decay);
+      } else {
+        d.vel = 0;
+        applyInd(d.left, d.width, 1.1);
+      }
+    };
+    navDecayRaf.current = requestAnimationFrame(decay);
     const near = nearestTab(navX);
     setDragOver((cur) => (cur === near ? cur : near)); // 不变不重渲染
   };
   const onNavPointerEnd = (e: React.PointerEvent) => {
     const nav = navRef.current; const drag = dragRef.current;
     dragRef.current = null;
+    cancelAnimationFrame(navDecayRaf.current);
     if (!nav || !drag) return;
     if (drag.moved) {
       suppressClickRef.current = true;
       const rect = nav.getBoundingClientRect();
       setTab(nearestTab(e.clientX - rect.left));
+      setSettleNonce((n) => n + 1); // 同 tab 松手也弹性吸附回位
+    } else {
+      setSettleNonce((n) => n + 1); // 轻点后鼓起态收回
     }
     setDragging(false);
     setDragOver(null);
@@ -214,7 +265,7 @@ export default function App() {
             e.target.value = '';
           }}
         />
-        <header className="app-header">
+        <header className={`app-header ${headerCompact ? 'compact' : ''}`}>
           <div className="brand">
             <span className="brand-mark" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -238,9 +289,12 @@ export default function App() {
         </header>
 
         {msg ? (
-          <div className="toast" role="status">
-            {msg}
-            <button type="button" onClick={() => setMsg('')}>
+          <div className={`toast island ${toastClosing ? 'closing' : ''}`} role="status">
+            <span className="toast-icon" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg>
+            </span>
+            <span className="toast-text">{msg}</span>
+            <button type="button" aria-label="×" onClick={closeToast}>
               ×
             </button>
           </div>

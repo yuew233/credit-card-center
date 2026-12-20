@@ -14,7 +14,7 @@ import type { TransferBonus, TransferRate } from '../types';
 import { CURRENCY_VALUES, TRANSFER_BONUSES, TRANSFER_RATES } from '../data/reference';
 import { daysBetween, todayStr } from '../lib/dates';
 import { dataEn, t } from '../lib/i18n';
-import { Chip, Expand, InfoTip } from './shared';
+import { Expand, GlassSegmented, InfoTip } from './shared';
 
 type GroupMode = 'partner' | 'bank';
 
@@ -267,14 +267,11 @@ export function TransfersTab() {
       </div>
 
       <div className="tab-head">
-        <div className="chip-row">
-          <Chip active={mode === 'partner'} onClick={() => setMode('partner')}>
-            {t('transfers.byPartner')}
-          </Chip>
-          <Chip active={mode === 'bank'} onClick={() => setMode('bank')}>
-            {t('transfers.byBank')}
-          </Chip>
-        </div>
+        <GlassSegmented
+          value={mode}
+          onChange={setMode}
+          options={[{ value: 'partner', label: t('transfers.byPartner') }, { value: 'bank', label: t('transfers.byBank') }]}
+        />
         <div className="tab-sub">
           {t('transfers.count', { n: TRANSFER_RATES.length })}
         </div>

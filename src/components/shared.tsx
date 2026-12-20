@@ -1,6 +1,6 @@
 // 共享小组件：银行徽章（官方 logo，本地打包；没有 logo 的银行回退为纯色文字徽章）、筛选 chips、表单行、说明 tooltip。
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../lib/i18n';
 
@@ -259,12 +259,22 @@ function setOpenTip(id: string | null) {
 export function InfoTip({ text, label = t('common.info') }: { text: React.ReactNode; label?: string }) {
   const id = useId();
   const [pos, setPos] = useState<{ top: number; left: number; width: number; above: boolean } | null>(null);
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef(0);
+  // v1.9.0 动效02 收回：文字先藏、边框再收，240ms 后卸载
+  const requestClose = () => {
+    if (closing) return;
+    if (prefersReducedMotion()) { setPos(null); setOpenTip(null); return; }
+    setClosing(true);
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => { setPos(null); setClosing(false); setOpenTip(null); }, 240);
+  };
   const btnRef = useRef<HTMLButtonElement>(null);
 
   // 别的 tooltip 打开时关掉自己
   useEffect(() => {
     const onChange = () => {
-      if (openTipId !== id) setPos(null);
+      if (openTipId !== id) { setPos(null); setClosing(false); }
     };
     tipListeners.add(onChange);
     return () => {
@@ -275,10 +285,7 @@ export function InfoTip({ text, label = t('common.info') }: { text: React.ReactN
 
   useEffect(() => {
     if (!pos) return;
-    const close = () => {
-      setPos(null);
-      if (openTipId === id) setOpenTip(null);
-    };
+    const close = () => { requestClose(); };
     document.addEventListener('click', close);
     window.addEventListener('scroll', close, true);
     window.addEventListener('resize', close);
@@ -292,8 +299,7 @@ export function InfoTip({ text, label = t('common.info') }: { text: React.ReactN
   const toggle = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (pos) {
-      setPos(null);
-      setOpenTip(null);
+      requestClose();
       return;
     }
     const rect = btnRef.current?.getBoundingClientRect();
@@ -324,13 +330,13 @@ export function InfoTip({ text, label = t('common.info') }: { text: React.ReactN
       {pos
         ? createPortal(
             <div
-              className="info-pop"
+              className={`info-pop ${pos.above ? 'above' : 'below'} ${closing ? 'closing' : ''}`}
               role="tooltip"
               style={{
                 top: pos.top,
                 left: pos.left,
                 width: pos.width,
-                transform: pos.above ? 'translateY(-100%)' : undefined,
+                ['--pop-ty' as string]: pos.above ? '-100%' : '0%',
               }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -350,4 +356,236 @@ export function Expand({ open, children }: { open: boolean; children: React.Reac
       <div className="expand-anim-inner">{children}</div>
     </div>
   );
+}
+
+/**
+ * v1.9.0 玻璃镜片分段控件（动效 03 相机滤镜 + 04 玻璃开关）：
+ * 一块玻璃镜片罩住选中项；按住横拖镜片跟手、速度越快拉得越宽压得越扁，
+ * 停住自动收窄，松手吸附最近一项并轻弹收圆（拖到半路可反悔，落点按镜片圆心算）。
+ * 轻点直接弹过去。镜片内文字染芥末金（双层文字 + clip-path 裁切，
+ * 拖到半个字保留金/原色分界），镜外保持原色。reduced-motion 时无形变、直接切换。
+ */
+export function GlassSegmented<T extends string>({
+  options,
+  value,
+  onChange,
+  ariaLabel,
+  className = '',
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const lensRef = useRef<HTMLSpanElement>(null);
+  const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [pressing, setPressing] = useState(false);
+  const [settling, setSettling] = useState(false);
+  const dragRef = useRef<{
+    pointerId: number; startX: number; startCenter: number; center: number;
+    lastX: number; lastT: number; vel: number; moved: boolean;
+  } | null>(null);
+  const decayRaf = useRef(0);
+  const settleTimer = useRef(0);
+
+  const geometry = () =>
+    btnRefs.current.map((b) =>
+      b ? { left: b.offsetLeft, width: b.offsetWidth, center: b.offsetLeft + b.offsetWidth / 2 } : { left: 0, width: 0, center: 0 },
+    );
+
+  // 镜片形变只写 transform + clip 变量（合成层，不触发重排）
+  const applyLens = (center: number, width: number, vel: number, bulge: boolean) => {
+    const root = rootRef.current; const lens = lensRef.current;
+    if (!root || !lens || width <= 0) return;
+    const reduced = prefersReducedMotion();
+    const speed = reduced ? 0 : Math.abs(vel); // px/ms
+    const stretch = Math.min(speed * 30, width * 0.5);
+    const scaleY = reduced ? 1 : (bulge ? 1.16 : 1) - Math.min(speed * 0.22, 0.34);
+    const left = center - (width + stretch) / 2;
+    lens.style.transform = `translateX(${left}px) scaleX(${(width + stretch) / 100}) scaleY(${scaleY})`;
+    root.style.setProperty('--gx', `${left - 3}px`);
+    root.style.setProperty('--gw', `${width + stretch}px`);
+  };
+
+  const widthAt = (center: number) => {
+    const g = geometry();
+    if (g.length === 0) return 0;
+    if (center <= g[0].center) return g[0].width;
+    if (center >= g[g.length - 1].center) return g[g.length - 1].width;
+    for (let i = 0; i < g.length - 1; i++) {
+      if (center >= g[i].center && center <= g[i + 1].center) {
+        const k = (center - g[i].center) / Math.max(1, g[i + 1].center - g[i].center);
+        return g[i].width + (g[i + 1].width - g[i].width) * k;
+      }
+    }
+    return g[0].width;
+  };
+
+  const place = (idx: number, animate: boolean) => {
+    const g = geometry()[idx];
+    if (!g || g.width <= 0) return;
+    window.clearTimeout(settleTimer.current);
+    if (animate && !prefersReducedMotion()) {
+      setSettling(true);
+      settleTimer.current = window.setTimeout(() => setSettling(false), 540);
+    } else {
+      setSettling(false);
+    }
+    applyLens(g.center, g.width, 0, false);
+  };
+
+  const selectedIdx = Math.max(0, options.findIndex((o) => o.value === value));
+
+  // 值变化（点击/键盘/外部）→ 镜片弹过去；拖动中不抢（layout effect 防首帧镜片闪位）
+  useLayoutEffect(() => {
+    if (!dragRef.current) place(selectedIdx, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, options.map((o) => o.label).join('|')]);
+
+  // 容器尺寸变化（旋转/语言切换改宽）→ 无动画贴合
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => { if (!dragRef.current) place(selectedIdx, false); });
+    ro.observe(root);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedIdx]);
+
+  useEffect(() => () => {
+    cancelAnimationFrame(decayRaf.current);
+    window.clearTimeout(settleTimer.current);
+  }, []);
+
+  // 按住不动：速度衰减，镜片从拉伸态收窄回鼓起态
+  const startDecay = () => {
+    cancelAnimationFrame(decayRaf.current);
+    const tick = () => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      drag.vel *= 0.8;
+      if (Math.abs(drag.vel) > 0.01) {
+        applyLens(drag.center, widthAt(drag.center), drag.vel, true);
+        decayRaf.current = requestAnimationFrame(tick);
+      } else {
+        drag.vel = 0;
+        applyLens(drag.center, widthAt(drag.center), 0, true);
+      }
+    };
+    decayRaf.current = requestAnimationFrame(tick);
+  };
+
+  const nearestIdx = (center: number) => {
+    const g = geometry();
+    let best = 0; let bestDist = Infinity;
+    g.forEach((item, i) => {
+      const d = Math.abs(item.center - center);
+      if (d < bestDist) { bestDist = d; best = i; }
+    });
+    return best;
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    const root = rootRef.current;
+    if (!root || e.button > 0) return;
+    root.setPointerCapture(e.pointerId);
+    const g = geometry()[selectedIdx];
+    const center = g ? g.center : 0;
+    dragRef.current = {
+      pointerId: e.pointerId, startX: e.clientX, startCenter: center, center,
+      lastX: e.clientX, lastT: performance.now(), vel: 0, moved: false,
+    };
+    setSettling(false);
+    setPressing(true);
+    applyLens(center, widthAt(center), 0, true); // 按住原地鼓起变透明（04）
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const drag = dragRef.current;
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    if (!drag.moved && Math.abs(dx) < 4) return;
+    drag.moved = true;
+    const now = performance.now();
+    const dt = Math.max(1, now - drag.lastT);
+    const instVel = (e.clientX - drag.lastX) / dt;
+    drag.vel = drag.vel * 0.55 + instVel * 0.45;
+    drag.lastX = e.clientX; drag.lastT = now;
+    const g = geometry();
+    const min = g[0]?.center ?? 0;
+    const max = g[g.length - 1]?.center ?? min;
+    drag.center = Math.max(min, Math.min(max, drag.startCenter + dx));
+    applyLens(drag.center, widthAt(drag.center), drag.vel, true);
+    startDecay();
+  };
+
+  const endPointer = (e: React.PointerEvent, cancelled: boolean) => {
+    const drag = dragRef.current;
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    dragRef.current = null;
+    cancelAnimationFrame(decayRaf.current);
+    setPressing(false);
+    const root = rootRef.current;
+    if (cancelled || !root) { place(selectedIdx, true); return; }
+    let idx: number;
+    if (!drag.moved) {
+      // 轻点：落点所在项，镜片直接弹过去
+      const rect = root.getBoundingClientRect();
+      idx = nearestIdx(e.clientX - rect.left);
+    } else {
+      // 拖动松手：按镜片圆心 + 甩动投影吸附最近一项
+      idx = nearestIdx(drag.center + drag.vel * 70);
+    }
+    place(idx, true);
+    if (options[idx] && options[idx].value !== value) onChange(options[idx].value);
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      className={`glass-seg ${pressing ? 'pressing' : ''} ${settling ? 'settling' : ''} ${className}`}
+      role="group"
+      aria-label={ariaLabel}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={(e) => endPointer(e, false)}
+      onPointerCancel={(e) => endPointer(e, true)}
+    >
+      <span ref={lensRef} className="glass-seg-lens" aria-hidden="true" />
+      {options.map((o, i) => (
+        <button
+          key={o.value}
+          ref={(el) => { btnRefs.current[i] = el; }}
+          type="button"
+          className={`glass-seg-btn ${o.value === value ? 'active' : ''}`}
+          aria-pressed={o.value === value}
+          onClick={() => onChange(o.value)}
+        >
+          {o.label}
+        </button>
+      ))}
+      <div className="glass-seg-gold" aria-hidden="true">
+        {options.map((o) => <span key={o.value}>{o.label}</span>)}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * v1.9.0 弹窗收回（动效 02）：先藏文字、边框再收，约 240ms 后真正卸载。
+ * reduced-motion 时直接关。用法：const { closing, requestClose } = useGlassClose(() => setOpen(false));
+ */
+export function useGlassClose(close: () => void) {
+  const [closing, setClosing] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const requestClose = () => {
+    if (closing) return;
+    if (prefersReducedMotion()) { close(); return; }
+    setClosing(true);
+    timer.current = window.setTimeout(() => { close(); setClosing(false); }, 240);
+  };
+  return { closing, requestClose };
 }

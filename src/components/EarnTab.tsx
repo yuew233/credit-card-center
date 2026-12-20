@@ -16,7 +16,7 @@ import { CURRENCY_VALUES } from '../data/reference';
 import { todayStr } from '../lib/dates';
 import { dataEn, getLang, t } from '../lib/i18n';
 import { CATEGORY_ORDER, categoryDetail, categoryLabel, categoryShortLabel } from '../lib/categories';
-import { BankBadge, Expand, InfoTip } from './shared';
+import { BankBadge, Expand, GlassSegmented, InfoTip } from './shared';
 
 const CURRENCY_BY_BANK: Record<string, string> = {
   Chase: 'Chase UR',
@@ -310,14 +310,11 @@ export function EarnTab({ store }: { store: Store }) {
       ) : null}
 
       <div className="earn-view-toggle">
-        <div className="chip-row">
-          <button type="button" className={`chip ${!showMarket ? 'active' : ''}`} onClick={() => setShowMarket(false)}>
-            {t('earn.showMine')}
-          </button>
-          <button type="button" className={`chip ${showMarket ? 'active' : ''}`} onClick={() => setShowMarket(true)}>
-            {t('earn.showAll')}
-          </button>
-        </div>
+        <GlassSegmented
+          value={showMarket ? 'all' : 'mine'}
+          onChange={(v) => setShowMarket(v === 'all')}
+          options={[{ value: 'mine', label: t('earn.showMine') }, { value: 'all', label: t('earn.showAll') }]}
+        />
         <span className="tab-head-info">
           <InfoTip text={t('earn.legend')} label={t('common.info')} />
         </span>
