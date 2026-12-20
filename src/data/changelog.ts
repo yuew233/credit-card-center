@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.9.4', date: '2026-12-20', zh: '「刷哪张」改名「返现」（Cash Back）', en: 'Tab renamed to Cash Back' },
   { version: 'v1.9.3', date: '2026-12-20', zh: '补 Citi Double Cash：目录年费 $0、刷哪张「其他」2% 现金兜底（持卡后自动出现）', en: 'Added Citi Double Cash earn rate' },
   { version: 'v1.9.2', date: '2026-12-20', zh: '刷哪张页去掉底部无关提示；「转分不可逆」只在转分页页脚显示', en: 'Removed stray footnote on Best Card; transfer warning only on Transfers' },
   { version: 'v1.9.1', date: '2026-12-20', zh: '底栏顺序调整：刷哪张移到第二位，持卡/转分依次后移', en: 'Tab order: Which card moved to second position' },

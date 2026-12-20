@@ -37,7 +37,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'tab.reimburse': { zh: '报销', en: 'Reimbursements' },
   'tab.holdings': { zh: '持卡', en: 'Cards' },
   'tab.transfers': { zh: '转分', en: 'Transfers' },
-  'tab.earn': { zh: '刷哪张', en: 'Best Card' },
+  'tab.earn': { zh: '返现', en: 'Cash Back' },
   'tab.settings': { zh: '设置', en: 'Settings' },
   'btn.import': { zh: '导入', en: 'Import' },
   'btn.sample': { zh: '示例卡', en: 'Samples' },
@@ -56,7 +56,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'welcome.note': { zh: '数据仅存本浏览器', en: 'Data stays in this browser' },
   'app.footer': { zh: '以银行官网为准 · 转分不可逆', en: 'Issuer terms govern · Transfers irreversible' },
   'app.footerPlain': { zh: '以银行官网为准', en: 'Issuer terms govern' },
-  'app.version': { zh: 'v1.9.3', en: 'v1.9.3' },
+  'app.version': { zh: 'v1.9.4', en: 'v1.9.4' },
 
   // ---- 通用 ----
   'common.unknownDate': { zh: '待确认', en: 'To confirm' },
