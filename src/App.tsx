@@ -329,7 +329,7 @@ export default function App() {
           )}
         </main>
 
-        <footer className="app-footer">{t('app.footer')}</footer>
+        <footer className="app-footer">{tab === 'transfers' ? t('app.footer') : t('app.footerPlain')}</footer>
 
         <nav
           className={`bottom-nav ${dragging ? 'dragging' : ''}`}

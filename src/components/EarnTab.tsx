@@ -337,9 +337,6 @@ export function EarnTab({ store }: { store: Store }) {
           />
         ))}
       </div>
-      <div className="foot-info">
-        <InfoTip text={t('earn.footNote')} label={t('common.info')} />
-      </div>
     </div>
   );
 }
