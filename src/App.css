@@ -1989,3 +1989,19 @@ button svg { transition: transform 0.18s var(--spring); }
   }
   .toast.island { transform: translateX(-50%); }
 }
+
+/* v1.9.7：ⓘ 紧挨类别标题；展开改对角双箭头图标 */
+.half-card-head-wrap { flex-direction: column; }
+.half-card-title-row { display: flex; align-items: center; gap: 5px; min-height: 24px; }
+.half-card-title-btn { background: none; border: none; padding: 2px 0; cursor: pointer; font: inherit; color: var(--text); text-align: left; }
+.half-card-title-btn:disabled { cursor: default; color: var(--text); -webkit-text-fill-color: var(--text); }
+.half-card-info { position: static; display: flex; align-items: center; }
+.half-card-expand-btn { margin-left: auto; background: none; border: none; padding: 4px; cursor: pointer; color: var(--muted); display: flex; align-items: center; }
+.expand-diag { transition: transform 0.35s cubic-bezier(0.32,0.72,0.24,1); }
+.expand-diag.open { transform: rotate(180deg); }
+.half-card-summary-btn { flex: 1; background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: var(--text); text-align: left; display: flex; align-items: flex-end; }
+.half-card-summary-btn .half-card-summary { flex: 1; }
+.half-card.squeezed .half-card-info, .half-card.squeezed .half-card-expand-btn, .half-card.squeezed .half-card-summary-btn { display: none; }
+.half-card.squeezed .half-card-title-row { flex: 1; justify-content: center; }
+.half-card.open .half-card-head-wrap { flex: 0 0 auto; }
+@media (prefers-reduced-motion: reduce) { .expand-diag { transition: none; } }

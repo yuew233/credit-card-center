@@ -169,32 +169,42 @@ function CategorySection({
   return (
     <div className={`earn-cat half-card ${flat ? 'flat' : ''} ${open && !flat ? 'open' : ''} ${squeezed && !flat ? 'squeezed' : ''} ${solo && !flat ? 'solo' : ''}`}>
       <div className="half-card-head-wrap">
-      <button type="button" className="half-card-head" aria-expanded={flat ? undefined : open} onClick={flat ? undefined : onToggle} disabled={flat}>
-        <span className="earn-cat-name">{label}</span>
-        {!flat ? <span className={`expand-arrow half-card-chevron ${open ? 'up' : ''}`}>▾</span> : null}
+        <div className="half-card-title-row">
+          <button type="button" className="half-card-title-btn" aria-expanded={flat ? undefined : open} onClick={flat ? undefined : onToggle} disabled={flat}>
+            <span className="earn-cat-name">{label}</span>
+          </button>
+          {!open && !flat && (categoryDetail(catKey) || primary?.reason || primary?.note || primary?.validUntil) ? (
+            <span className="half-card-info">
+              <InfoTip
+                label={t('common.info')}
+                text={
+                  <>
+                    {categoryDetail(catKey) ? <p>{label} · {categoryDetail(catKey)}</p> : null}
+                    {primary?.reason ? <p>{dataEn(primary.cardName)}{getLang() === 'en' ? ': ' : '：'}{dataEn(primary.reason)}</p> : null}
+                    {primary?.note ? <p>{dataEn(primary.note)}</p> : null}
+                    {primary?.quarterly && primary.validUntil ? <p>{getLang() === 'en' ? 'Until' : '至'} {primary.validUntil}</p> : null}
+                  </>
+                }
+              />
+            </span>
+          ) : null}
+          {!flat ? (
+            <button type="button" className="half-card-expand-btn" aria-label={open ? 'collapse' : 'expand'} aria-expanded={open} onClick={onToggle}>
+              <svg className={`expand-diag ${open ? 'open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 3h6v6" /><path d="M21 3l-7 7" /><path d="M9 21H3v-6" /><path d="M3 21l7-7" />
+              </svg>
+            </button>
+          ) : null}
+        </div>
         {primary && !open && !flat ? (
-          <span className="half-card-summary">
-            <BankBadge bank={primary.bank} size="xs" />
-            <span className="half-card-summary-name">{dataEn(primary.cardName)}</span>
-            <span className="earn-rate">{primary.rateText || t('earn.unverifiedRate')}</span>
-          </span>
+          <button type="button" className="half-card-summary-btn" onClick={onToggle}>
+            <span className="half-card-summary">
+              <BankBadge bank={primary.bank} size="xs" />
+              <span className="half-card-summary-name">{dataEn(primary.cardName)}</span>
+              <span className="earn-rate">{primary.rateText || t('earn.unverifiedRate')}</span>
+            </span>
+          </button>
         ) : null}
-      </button>
-      {!open && !flat && (categoryDetail(catKey) || primary?.reason || primary?.note || primary?.validUntil) ? (
-        <span className="half-card-info">
-          <InfoTip
-            label={t('common.info')}
-            text={
-              <>
-                {categoryDetail(catKey) ? <p>{label} · {categoryDetail(catKey)}</p> : null}
-                {primary?.reason ? <p>{dataEn(primary.cardName)}{getLang() === 'en' ? ': ' : '：'}{dataEn(primary.reason)}</p> : null}
-                {primary?.note ? <p>{dataEn(primary.note)}</p> : null}
-                {primary?.quarterly && primary.validUntil ? <p>{getLang() === 'en' ? 'Until' : '至'} {primary.validUntil}</p> : null}
-              </>
-            }
-          />
-        </span>
-      ) : null}
       </div>
 
       {(() => { const body = (<>

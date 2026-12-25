@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.9.7', date: '2026-12-25', zh: '返现：ⓘ 紧挨类别标题；展开箭头换成对角双箭头图标', en: 'Cash Back: info icon next to category title; diagonal expand icon' },
   { version: 'v1.9.6', date: '2026-12-25', zh: '返现：类别卡的 ⓘ 从返现率旁挪到类别标题行，更清晰', en: 'Cash Back: category info icon moved to the category title row' },
   { version: 'v1.9.5', date: '2026-12-24', zh: '持卡：开卡日未知显示「5年+」；已知开卡日的卡在时长旁显示开卡日期，方便看年费时间', en: 'Cards: unknown open date shows 5+ yr; known open date shown next to duration for annual-fee timing' },
   { version: 'v1.9.4', date: '2026-12-20', zh: '「刷哪张」改名「返现」（Cash Back）', en: 'Tab renamed to Cash Back' },
