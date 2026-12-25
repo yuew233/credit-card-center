@@ -52,7 +52,8 @@ export function monthsBetween(a: string, b: string): number {
 /** 持有时长中文，如 "1年3个月" / "8个月" / "12天"；lang=en 时返回英文 */
 export function heldDuration(openedOn: string | null, closedOn: string | null, today: Date = new Date(), lang: 'zh' | 'en' = 'zh'): string {
   const unknown = lang === 'en' ? 'Unknown' : '未知';
-  if (!openedOn) return unknown;
+  // 开卡日未知按 5 年以上显示（老卡多半如此）；日期本身不显示，避免误导年费时间
+  if (!openedOn) return lang === 'en' ? '5+ yr' : '5年+';
   const end = closedOn ? parseDate(closedOn) : today;
   const start = parseDate(openedOn);
   if (end < start) return unknown;

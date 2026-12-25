@@ -39,7 +39,7 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
       <button type="button" className="hold-summary" onClick={() => setOpen(!open)}>
         <BankBadge bank={card.bank} />
         <span className="hold-name">{dataEn(card.name)}</span>
-        <span className="hold-duration">{heldDuration(card.openedOn, card.closedOn, undefined, lang)}</span>
+        <span className="hold-duration">{heldDuration(card.openedOn, card.closedOn, undefined, lang)}{card.openedOn ? ` · ${fmtShort(card.openedOn)}` : ''}</span>
         <span className={`elig-pill elig-${eligibility.status}`}>{statusText(eligibility.status)}</span>
         <span className={`hold-chevron expand-arrow ${open ? 'up' : ''}`}>▾</span>
       </button>
