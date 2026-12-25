@@ -56,7 +56,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'welcome.note': { zh: '数据仅存本浏览器', en: 'Data stays in this browser' },
   'app.footer': { zh: '以银行官网为准 · 转分不可逆', en: 'Issuer terms govern · Transfers irreversible' },
   'app.footerPlain': { zh: '以银行官网为准', en: 'Issuer terms govern' },
-  'app.version': { zh: 'v1.9.5', en: 'v1.9.5' },
+  'app.version': { zh: 'v1.9.6', en: 'v1.9.6' },
 
   // ---- 通用 ----
   'common.unknownDate': { zh: '待确认', en: 'To confirm' },
