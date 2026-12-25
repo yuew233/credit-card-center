@@ -4,7 +4,7 @@
 
 import type { HeldCard } from '../types';
 import { MARRIOTT_PAIR, PRODUCT_MAP, SAPPHIRE_FAMILY } from '../data/catalog';
-import { addMonths, fmtShort, todayStr } from './dates';
+import { addDays, addMonths, fmtShort, todayStr } from './dates';
 import { ruleNoteEn, t } from './i18n';
 
 export interface Eligibility {
@@ -228,4 +228,59 @@ export function fiveTwentyFourDetail(cards: HeldCard[], today: Date): FiveTwenty
     .filter((c) => c.kind === 'personal' && c.openedOn && c.openedOn > cutoff && c.openedOn <= t)
     .sort((a, b) => (a.openedOn! < b.openedOn! ? -1 : 1))
     .map((card) => ({ card, dropOutOn: addMonths(card.openedOn!, 24) }));
+}
+
+/** Amex charge card 产品（不占 5 张信用卡槽位）：Gold / Platinum / Green / Centurion 及联名版。 */
+const AMEX_CHARGE_IDS = new Set([
+  'amex-gold',
+  'amex-platinum',
+  'amex-green',
+  'amex-centurion',
+  'amex-platinum-for-schwab',
+  'amex-platinum-for-morgan-stanley',
+  'amex-platinum-for-goldman-sachs',
+]);
+
+function isAmexCharge(card: HeldCard): boolean {
+  if (card.productId) return AMEX_CHARGE_IDS.has(card.productId);
+  // 自定义卡只能按卡名猜：纯 Gold/Platinum/Green/Centurion 视为 charge（Delta Gold 等联名卡是信用卡，不在此列）
+  return /^(gold|platinum|green|centurion)$/i.test(card.name.trim());
+}
+
+export interface ApplicationRules {
+  /** 5/24 当前计数（过去 24 个月开的个人卡，已关也计；商业卡不计） */
+  f524: number;
+  /** 下一张掉出 5/24 的日期（窗口内最老一张开卡日 + 24 个月），无则 null */
+  nextDropOutOn: string | null;
+  /** 开卡日未知的个人卡张数：未计入 5/24，计数可能偏低 */
+  unknownPersonal: number;
+  /** Chase 2/30：过去 30 天开的 Chase 卡数（含商业卡）/ 上限 2 */
+  chase30: number;
+  /** Citi 1/8：过去 8 天开的 Citi 个人卡数 / 上限 1 */
+  citi8: number;
+  /** Citi 2/65：过去 65 天开的 Citi 个人卡数 / 上限 2 */
+  citi65: number;
+  /** Amex 信用卡槽位：持有中的 Amex 信用卡数（charge card 不计）/ 上限 5 */
+  amexSlots: number;
+}
+
+/** 申请规则计数器：全部按开卡日期动态计算，开卡日未知的卡不计入（并单独计数提示）。 */
+export function applicationRules(cards: HeldCard[], today: Date): ApplicationRules {
+  const t = todayStr(today);
+  const openedWithin = (days: number, pred: (c: HeldCard) => boolean) =>
+    cards.filter(
+      (c) => pred(c) && c.openedOn && c.openedOn <= t && c.openedOn > addDays(t, -days),
+    ).length;
+  const detail = fiveTwentyFourDetail(cards, today);
+  return {
+    f524: detail.length,
+    nextDropOutOn: detail[0]?.dropOutOn ?? null,
+    unknownPersonal: cards.filter((c) => c.kind === 'personal' && !c.openedOn).length,
+    chase30: openedWithin(30, (c) => c.bank === 'Chase'),
+    citi8: openedWithin(8, (c) => c.bank === 'Citi' && c.kind === 'personal'),
+    citi65: openedWithin(65, (c) => c.bank === 'Citi' && c.kind === 'personal'),
+    amexSlots: cards.filter(
+      (c) => c.bank === 'Amex' && c.status === 'open' && !isAmexCharge(c),
+    ).length,
+  };
 }

@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react';
 import type { HeldCard } from '../types';
 import type { Store } from '../lib/store';
-import { evaluateCard, fiveTwentyFour, fiveTwentyFourDetail, type Eligibility } from '../lib/churn';
+import { applicationRules, evaluateCard, fiveTwentyFour, fiveTwentyFourDetail, type Eligibility } from '../lib/churn';
 import { CATALOG } from '../data/catalog';
 import { annualFeeForCard, productForCard } from '../lib/derived';
 import { addMonths, fmtShort, heldDuration } from '../lib/dates';
@@ -266,6 +266,7 @@ export function HoldingsTab({ store }: { store: Store }) {
   }, [evaluated]);
 
   const f524 = fiveTwentyFour(store.state.cards, today);
+  const rules = applicationRules(store.state.cards, today);
   const banks = useMemo(() => [...new Set(store.state.cards.map((c) => c.bank).filter(Boolean))].sort(), [store.state.cards]);
 
   const filtered = evaluated.filter(({ card, eligibility }) => {
@@ -317,6 +318,41 @@ export function HoldingsTab({ store }: { store: Store }) {
         <div className="overview-item">
           <span className="overview-num">{f524}/5</span>
           <span className="overview-label">{t('holdings.f524')}</span>
+        </div>
+      </div>
+
+      {/* 申请规则计数器：数字为主，口径进 tooltip；到上限标红，未到标绿 */}
+      <div className="rules-strip">
+        <div className="rules-strip-head">
+          <span>{t('holdings.rulesTitle')}</span>
+          <InfoTip text={t('holdings.rulesCounterNote')} label={t('common.info')} />
+          {rules.unknownPersonal > 0 ? (
+            <span className="rules-unknown">{t('holdings.unknownShort', { n: rules.unknownPersonal })}</span>
+          ) : null}
+        </div>
+        <div className="rules-grid">
+          <div className="rules-cell">
+            <span className={`rules-num ${rules.f524 >= 5 ? 'red' : 'green'}`}>{rules.f524}/5</span>
+            <span className="rules-label">5/24</span>
+          </div>
+          <div className="rules-cell">
+            <span className="rules-num rules-date">{rules.nextDropOutOn ? fmtShort(rules.nextDropOutOn) : '—'}</span>
+            <span className="rules-label">{t('holdings.nextDropOut')}</span>
+          </div>
+          <div className="rules-cell">
+            <span className={`rules-num ${rules.chase30 >= 2 ? 'red' : 'green'}`}>{rules.chase30}/2</span>
+            <span className="rules-label">{t('holdings.chase230')}</span>
+          </div>
+          <div className="rules-cell">
+            <span className={`rules-num ${rules.citi8 >= 1 || rules.citi65 >= 2 ? 'red' : 'green'}`}>
+              {rules.citi8}/1 · {rules.citi65}/2
+            </span>
+            <span className="rules-label">{t('holdings.citiRules')}</span>
+          </div>
+          <div className="rules-cell">
+            <span className={`rules-num ${rules.amexSlots >= 5 ? 'red' : 'green'}`}>{rules.amexSlots}/5</span>
+            <span className="rules-label">{t('holdings.amexSlots')}</span>
+          </div>
         </div>
       </div>
 

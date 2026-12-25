@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.10.0', date: '2026-12-25', zh: '持卡新增申请规则计数器：5/24+下一出槽日、Chase 2/30、Citi 1/8·2/65、Amex 槽位（charge card 不占槽），日期未知卡不计并提示；报销顶部新增临期倒计时：30 天内到期项按日期排、剩余额度+剩余天数，≤7 天标红，点一行打开该项', en: 'Cards: application-rule counters (5/24 + next drop-off, Chase 2/30, Citi 1/8·2/65, Amex slots excl. charge cards; undated cards excluded with a note). Reimbursements: expiring countdown at top, items due within 30 days sorted by date with balance and days left, red within 7 days, tap to open' },
   { version: 'v1.9.7', date: '2026-12-25', zh: '返现：ⓘ 紧挨类别标题；展开箭头换成对角双箭头图标', en: 'Cash Back: info icon next to category title; diagonal expand icon' },
   { version: 'v1.9.6', date: '2026-12-25', zh: '返现：类别卡的 ⓘ 从返现率旁挪到类别标题行，更清晰', en: 'Cash Back: category info icon moved to the category title row' },
   { version: 'v1.9.5', date: '2026-12-24', zh: '持卡：开卡日未知显示「5年+」；已知开卡日的卡在时长旁显示开卡日期，方便看年费时间', en: 'Cards: unknown open date shows 5+ yr; known open date shown next to duration for annual-fee timing' },

@@ -21,12 +21,11 @@ import { daysBetween, fmtShort, todayStr } from '../lib/dates';
 import { BankBadge, GlassSegmented, IconEyeOff, IconPlus, InfoTip, prefersReducedMotion, useCountUp, useGlassClose } from './shared';
 import { dataEn, getLang, t } from '../lib/i18n';
 
-/** 临期：本周期可用、非月度周期、截至日距今天 ≤ 45 天（月度福利每月都轮换，不标临期；与 Space 站同口径）。 */
+/** 临期：本周期可用、还有余额、截至日距今天 ≤ 30 天（含月度，月末清零同样算临期）。 */
 export function isExpiringSoon(view: BenefitView, today: string): boolean {
-  if (view.status !== 'available' || !view.periodEnd) return false;
-  if (view.benefit.cycle === 'monthly') return false;
+  if (view.status !== 'available' || !view.periodEnd || view.remaining <= 0) return false;
   const d = daysBetween(today, view.periodEnd);
-  return d >= 0 && d <= 45;
+  return d >= 0 && d <= 30;
 }
 
 type StatusFilter = 'unused' | 'used' | 'all';
@@ -371,13 +370,28 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
       view.benefit.cycle !== 'per_stay',
   );
   const unusedTotal = summaryBase.reduce((s, { view }) => s + view.remaining, 0);
-  // 临近到期 / 重置：45 天内到期或重置且还有余额（月度、每次入住不算）
   const animatedTotal = useCountUp(unusedTotal);
-  const expiringCount = summaryBase.filter(({ view }) => {
-    if (!view.periodEnd || view.benefit.cycle === 'monthly') return false;
-    const d = daysBetween(todayS, view.periodEnd);
-    return d >= 0 && d <= 45;
-  }).length;
+  // 临期倒计时：30 天内到期、还有余额、未忽略，按到期日升序（含月度；每次入住无固定到期日不列）。
+  // 周年类（annual/anniversary、multi_year）开卡日未知时到期日是估算口径，不推导、单独计数注明。
+  const isUndatedAnniversary = (view: BenefitView, openedOn: string | null | undefined) =>
+    !openedOn &&
+    ((view.benefit.cycle === 'annual' && view.benefit.cycleAnchor === 'anniversary') ||
+      view.benefit.cycle === 'multi_year');
+  const countdown = visible
+    .filter(
+      ({ view, card }) =>
+        !view.benefit.ignored && isExpiringSoon(view, todayS) && !isUndatedAnniversary(view, card?.openedOn),
+    )
+    .map(({ view, card }) => ({ view, card, days: daysBetween(todayS, view.periodEnd!) }))
+    .sort((a, b) => a.days - b.days || b.view.remaining - a.view.remaining);
+  const countdownUndated = visible.filter(
+    ({ view, card }) =>
+      !view.benefit.ignored &&
+      view.status === 'available' &&
+      view.remaining > 0 &&
+      isUndatedAnniversary(view, card?.openedOn),
+  ).length;
+  const expiringCount = countdown.length;
 
   const filtered = visible.filter(({ view, card }) => {
     if (bankFilter && card?.bank !== bankFilter) return false;
@@ -480,6 +494,47 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
           </div>
         </div>
       </div>
+
+      {countdown.length > 0 && (
+        <div className="countdown">
+          <div className="countdown-head">
+            <span>{t('reimburse.countdownTitle')}</span>
+            <InfoTip text={t('reimburse.countdownNote')} label={t('common.info')} />
+            {countdownUndated > 0 ? (
+              <span className="countdown-undated">{t('reimburse.countdownUndated', { n: countdownUndated })}</span>
+            ) : null}
+          </div>
+          <div className="countdown-list">
+            {countdown.map(({ view, card, days }) => (
+              <button
+                key={view.benefit.key}
+                type="button"
+                className="countdown-row"
+                onClick={() => {
+                  setBankFilter('');
+                  setStatusFilter('unused');
+                  setOpenItem(
+                    view.benefit.group === 'doordash'
+                      ? { cardId: view.benefit.cardId, key: `dd-${view.benefit.cardId}` }
+                      : { cardId: view.benefit.cardId, key: view.benefit.key },
+                  );
+                }}
+              >
+                <BankBadge bank={card?.bank ?? ''} size="xs" />
+                <span className="countdown-name">
+                  {card ? `${dataEn(card.name)} · ` : ''}
+                  {shortCellName(view.benefit.name)}
+                </span>
+                <span className="countdown-amount">{fmtAmount(view.benefit, view.remaining)}</span>
+                <span className="countdown-date">{fmtShort(view.periodEnd)}</span>
+                <span className={`countdown-days ${days <= 7 ? 'urgent' : 'soon'}`}>
+                  {days === 0 ? t('reimburse.dueToday') : t('reimburse.daysLeft', { n: days })}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="tab-head">
         <span className="tab-head-info">

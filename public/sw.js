@@ -1,7 +1,7 @@
-/* 卡包 PWA service worker v1.9.7
+/* 卡包 PWA service worker v1.10.0
    HTML/navigation: network-first（在线永远拿最新，离线回退缓存）
    静态 assets（hash 文件名）: cache-first */
-const CACHE = 'card-center-v1.9.7';
+const CACHE = 'card-center-v1.10.0';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

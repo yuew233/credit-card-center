@@ -385,6 +385,27 @@ a { color: var(--navy); }
 .f524-rules p { margin: 0 0 8px; }
 .f524-rules a { color: var(--navy); }
 
+/* 申请规则计数器（持卡）+ 临期倒计时（报销） */
+.rules-strip, .countdown { background: var(--card); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm); }
+.rules-strip-head, .countdown-head { display: flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 10px; }
+.rules-unknown, .countdown-undated { margin-left: auto; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+.rules-grid { display: flex; gap: 8px; }
+.rules-cell { flex: 1; text-align: center; min-width: 0; }
+.rules-num { display: block; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
+.rules-num.green { color: var(--green); }
+.rules-num.red { color: var(--red); }
+.rules-num.rules-date { font-size: 13px; padding-top: 3px; }
+.rules-label { font-size: 10.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.countdown-list { display: flex; flex-direction: column; }
+.countdown-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 2px; border: none; border-top: 1px solid var(--separator); background: none; color: var(--text); font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; }
+.countdown-row:first-child { border-top: none; }
+.countdown-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.countdown-amount { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.countdown-date { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.countdown-days { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 34px; text-align: right; }
+.countdown-days.soon { color: var(--mustard-ink); }
+.countdown-days.urgent { color: var(--red); }
+
 /* 持卡概览：粉彩小部件砖 */
 .overview { display: flex; gap: 12px; margin-bottom: 14px; }
 .overview-item {
