@@ -344,10 +344,17 @@ export function HoldingsTab({ store }: { store: Store }) {
             <span className="rules-label">{t('holdings.chase230')}</span>
           </div>
           <div className="rules-cell">
-            <span className={`rules-num ${rules.citi8 >= 1 || rules.citi65 >= 2 ? 'red' : 'green'}`}>
+            <span
+              className={`rules-num ${
+                rules.citi8 >= 1 || rules.citi65 >= 2 ? 'red' : rules.citiRecentWarn ? 'mustard' : 'green'
+              }`}
+            >
               {rules.citi8}/1 · {rules.citi65}/2
             </span>
             <span className="rules-label">{t('holdings.citiRules')}</span>
+            <span className={`rules-sub ${rules.citiRecentWarn ? 'mustard' : ''}`}>
+              {t('holdings.citiRecent', { a: rules.recentPersonal6, b: rules.recentPersonal12 })}
+            </span>
           </div>
           <div className="rules-cell">
             <span className={`rules-num ${rules.amexSlots >= 5 ? 'red' : 'green'}`}>{rules.amexSlots}/5</span>

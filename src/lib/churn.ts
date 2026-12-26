@@ -260,6 +260,16 @@ export interface ApplicationRules {
   citi8: number;
   /** Citi 2/65：过去 65 天开的 Citi 个人卡数 / 上限 2 */
   citi65: number;
+  /** 近 6 个月跨银行开的个人卡数（Citi 近期开卡警示的输入，非官方规则） */
+  recentPersonal6: number;
+  /** 近 12 个月跨银行开的个人卡数（同上） */
+  recentPersonal12: number;
+  /**
+   * Citi 近期开卡警示：2026-12 拒信 dp 显示 Citi 新增类似 5/24 的规则，
+   * 跨银行近期开卡/HP 太多触发拒绝；确切阈值未官方公布。
+   * 这里用近 6 个月 ≥3 张或近 12 个月 ≥5 张作保守警示线（非确定规则）。
+   */
+  citiRecentWarn: boolean;
   /** Amex 信用卡槽位：持有中的 Amex 信用卡数（charge card 不计）/ 上限 5 */
   amexSlots: number;
 }
@@ -272,6 +282,13 @@ export function applicationRules(cards: HeldCard[], today: Date): ApplicationRul
       (c) => pred(c) && c.openedOn && c.openedOn <= t && c.openedOn > addDays(t, -days),
     ).length;
   const detail = fiveTwentyFourDetail(cards, today);
+  const recentPersonal = (months: number) =>
+    cards.filter(
+      (c) =>
+        c.kind === 'personal' && c.openedOn && c.openedOn <= t && c.openedOn > addMonths(t, -months),
+    ).length;
+  const recentPersonal6 = recentPersonal(6);
+  const recentPersonal12 = recentPersonal(12);
   return {
     f524: detail.length,
     nextDropOutOn: detail[0]?.dropOutOn ?? null,
@@ -279,6 +296,9 @@ export function applicationRules(cards: HeldCard[], today: Date): ApplicationRul
     chase30: openedWithin(30, (c) => c.bank === 'Chase'),
     citi8: openedWithin(8, (c) => c.bank === 'Citi' && c.kind === 'personal'),
     citi65: openedWithin(65, (c) => c.bank === 'Citi' && c.kind === 'personal'),
+    recentPersonal6,
+    recentPersonal12,
+    citiRecentWarn: recentPersonal6 >= 3 || recentPersonal12 >= 5,
     amexSlots: cards.filter(
       (c) => c.bank === 'Amex' && c.status === 'open' && !isAmexCharge(c),
     ).length,

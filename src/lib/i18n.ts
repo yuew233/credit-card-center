@@ -56,7 +56,7 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'welcome.note': { zh: '数据仅存本浏览器', en: 'Data stays in this browser' },
   'app.footer': { zh: '以银行官网为准 · 转分不可逆', en: 'Issuer terms govern · Transfers irreversible' },
   'app.footerPlain': { zh: '以银行官网为准', en: 'Issuer terms govern' },
-  'app.version': { zh: 'v1.10.0', en: 'v1.10.0' },
+  'app.version': { zh: 'v1.10.1', en: 'v1.10.1' },
 
   // ---- 通用 ----
   'common.unknownDate': { zh: '待确认', en: 'To confirm' },
@@ -162,8 +162,9 @@ export const STRINGS: Record<string, { zh: string; en: string }> = {
   'holdings.nextDropOut': { zh: '下一出槽', en: 'Next drop-off' },
   'holdings.chase230': { zh: 'Chase 2/30', en: 'Chase 2/30' },
   'holdings.citiRules': { zh: 'Citi 1/8 · 2/65', en: 'Citi 1/8 · 2/65' },
+  'holdings.citiRecent': { zh: '近6月 {a} · 近12月 {b}', en: '6mo {a} · 12mo {b}' },
   'holdings.amexSlots': { zh: 'Amex 槽位', en: 'Amex slots' },
-  'holdings.rulesCounterNote': { zh: '5/24：过去 24 个月开的个人卡（已关也计，商业卡一般不上个人信用报告、不计）。Chase 2/30：30 天内 Chase 开卡（含商业）≤2。Citi：个人卡 8 天 ≤1、65 天 ≤2。Amex 槽位：持有中的 Amex 信用卡 ≤5，charge card（Gold/Platinum/Green 等）不占槽。开卡日未知的卡不计入，计数可能偏低。', en: '5/24: personal cards opened in past 24 mo (closed count; business usually not on personal report, excluded). Chase 2/30: ≤2 Chase cards in 30d (incl. business). Citi personal: ≤1 in 8d, ≤2 in 65d. Amex slots: ≤5 open Amex credit cards; charge cards (Gold/Platinum/Green) excluded. Undated cards excluded, counts may read low.' },
+  'holdings.rulesCounterNote': { zh: '5/24：过去 24 个月开的个人卡（已关也计，商业卡一般不上个人信用报告、不计）。Chase 2/30：30 天内 Chase 开卡（含商业）≤2。Citi：个人卡 8 天 ≤1、65 天 ≤2；另有 2026-12 拒信 dp 显示 Citi 新增类似 5/24 的规则，跨银行近期开卡/HP 太多会被拒，确切阈值未官方公布——Citi 格下方显示近 6/12 个月跨银行个人卡开卡数，近 6 个月 ≥3 张或近 12 个月 ≥5 张标芥末黄警示（保守警示线，非确定规则），申 Citi 前建议先降速。Amex 槽位：持有中的 Amex 信用卡 ≤5，charge card（Gold/Platinum/Green 等）不占槽。开卡日未知的卡不计入，计数可能偏低。', en: '5/24: personal cards opened in past 24 mo (closed count; business usually not on personal report, excluded). Chase 2/30: ≤2 Chase cards in 30d (incl. business). Citi personal: ≤1 in 8d, ≤2 in 65d; Dec 2026 denial DPs also show a new 5/24-like Citi rule rejecting applicants with too many recent cards/inquiries across issuers, exact threshold not officially published — under the Citi cell are personal cards opened across issuers in the past 6/12 mo, mustard-flagged at ≥3 in 6 mo or ≥5 in 12 mo (a conservative warning line, not a confirmed rule); slow down before applying to Citi. Amex slots: ≤5 open Amex credit cards; charge cards (Gold/Platinum/Green) excluded. Undated cards excluded, counts may read low.' },
   'holdings.unknownShort': { zh: '{n} 张日期未知未计', en: '{n} undated excl.' },
   'holdings.rulesP1': { zh: 'Chase 5/24（商业卡不计）· Sapphire 48 个月', en: 'Chase 5/24 (business excl.) · Sapphire 48 mo' },
   'holdings.rulesP2': { zh: 'AmEx 一生一次 · Marriott 交叉限制见下', en: 'AmEx once/lifetime · Marriott cross-limits below' },

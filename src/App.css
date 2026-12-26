@@ -394,6 +394,9 @@ a { color: var(--navy); }
 .rules-num { display: block; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
 .rules-num.green { color: var(--green); }
 .rules-num.red { color: var(--red); }
+.rules-num.mustard { color: var(--mustard-ink); }
+.rules-sub { display: block; font-size: 10px; font-weight: 500; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rules-sub.mustard { color: var(--mustard-ink); font-weight: 700; }
 .rules-num.rules-date { font-size: 13px; padding-top: 3px; }
 .rules-label { font-size: 10.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .countdown-list { display: flex; flex-direction: column; }
