@@ -536,28 +536,10 @@ a { color: var(--navy); }
 .rate-list { display: flex; flex-direction: column; }
 .rate-row { border-top: 1px solid var(--separator); }
 .rate-row:first-child { border-top: none; }
-.rate-summary {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
-  min-height: 48px;
-  padding: 10px 0;
-  cursor: pointer;
-  font-size: 11px;
-  color: var(--text);
-  text-align: left;
-}
-.rate-summary:active { opacity: 0.6; }
 .rate-currency { flex: 1; min-width: 0; font-weight: 500; }
 .rate-ratio { font-weight: 700; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 6px; }
 .rate-star { color: var(--mustard); font-size: 12px; }
 .rate-usd { color: var(--muted); font-size: 10.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.rate-detail { padding: 2px 0 12px; font-size: 10.5px; }
-.rate-star-reason { color: var(--amber); margin-bottom: 6px; }
-.rate-detail-grid { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); margin-bottom: 8px; }
 .ratio-edit { display: flex; gap: 6px; align-items: center; }
 .ratio-edit input {
   width: 84px; border: none; border-radius: 10px; min-height: 40px; padding: 8px 12px;
@@ -2136,3 +2118,25 @@ body::after { opacity: 0.18; }
 
 /* ---- 7 hero 最近到期一行（真实数据） ---- */
 .hero-nearest { font-size: 10.5px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ============================================================
+   v1.12.0 转分 tab 平铺：去掉 accordion 多层折叠，数据一次全显示
+   分组只留标题行；每条路线一行主信息 + 一行小字详情；
+   奖励按截止日升序一行说清；换算器直接显示。
+   ============================================================ */
+.partner-groups { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
+.partner-group { padding: 12px 14px 6px; }
+.partner-group-head { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.partner-group-count { margin-left: auto; }
+.rate-row { padding: 7px 0 6px; }
+.rate-main { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+.rate-meta { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bonus-list { padding: 12px 14px 6px; }
+.bonus-line { flex-wrap: nowrap; gap: 6px; padding: 6px 0; }
+.bonus-route { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bonus-until { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bonus-line.expiring-soon { padding: 6px 8px; margin: 2px -8px; }
+.calc-section { padding: 12px 14px; }
+.calc-body { margin-top: 6px; gap: 10px; }
+.transfer-warn { padding: 10px 14px; margin-bottom: 10px; }
+.value-line { margin-bottom: 10px; }
