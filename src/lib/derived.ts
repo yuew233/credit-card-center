@@ -76,3 +76,17 @@ export function derivedMineEarnRates(cards: HeldCard[]): EarnRate[] {
 export function marketEarnRates(): EarnRate[] {
   return EARN_RATES;
 }
+
+/** 持卡页视觉权重：由 catalog 属性推导，不写死个人卡。
+ *  高年费（≥$250）、福利多（≥4 项）或「其他」类别兜底最佳（rank 1）→ 常用卡放大；
+ *  其余紧凑。自定义卡只看本地年费。 */
+export function isHeavyCard(card: HeldCard): boolean {
+  const fee = annualFeeForCard(card);
+  if (fee !== null && fee >= 250) return true;
+  const product = productForCard(card);
+  if (!product) return false;
+  if (product.benefits.length >= 4) return true;
+  return PRODUCT_EARN_RATES.some(
+    (r) => r.productId === product.id && r.category === 'misc' && r.rank === 1,
+  );
+}

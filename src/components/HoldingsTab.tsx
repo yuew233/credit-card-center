@@ -9,7 +9,7 @@ import type { HeldCard } from '../types';
 import type { Store } from '../lib/store';
 import { applicationRules, evaluateCard, fiveTwentyFour, fiveTwentyFourDetail, type Eligibility } from '../lib/churn';
 import { CATALOG } from '../data/catalog';
-import { annualFeeForCard, productForCard } from '../lib/derived';
+import { annualFeeForCard, isHeavyCard, productForCard } from '../lib/derived';
 import { addMonths, fmtShort, heldDuration } from '../lib/dates';
 import { BankBadge, Expand, Field, GlassSegmented, IconPencil, IconPlus, IconTrash, InfoTip, sortBanks, useGlassClose } from './shared';
 import { dataEn, t, useLang } from '../lib/i18n';
@@ -35,12 +35,14 @@ function CardRow({ card, eligibility, store }: { card: HeldCard; eligibility: El
   const [note, setNote] = useState(card.note);
 
   return (
-    <div className="hold-row">
+    <div className={`hold-row ${isHeavyCard(card) ? 'weight-high' : 'weight-low'}`}>
       <button type="button" className="hold-summary" onClick={() => setOpen(!open)}>
         <BankBadge bank={card.bank} />
         <span className="hold-name">{dataEn(card.name)}</span>
         <span className="hold-duration">{heldDuration(card.openedOn, card.closedOn, undefined, lang)}{card.openedOn ? ` · ${fmtShort(card.openedOn)}` : ''}</span>
-        <span className={`elig-pill elig-${eligibility.status}`}>{statusText(eligibility.status)}</span>
+        {eligibility.status !== 'eligible' ? (
+          <span className={`elig-pill elig-${eligibility.status}`}>{statusText(eligibility.status)}</span>
+        ) : null}
         <span className={`hold-chevron expand-arrow ${open ? 'up' : ''}`}>▾</span>
       </button>
       <Expand open={open}>

@@ -117,6 +117,7 @@ function RateGroup({
   const hidden = rates.filter((r) => !shownSet.has(r));
 
 
+  void kind; // 航司/酒店为普通类别，不再打标签
   const maxBonus = Math.max(0, ...rates.map((r) => bonusFor(r.currency, r.partner)?.bonusPct ?? 0));
   const hasStar = rates.some((r) => r.star);
 
@@ -126,7 +127,6 @@ function RateGroup({
         <span className="partner-group-name">{dataEn(label)}</span>
         <span className={`expand-arrow half-card-chevron ${open ? 'up' : ''}`}>▾</span>
         <span className="half-card-summary">
-          {kind ? <span className="period-badge">{kind === 'airline' ? t('transfers.airline') : t('transfers.hotel')}</span> : null}
           {hasStar ? <span className="rate-star">★</span> : null}
           {maxBonus > 0 ? <span className="bonus-badge">+{maxBonus}%</span> : null}
           <span className="tab-sub">{t('transfers.sources', { n: rates.length })}</span>
@@ -217,7 +217,7 @@ export function TransfersTab() {
   return (
     <div>
       <div className="transfer-warn">
-        ⚠️ {t('transfers.warnShort')}
+        {t('transfers.warnShort')}
         <InfoTip text={t('transfers.warn')} label={t('common.info')} />
       </div>
 

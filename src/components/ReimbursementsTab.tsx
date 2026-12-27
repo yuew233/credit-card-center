@@ -185,7 +185,6 @@ function BenefitCard({
         <div className="benefit-title">
           <BankBadge bank={bank} size="xs" />
           <span className="benefit-name">{dataEn(b.name)}</span>
-          <span className="period-badge">{view.periodLabel}</span>
           {b.note ? <InfoTip text={dataEn(b.note)} label={t('common.info')} /> : null}
         </div>
         <div className="benefit-actions">
@@ -195,7 +194,6 @@ function BenefitCard({
         </div>
       </div>
 
-      {b.note ? <div className="benefit-desc">{dataEn(b.note)}</div> : null}
 
       {view.status === 'not_started' ? (
         <div className="benefit-remaining not-started">
@@ -204,10 +202,17 @@ function BenefitCard({
       ) : (
         <>
           <div className="benefit-remaining">
-            {t('reimburse.remaining', { amount: fmtAmount(b, view.remaining) })}
+            {t('reimburse.leftAmount', { amount: fmtAmount(b, view.remaining) })}
             {view.periodEnd ? (
               <span className={`benefit-until ${expiring ? 'expiring-date' : ''}`}>
-                {' '}· {t('reimburse.until', { date: fmtShort(view.periodEnd) })}
+                {' '}· {(() => {
+                  const d = daysBetween(todayStr(), view.periodEnd);
+                  return d === 0
+                    ? t('reimburse.expiresToday', { date: fmtShort(view.periodEnd) })
+                    : d > 0
+                      ? t('reimburse.expiresIn', { date: fmtShort(view.periodEnd), n: d })
+                      : t('reimburse.until', { date: fmtShort(view.periodEnd) });
+                })()}
               </span>
             ) : null}
           </div>
@@ -279,7 +284,6 @@ function DoorDashCard({
         <div className="benefit-title">
           <BankBadge bank={bank} size="xs" />
           <span className="benefit-name">DoorDash</span>
-          <span className="period-badge">{t('period.monthly')}</span>
           <InfoTip text={t('reimburse.doordashNote')} label={t('common.info')} />
         </div>
         <div className="benefit-actions">
@@ -296,10 +300,20 @@ function DoorDashCard({
           ))}
         </div>
       </div>
-      <div className="benefit-desc">{t('reimburse.doordashNote')}</div>
       <div className="benefit-remaining">
-        {t('reimburse.remaining', { amount: `$${remaining.toLocaleString()}` })}
-        {periodEnd ? <span className="benefit-until"> · {t('reimburse.until', { date: fmtShort(periodEnd) })}</span> : null}
+        {t('reimburse.leftAmount', { amount: `$${remaining.toLocaleString()}` })}
+        {periodEnd ? (
+          <span className="benefit-until">
+            {' '}· {(() => {
+              const d = daysBetween(todayStr(), periodEnd);
+              return d === 0
+                ? t('reimburse.expiresToday', { date: fmtShort(periodEnd) })
+                : d > 0
+                  ? t('reimburse.expiresIn', { date: fmtShort(periodEnd), n: d })
+                  : t('reimburse.until', { date: fmtShort(periodEnd) });
+            })()}
+          </span>
+        ) : null}
       </div>
       <div className="progress">
         <div className="progress-fill" style={{ width: `${pct}%` }} />
@@ -492,6 +506,15 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
             {expiringCount}
             <span className="summary-unit">{t('reimburse.summaryExpiringUnit')}</span>
           </div>
+          {countdown[0] ? (
+            <div className="hero-nearest">
+              {t('reimburse.heroNearest', {
+                date: fmtShort(countdown[0].view.periodEnd),
+                name: shortCellName(countdown[0].view.benefit.name),
+                amount: fmtAmount(countdown[0].view.benefit, countdown[0].view.remaining),
+              })}
+            </div>
+          ) : null}
         </div>
       </div>
 

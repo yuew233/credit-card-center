@@ -39,11 +39,6 @@ export function effectivePct(rate: EarnRate, values: CurrencyValue[]): number | 
   return Math.max(...mults) * v.valueCents;
 }
 
-function rankLabel(rank: number): string {
-  if (rank === 0) return t('earn.rankConsider');
-  return t('earn.rankSecond');
-}
-
 function RateRow({
   rate,
   badge,
@@ -72,12 +67,7 @@ function RateRow({
         onClick={marketDetail ? () => setDetailOpen(!detailOpen) : undefined}
         style={marketDetail ? { cursor: 'pointer' } : undefined}
       >
-        {rankBadge ??
-          (badge ? null : (
-            <span className={`rank-badge rank-${rate.rank === 0 ? 'consider' : rate.rank === 1 ? 'first' : 'second'}`}>
-              {rankLabel(rate.rank)}
-            </span>
-          ))}
+        {rankBadge ?? null}
         {rate.quarterly ? <span className="q4-tag">Q4</span> : null}
         <BankBadge bank={rate.bank} size="xs" />
         <span className="earn-card-name">{dataEn(rate.cardName)}</span>
