@@ -2140,3 +2140,60 @@ body::after { opacity: 0.18; }
 .calc-body { margin-top: 6px; gap: 10px; }
 .transfer-warn { padding: 10px 14px; margin-bottom: 10px; }
 .value-line { margin-bottom: 10px; }
+
+/* ============================================================
+   v1.13.0 动效参考（小红书《Vibecoding动效参考》Z派大鑫）克制版
+   硬切切页 / 章节标签 pill / 画中画圆角阴影 / 缩放跟随
+   ============================================================ */
+/* 章节标签：顶栏小绿 pill 标当前 tab，切页硬切替换+轻弹 */
+.chapter-pill {
+  display: inline-flex; align-items: center;
+  background: var(--mint); color: var(--mint-ink);
+  font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+  border-radius: 999px; padding: 2px 9px; white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+  animation: chapter-pop 0.18s var(--spring) both;
+}
+@keyframes chapter-pop {
+  from { opacity: 0; transform: scale(0.86); }
+  to { opacity: 1; transform: scale(1); }
+}
+:root[data-theme="dark"] .chapter-pill { background: rgba(30,125,79,0.28); color: #7fd6a8; box-shadow: none; }
+/* 硬切：切 tab 不再滑入，内容直接换，只留 140ms 极轻缩放定格 */
+@keyframes tab-enter {
+  from { opacity: 0.35; transform: scale(0.996); }
+  to { opacity: 1; transform: scale(1); }
+}
+.tab-enter { animation: tab-enter 0.14s ease-out both; }
+/* 画中画：弹窗/tooltip 圆角内嵌+深阴影，浮在模糊底上 */
+.modal {
+  border-radius: 24px;
+  box-shadow: 0 32px 72px rgba(29,43,74,0.34), 0 6px 18px rgba(29,43,74,0.16),
+    inset 0 1px 0 rgba(255,255,255,0.8);
+  transform-origin: 50% 100%;
+}
+.info-pop {
+  border-radius: 18px;
+  box-shadow: 0 24px 56px rgba(29,43,74,0.28), 0 4px 14px rgba(29,43,74,0.12),
+    inset 0 1px 0 rgba(255,255,255,0.75);
+}
+@keyframes pop-in {
+  from { opacity: 0; scale: 0.94; }
+  to { opacity: 1; scale: 1; }
+}
+.info-pop { animation: pop-in 0.18s var(--spring) both; }
+/* 缩放跟随：卡片按住轻压、松手回弹，镜头跟手不跟字 */
+.hold-row, .earn-cat, .partner-group, .benefit-card, .overview-item, .summary-card {
+  transition: transform 0.18s var(--spring);
+}
+.hold-row:active, .earn-cat:active, .partner-group:active,
+.benefit-card:active, .overview-item:active, .summary-card:active {
+  transform: scale(0.99);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-pill, .tab-enter, .info-pop { animation: none !important; }
+  .hold-row, .earn-cat, .partner-group, .benefit-card,
+  .overview-item, .summary-card { transition: none !important; }
+  .hold-row:active, .earn-cat:active, .partner-group:active,
+  .benefit-card:active, .overview-item:active, .summary-card:active { transform: none; }
+}

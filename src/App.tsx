@@ -273,6 +273,7 @@ export default function App() {
               </svg>
             </span>
             <h1>{t('app.title')}</h1>
+            <span className="chapter-pill" key={tab}>{t(tab === 'settings' ? 'tab.settings' : TABS.find((x) => x.id === tab)!.labelKey)}</span>
           </div>
           <div className="header-actions">
             <button type="button" className="header-circle" aria-label={t('settings.theme')} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
