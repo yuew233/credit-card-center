@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.15.1', date: '2026-12-30', zh: '修复更新记录弹窗顶出屏幕：弹窗限高在安全区内、列表内部滚动', en: 'Fix changelog modal overflowing viewport: capped height within safe area, list scrolls inside' },
   { version: 'v1.15.0', date: '2026-12-30', zh: '桌面工业分区双列、银行筛选联动总额与倒计时、进度条与chip组件统一', en: 'Desktop two-column zoning, bank filter linked totals/countdown, unified progress/chip components' },
   { version: 'v1.14.0', date: '2026-12-29', zh: '对齐间距优化：统一左右边线与三档间距节奏（组20/卡12/行6）、金额等宽数字、圆角降档、滚动条预留防横移、选区品牌色、大标题字距收紧；数据功能零改动', en: 'Alignment and spacing: unified edge lines, three-step spacing, tabular numerals, smaller radius, scrollbar gutter, brand selection color, tighter headings; no data changes' },
   { version: 'v1.13.0', date: '2026-12-29', zh: '动效参考落地（克制版）：切 tab 改硬切（去掉滑入，只留极轻缩放定格）、顶栏加章节标签 pill 标当前页、弹窗/tooltip 画中画圆角深阴影浮在模糊底上、卡片按住轻压缩放跟随松手回弹；数据与功能零改动', en: 'Motion reference, restrained: hard-cut tab switches (no slide-in, just a faint scale settle), chapter pill in the header marking the current tab, picture-in-picture modal/tooltip with rounded inset shadow over the blurred backdrop, cards gently compress under press and spring back; no data or feature changes' },
