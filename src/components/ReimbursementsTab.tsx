@@ -216,7 +216,7 @@ function BenefitCard({
               </span>
             ) : null}
           </div>
-          <div className="progress">
+          <div className="progress progress-bar" role="progressbar">
             <div className="progress-fill" style={{ width: `${pct}%` }} />
             <span className="progress-dot" style={{ left: `${pct}%` }} />
           </div>
@@ -315,7 +315,7 @@ function DoorDashCard({
           </span>
         ) : null}
       </div>
-      <div className="progress">
+      <div className="progress progress-bar" role="progressbar">
         <div className="progress-fill" style={{ width: `${pct}%` }} />
         <span className="progress-dot" style={{ left: `${pct}%` }} />
       </div>
@@ -376,7 +376,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
   // 过期隐藏；未开始的 FN 显示但不计入总额
   const visible = views.filter(({ view }) => view.status !== 'expired');
   // 汇总口径（全局，不受银行筛选影响）：现金类、本周期可用、未忽略、非每次入住的剩余额度合计
-  const summaryBase = visible.filter(
+  const summaryBase = visible.filter(({card})=>!bankFilter||card?.bank===bankFilter).filter(
     ({ view }) =>
       !view.benefit.ignored &&
       view.benefit.kind === 'cash' &&
@@ -391,7 +391,7 @@ export function ReimbursementsTab({ store, onGoToHoldings }: { store: Store; onG
     !openedOn &&
     ((view.benefit.cycle === 'annual' && view.benefit.cycleAnchor === 'anniversary') ||
       view.benefit.cycle === 'multi_year');
-  const countdown = visible
+  const countdown = visible.filter(({card})=>!bankFilter||card?.bank===bankFilter)
     .filter(
       ({ view, card }) =>
         !view.benefit.ignored && isExpiringSoon(view, todayS) && !isUndatedAnniversary(view, card?.openedOn),

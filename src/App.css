@@ -2202,3 +2202,8 @@ body::after { opacity: 0.18; }
 
 /* v1.14.0 对齐：金额列等宽数字右对齐基线 */
 .benefit-remaining,.amount,.price,.value{font-variant-numeric:tabular-nums;}
+
+/* v1.15 design: industrial zoning desktop + unified components */
+.progress-bar{height:9px;border-radius:999px}.progress-bar .progress-fill{border-radius:999px}
+.chip,.pending-badge,.bank-group-expiring{border-radius:999px}
+@media(min-width:900px){.app{max-width:1120px}.benefit-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.summary-card,.countdown{position:sticky;top:76px}}
