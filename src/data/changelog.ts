@@ -2,6 +2,7 @@
 export type ChangelogEntry = { version: string; date: string; zh: string; en: string };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: 'v1.15.3', date: '2026-12-31', zh: '转分奖励更新至 12/31：进行中 AmEx→希尔顿 +30% 与 Capital One→Copa +30%（均 12/31 截止）；Chase→维珍 +40% 已于 12/30 结束，补齐 Chase→Iberia/Aer Lingus +30%（12/1 结束）', en: 'Transfer bonuses refreshed to Dec 31: live AmEx→Hilton +30% and Capital One→Copa +30% (both end Dec 31); Chase→Virgin +40% ended Dec 30; added Chase→Iberia/Aer Lingus +30% (ended Dec 1)' },
   { version: 'v1.15.2', date: '2026-12-31', zh: '弹窗改小居中、实色背景，去掉表面薄膜透叠', en: 'Modal smaller and centered with opaque background, no translucent film' },
   { version: 'v1.15.1', date: '2026-12-30', zh: '修复更新记录弹窗顶出屏幕：弹窗限高在安全区内、列表内部滚动', en: 'Fix changelog modal overflowing viewport: capped height within safe area, list scrolls inside' },
   { version: 'v1.15.0', date: '2026-12-30', zh: '桌面工业分区双列、银行筛选联动总额与倒计时、进度条与chip组件统一', en: 'Desktop two-column zoning, bank filter linked totals/countdown, unified progress/chip components' },
