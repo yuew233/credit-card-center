@@ -2214,3 +2214,9 @@ body::after { opacity: 0.18; }
 .changelog-modal{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px)}
 .changelog-modal .modal-head{position:static;flex-shrink:0;margin:0 0 4px;padding:0;background:none}
 .changelog-list{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+/* v1.15.2 modal: smaller, centered, opaque (no film / header bleed-through) */
+.modal-overlay{align-items:center;justify-content:center;background:rgba(29,43,74,0.48);-webkit-backdrop-filter:none;backdrop-filter:none;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+.modal{background:#fffdf6;background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none;width:100%;max-width:420px;max-height:min(72dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 40px))}
+.changelog-modal{max-height:min(72dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 40px))}
+:root[data-theme="dark"] .modal{background:#1e232e;background-image:none}
